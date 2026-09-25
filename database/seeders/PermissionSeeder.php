@@ -55,6 +55,26 @@ class PermissionSeeder extends Seeder
                 'slug' => 'owners.delete',
                 'module' => 'owners',
             ],
+            [
+                'name' => 'View Agreements',
+                'slug' => 'agreements.view',
+                'module' => 'agreements',
+            ],
+            [
+                'name' => 'Create Agreements',
+                'slug' => 'agreements.create',
+                'module' => 'agreements',
+            ],
+            [
+                'name' => 'Edit Agreements',
+                'slug' => 'agreements.edit',
+                'module' => 'agreements',
+            ],
+            [
+                'name' => 'Delete Agreements',
+                'slug' => 'agreements.delete',
+                'module' => 'agreements',
+            ],
         ];
 
         foreach ($permissions as $permission) {

@@ -67,6 +67,18 @@
 
             @endcan
 
+            @can('permission', 'agreements.view')
+
+                <a
+                    href="{{ route('agreements.index') }}"
+                    class="crm-nav-link {{ request()->routeIs('agreements.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-file-earmark-text"></i>
+                    <span>Agreements</span>
+                </a>
+
+            @endcan
+
         </nav>
 
 
@@ -252,6 +264,21 @@
                     </span>
 
                     <span>Owners</span>
+                </a>
+
+            @endcan
+
+            @can('permission', 'agreements.view')
+
+                <a
+                    href="{{ route('agreements.index') }}"
+                    class="crm-mobile-nav-link {{ request()->routeIs('agreements.*') ? 'active' : '' }}"
+                >
+                    <span class="crm-mobile-nav-icon">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </span>
+
+                    <span>Agreements</span>
                 </a>
 
             @endcan

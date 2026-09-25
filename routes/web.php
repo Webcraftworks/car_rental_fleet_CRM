@@ -61,6 +61,42 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
+    | Agreements
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/agreements', [\App\Http\Controllers\AgreementController::class, 'index'])
+        ->name('agreements.index');
+
+    Route::get('/agreements/list', [\App\Http\Controllers\AgreementController::class, 'list'])
+        ->name('agreements.list');
+
+    Route::get('/agreements/create', [\App\Http\Controllers\AgreementController::class, 'create'])
+        ->name('agreements.create');
+
+    Route::get('/agreements/{agreement}', [\App\Http\Controllers\AgreementController::class, 'show'])
+        ->name('agreements.show');
+
+    Route::post('/agreements', [\App\Http\Controllers\AgreementController::class, 'store'])
+        ->name('agreements.store');
+
+    Route::get('/agreements/{agreement}/edit', [\App\Http\Controllers\AgreementController::class, 'edit'])
+        ->name('agreements.edit');
+
+    Route::put('/agreements/{agreement}', [\App\Http\Controllers\AgreementController::class, 'update'])
+        ->name('agreements.update');
+
+    Route::delete('/agreements/{agreement}', [\App\Http\Controllers\AgreementController::class, 'destroy'])
+        ->name('agreements.destroy');
+
+    Route::patch('/agreements/{agreement}/status', [\App\Http\Controllers\AgreementController::class, 'status'])
+        ->name('agreements.status');
+
+    Route::post('/agreements/{agreement}/payments', [\App\Http\Controllers\AgreementPaymentController::class, 'store'])
+        ->name('agreements.payments.store');
+
+    /*
+    |--------------------------------------------------------------------------
     | Owners
     |--------------------------------------------------------------------------
     */

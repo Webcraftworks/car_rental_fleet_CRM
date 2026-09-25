@@ -11,7 +11,14 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminRole = Role::where('slug', 'admin')->firstOrFail();
+        $adminRole = Role::firstOrCreate(
+            ['slug' => 'admin'],
+            [
+                'name' => 'Administrator',
+                'description' => 'Full system access.',
+                'status' => 'active',
+            ]
+        );
 
         $admin = User::updateOrCreate(
             [
@@ -24,14 +31,15 @@ class AdminUserSeeder extends Seeder
             ]
         );
 
-        // Assign Admin role to user
         $admin->roles()->syncWithoutDetaching([
             $adminRole->id,
         ]);
 
-        // Assign all currently available permissions to Admin role
-        $adminRole->permissions()->sync(
-            Permission::where('status', 'active')->pluck('id')->toArray()
-        );
+        $permissionIds = Permission::query()
+            ->where('status', 'active')
+            ->pluck('id')
+            ->toArray();
+
+        $adminRole->permissions()->sync($permissionIds);
     }
 }
