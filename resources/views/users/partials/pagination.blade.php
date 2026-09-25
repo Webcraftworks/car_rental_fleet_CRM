@@ -1,0 +1,60 @@
+@if($users->hasPages())
+    <div class="crm-users-pagination">
+
+        <div class="crm-pagination-info">
+            Showing
+            <strong>{{ $users->firstItem() }}</strong>
+            to
+            <strong>{{ $users->lastItem() }}</strong>
+            of
+            <strong>{{ $users->total() }}</strong>
+            users
+        </div>
+
+        <nav aria-label="Users pagination">
+            <ul class="pagination crm-pagination mb-0">
+
+                {{-- Previous --}}
+                <li class="page-item {{ $users->onFirstPage() ? 'disabled' : '' }}">
+                    <a href="{{ $users->previousPageUrl() ?? '#' }}"
+                       class="page-link"
+                       data-crm-pagination
+                       data-page="{{ $users->currentPage() - 1 }}"
+                       aria-label="Previous">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+
+                {{-- Pages --}}
+                @foreach($users->getUrlRange(
+                    max(1, $users->currentPage() - 2),
+                    min($users->lastPage(), $users->currentPage() + 2)
+                ) as $page => $url)
+
+                    <li class="page-item {{ $page == $users->currentPage() ? 'active' : '' }}">
+                        <a href="{{ $url }}"
+                           class="page-link"
+                           data-crm-pagination
+                           data-page="{{ $page }}">
+                            {{ $page }}
+                        </a>
+                    </li>
+
+                @endforeach
+
+                {{-- Next --}}
+                <li class="page-item {{ !$users->hasMorePages() ? 'disabled' : '' }}">
+                    <a href="{{ $users->nextPageUrl() ?? '#' }}"
+                       class="page-link"
+                       data-crm-pagination
+                       data-page="{{ $users->currentPage() + 1 }}"
+                       aria-label="Next">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+
+    </div>
+@endif

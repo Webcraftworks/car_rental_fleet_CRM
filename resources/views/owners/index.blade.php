@@ -1,0 +1,342 @@
+@extends('layouts.app')
+
+@section('title', 'Owners | Car Rental & Fleet CRM')
+
+@section('content')
+
+<div class="container-fluid">
+
+    <div class="crm-module-header crm-animate-fade-up">
+        <div>
+            <h4 class="crm-page-title">Owners</h4>
+            <p class="crm-page-subtitle">
+                Manage owners, payouts, agreements and contact information.
+            </p>
+        </div>
+
+        @can('permission', 'owners.create')
+            <a href="{{ route('owners.create') }}" class="btn crm-primary-btn">
+                <i class="bi bi-plus-lg me-1"></i>
+                Add Owner
+            </a>
+        @endcan
+    </div>
+
+    <div class="crm-card crm-users-card crm-animate-fade-up">
+        <div class="crm-users-toolbar">
+            <div class="crm-users-search">
+                <div class="crm-search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="ownersSearch" class="form-control" placeholder="Search by name, phone, email or registration..." autocomplete="off">
+                    <button type="button" id="clearOwnersSearch" class="crm-search-clear d-none" aria-label="Clear search">
+                        <i class="bi bi-x"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="crm-users-filters">
+                <select id="ownersStatus" class="form-select crm-filter-select">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+
+                <select id="ownersAgreementState" class="form-select crm-filter-select">
+                    <option value="">All Agreements</option>
+                    <option value="active">Active</option>
+                    <option value="expired">Expired</option>
+                    <option value="pending">Pending</option>
+                </select>
+
+                <select id="ownersPerPage" class="form-select crm-filter-select crm-per-page">
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="ownersLoading" class="crm-users-loading">
+            <div class="crm-users-loading-spinner">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+            <div class="crm-users-loading-text">Loading owners...</div>
+        </div>
+
+        <div id="ownersError" class="crm-users-error d-none">
+            <div class="crm-state-icon crm-state-icon-danger">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <h6>Unable to load owners</h6>
+            <p>Something went wrong while loading the owners.</p>
+            <button type="button" id="retryOwners" class="btn crm-secondary-btn">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Try Again
+            </button>
+        </div>
+
+        <div id="ownersTableWrapper" class="d-none">
+            <div class="table-responsive">
+                <table class="table crm-users-table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Owner</th>
+                            <th>Contact</th>
+                            <th>Cars</th>
+                            <th>Agreements</th>
+                            <th>Payout</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ownersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="ownersPaginationWrapper" class="d-none"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteOwnerModal" tabindex="-1" aria-labelledby="deleteOwnerModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content crm-modal">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="deleteOwnerModalLabel">Delete Owner</h5>
+                    <p class="crm-modal-subtitle">This action cannot be undone.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="crm-delete-warning">
+                    <div class="crm-delete-warning-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div>
+                        <div class="crm-delete-warning-title">Are you sure?</div>
+                        <div class="crm-delete-warning-text" id="deleteOwnerMessage">You are about to delete this owner.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn crm-secondary-btn" data-bs-dismiss="modal">Cancel</button>
+                @can('permission', 'owners.delete')
+                    <button type="button" id="confirmDeleteOwner" class="btn crm-danger-btn">
+                        <i class="bi bi-trash3 me-1"></i>
+                        Delete Owner
+                    </button>
+                @endcan
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3 crm-toast-container" id="crmToastContainer"></div>
+@endsection
+@push('scripts')
+<script>
+(function ($) {
+    'use strict';
+
+    const appBaseUrl = @json(rtrim(config('app.url'), '/'));
+    const listUrl = @json(route('owners.list'));
+    let currentPage = 1;
+    let deleteOwnerId = null;
+    let searchTimer = null;
+
+    function showToast(message, type = 'success') {
+        const icon = {
+            success: 'bi-check-circle',
+            danger: 'bi-x-circle',
+            warning: 'bi-exclamation-triangle',
+            info: 'bi-info-circle'
+        };
+
+        let container = $('#crmToastContainer');
+
+        if (!container.length) {
+            $('body').append('<div id="crmToastContainer" class="toast-container position-fixed top-0 end-0 p-3"></div>');
+            container = $('#crmToastContainer');
+        }
+
+        const toastHtml = `
+            <div class="toast align-items-center border-0" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi ${icon[type] || icon.info} me-2"></i>
+                        ${escapeHtml(message)}
+                    </div>
+                    <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        `;
+
+        const toastElement = $(toastHtml);
+        container.append(toastElement);
+
+        const toast = new bootstrap.Toast(toastElement[0], { delay: 3500 });
+        toast.show();
+
+        toastElement.on('hidden.bs.toast', function () {
+            $(this).remove();
+        });
+    }
+
+    function escapeHtml(value) {
+        return $('<div>').text(value ?? '').html();
+    }
+
+    function initTooltips() {
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (element) {
+            if (!bootstrap.Tooltip.getInstance(element)) {
+                new bootstrap.Tooltip(element);
+            }
+        });
+    }
+
+    function showOwnersError() {
+        $('#ownersLoading').addClass('d-none');
+        $('#ownersTableWrapper').addClass('d-none');
+        $('#ownersPaginationWrapper').addClass('d-none');
+        $('#ownersError').removeClass('d-none');
+    }
+
+    function loadOwners(page = 1) {
+        currentPage = page;
+
+        $('#ownersLoading').removeClass('d-none');
+        $('#ownersError').addClass('d-none');
+        $('#ownersTableWrapper').addClass('d-none');
+        $('#ownersPaginationWrapper').addClass('d-none');
+
+        $.ajax({
+            url: listUrl,
+            type: 'GET',
+            data: {
+                search: $('#ownersSearch').val(),
+                status: $('#ownersStatus').val(),
+                agreement_state: $('#ownersAgreementState').val(),
+                per_page: $('#ownersPerPage').val(),
+                page: page,
+            },
+            success: function (response) {
+                if (!response.success) {
+                    showOwnersError();
+                    return;
+                }
+
+                $('#ownersTableWrapper').html(response.html).removeClass('d-none');
+                $('#ownersPaginationWrapper').html(response.pagination).removeClass('d-none');
+                $('#ownersLoading').addClass('d-none');
+                initTooltips();
+            },
+            error: function (xhr) {
+                console.error(xhr);
+                showOwnersError();
+                showToast(xhr.responseJSON?.message || 'Unable to load owners.', 'danger');
+            }
+        });
+    }
+
+    $('#ownersSearch').on('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+            loadOwners(1);
+        }, 400);
+    });
+
+    $('#clearOwnersSearch').on('click', function () {
+        $('#ownersSearch').val('');
+        loadOwners(1);
+    });
+
+    $('#ownersStatus, #ownersAgreementState, #ownersPerPage').on('change', function () {
+        loadOwners(1);
+    });
+
+    $(document).on('click', '[data-crm-pagination]', function (e) {
+        e.preventDefault();
+
+        const $button = $(this);
+
+        if ($button.closest('.page-item').hasClass('disabled') || $button.closest('.page-item').hasClass('active')) {
+            return;
+        }
+
+        loadOwners(parseInt($button.data('page'), 10));
+    });
+
+    $(document).on('click', '[data-crm-action="status"]', function () {
+        const id = $(this).data('id');
+        const status = $(this).data('status');
+        const name = $(this).data('name');
+
+        Swal.fire({
+            title: 'Update owner status?',
+            text: 'Change status for ' + name + ' to ' + status + '?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#800020',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, update',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (!result.isConfirmed) {
+                return;
+            }
+
+            $.ajax({
+                url: appBaseUrl + '/owners/' + id + '/status',
+                type: 'PATCH',
+                data: { status: status },
+                success: function (response) {
+                    showToast(response.message || 'Owner status updated successfully.', 'success');
+                    loadOwners(currentPage);
+                },
+                error: function (xhr) {
+                    showToast(xhr.responseJSON?.message || 'Unable to update owner status.', 'danger');
+                }
+            });
+        });
+    });
+
+    $(document).on('click', '[data-crm-action="delete"]', function () {
+        deleteOwnerId = $(this).data('id');
+        const name = $(this).data('name');
+
+        $('#deleteOwnerMessage').text('You are about to delete ' + name + '.');
+        $('#deleteOwnerModal').modal('show');
+    });
+
+    $('#confirmDeleteOwner').on('click', function () {
+        if (!deleteOwnerId) {
+            return;
+        }
+
+        $.ajax({
+            url: appBaseUrl + '/owners/' + deleteOwnerId,
+            type: 'DELETE',
+            success: function (response) {
+                $('#deleteOwnerModal').modal('hide');
+                showToast(response.message || 'Owner deleted successfully.', 'success');
+                loadOwners(currentPage);
+            },
+            error: function (xhr) {
+                showToast(xhr.responseJSON?.message || 'Unable to delete owner.', 'danger');
+            }
+        });
+    });
+
+    $('#retryOwners').on('click', function () {
+        loadOwners(currentPage);
+    });
+
+    $(document).ready(function () {
+        loadOwners();
+    });
+})(jQuery);
+</script>
+@endpush

@@ -1,0 +1,306 @@
+:root {
+    --crm-primary: #2563eb;
+    --crm-primary-dark: #1d4ed8;
+    --crm-bg: #f5f7fb;
+    --crm-card: #ffffff;
+    --crm-text: #172033;
+    --crm-muted: #6b7280;
+    --crm-border: #e5e7eb;
+    --crm-header-height: 70px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--crm-bg);
+    color: var(--crm-text);
+    font-family:
+        Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* =========================
+   HEADER
+========================= */
+
+.crm-header {
+    height: var(--crm-header-height);
+    background: #ffffff;
+    border-bottom: 1px solid var(--crm-border);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.crm-header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+}
+
+.crm-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    color: var(--crm-text);
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.crm-brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--crm-primary);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.crm-nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 30px;
+    flex: 1;
+}
+
+.crm-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border-radius: 9px;
+    color: #5b6474;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.crm-nav-link:hover {
+    background: #f1f5f9;
+    color: var(--crm-primary);
+}
+
+.crm-nav-link.active {
+    background: #eff6ff;
+    color: var(--crm-primary);
+}
+
+/* =========================
+   USER
+========================= */
+
+.crm-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.crm-user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: var(--crm-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.crm-user-info {
+    line-height: 1.2;
+}
+
+.crm-user-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.crm-user-status {
+    font-size: 11px;
+    color: var(--crm-muted);
+    margin-top: 3px;
+}
+
+.crm-mobile-menu {
+    display: none;
+}
+
+/* =========================
+   MAIN
+========================= */
+
+.crm-main {
+    min-height: calc(100vh - var(--crm-header-height));
+    padding: 28px;
+}
+
+/* =========================
+   COMMON CARD
+========================= */
+
+.crm-card {
+    background: var(--crm-card);
+    border: 1px solid var(--crm-border);
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, 0.04);
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.btn-primary {
+    background: var(--crm-primary);
+    border-color: var(--crm-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background: var(--crm-primary-dark);
+    border-color: var(--crm-primary-dark);
+}
+
+/* =========================
+   ALERTS
+========================= */
+
+.crm-alert {
+    border-radius: 12px;
+    border: 0;
+}
+
+/* =========================
+   MOBILE OFFCANVAS
+========================= */
+
+.crm-offcanvas-header {
+    border-bottom: 1px solid var(--crm-border);
+}
+
+.crm-offcanvas-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 9px;
+    color: #4b5563;
+    margin-bottom: 4px;
+}
+
+.crm-offcanvas-link:hover,
+.crm-offcanvas-link.active {
+    background: #eff6ff;
+    color: var(--crm-primary);
+}
+
+/* =========================
+   PAGE ANIMATION
+========================= */
+
+.crm-page-enter {
+    animation: crmPageEnter 0.25s ease-out;
+}
+
+@keyframes crmPageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 991.98px) {
+
+    .crm-header-inner {
+        padding: 0 16px;
+    }
+
+    .crm-nav,
+    .crm-user-info {
+        display: none;
+    }
+
+    .crm-mobile-menu {
+        display: inline-flex;
+    }
+
+    .crm-user {
+        margin-left: auto;
+        margin-right: 8px;
+    }
+
+    .crm-main {
+        padding: 20px 16px;
+    }
+}
+
+@media (max-width: 575.98px) {
+
+    :root {
+        --crm-header-height: 62px;
+    }
+
+    .crm-brand {
+        font-size: 16px;
+    }
+
+    .crm-brand-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .crm-user-avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+    .crm-main {
+        padding: 16px 12px;
+    }
+}
+
+/* =========================
+   REDUCED MOTION
+========================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
