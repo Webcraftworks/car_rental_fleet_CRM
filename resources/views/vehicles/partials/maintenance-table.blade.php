@@ -1,0 +1,9 @@
+@if($vehicle->maintenances->isNotEmpty())
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Service</th><th>Date / Next Due</th><th>Vendor</th><th>Cost</th><th>Downtime</th><th>Status</th><th></th></tr></thead><tbody>
+        @foreach($vehicle->maintenances as $maintenance)
+            <tr><td><strong>{{ $maintenance->service_type }}</strong><div class="small text-muted">{{ $maintenance->description ?: 'No description' }}</div>@if($maintenance->document_path)<div class="small mt-1"><i class="bi bi-paperclip me-1"></i>{{ $maintenance->document_name }}</div>@endif</td><td>{{ $maintenance->service_date?->format('M d, Y') }}<div class="small text-muted">Due: {{ $maintenance->next_due_date?->format('M d, Y') ?? 'Not set' }}</div></td><td>{{ $maintenance->vendor ?: '—' }}</td><td>₹{{ number_format((float) $maintenance->cost, 2) }}</td><td>{{ $maintenance->downtime_days }} day(s)</td><td>{{ ucfirst($maintenance->status) }}</td><td class="text-end text-nowrap">@if($maintenance->document_path)<a href="{{ route('vehicles.maintenance.document', [$vehicle, $maintenance]) }}" class="btn crm-secondary-btn btn-sm" target="_blank" title="Open document"><i class="bi bi-file-earmark-text"></i></a>@endif @can('permission', 'vehicles.maintenance')<a href="{{ route('vehicles.show', [$vehicle, 'maintenance_edit' => $maintenance->id]) }}" class="btn crm-secondary-btn btn-sm" title="Edit maintenance"><i class="bi bi-pencil"></i></a><form method="POST" action="{{ route('vehicles.maintenance.destroy', [$vehicle, $maintenance]) }}" class="d-inline" data-maintenance-delete-form>@csrf @method('DELETE')<button type="submit" class="btn btn-outline-danger btn-sm" title="Delete maintenance"><i class="bi bi-trash"></i></button></form>@endcan</td></tr>
+        @endforeach
+    </tbody></table></div>
+@else
+    <p class="text-muted mb-0">No maintenance records yet.</p>
+@endif

@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
+use App\Services\CrmSettingsService;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -33,6 +35,10 @@ class AppServiceProvider extends ServiceProvider
             string $role
         ): bool {
             return $user->hasRole($role);
+        });
+
+        View::composer('*', function ($view): void {
+            $view->with('crmSettings', app(CrmSettingsService::class)->all());
         });
     }
 }

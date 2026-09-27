@@ -1,0 +1,237 @@
+@extends('layouts.app')
+
+@section('title', $isEdit ? 'Edit Rental' : 'New Rental')
+
+@section('content')
+@php
+    $rental = $rental ?? null;
+    $rentalTypes = [
+        'daily' => 'Daily',
+        'weekly' => 'Weekly',
+        'monthly' => 'Monthly',
+        'custom' => 'Custom date range',
+        'long_term' => 'Long-term / Corporate',
+    ];
+    $rentalTypeHindi = [
+        'daily' => 'दैनिक',
+        'weekly' => 'साप्ताहिक',
+        'monthly' => 'मासिक',
+        'custom' => 'तारीख़ के अनुसार',
+        'long_term' => 'दीर्घकालीन / कॉर्पोरेट',
+    ];
+    $rentalStatuses = [
+        'draft' => 'Draft',
+        'confirmed' => 'Confirmed',
+        'ongoing' => 'Ongoing',
+        'extended' => 'Extended',
+        'cancelled' => 'Cancelled',
+        'overdue' => 'Overdue',
+    ];
+    $rentalStatusHindi = [
+        'draft' => 'मसौदा', 'confirmed' => 'पुष्ट', 'ongoing' => 'जारी',
+        'extended' => 'बढ़ाया गया', 'cancelled' => 'रद्द', 'overdue' => 'अतिदेय',
+    ];
+@endphp
+<div class="crm-form-page">
+    <div class="crm-module-header mb-4">
+        <div>
+            <h1 class="crm-page-title">{{ $isEdit ? 'Edit Rental' : 'New Rental Booking' }} <span class="crm-hindi-translation">({{ $isEdit ? 'किराया संपादित करें' : 'नई किराया बुकिंग' }})</span></h1>
+            <p class="crm-page-subtitle">Select an active customer and vehicle, then set the rental period and charges <span class="crm-hindi-translation">(सक्रिय ग्राहक और गाड़ी चुनें, फिर किराये की अवधि और शुल्क तय करें)</span>.</p>
+        </div>
+        <a href="{{ route('rentals.index') }}" class="btn crm-secondary-btn"><i class="bi bi-arrow-left me-1"></i>Back to Rentals <span class="crm-hindi-translation">(बुकिंग पर वापस)</span></a>
+    </div>
+
+    <div class="card crm-form-card">
+        <div class="card-body">
+            @if($errors->any())
+                <div class="alert alert-danger crm-alert mb-4" role="alert">Please correct the highlighted fields. <span class="crm-hindi-translation">(चिह्नित जानकारी ठीक करें।)</span></div>
+            @endif
+            <form method="POST" action="{{ $isEdit ? route('rentals.update', $rental) : route('rentals.store') }}" novalidate>
+                @csrf
+                @if($isEdit) @method('PUT') @endif
+
+                <div class="crm-form-section">
+                    <div class="crm-form-section-header"><div class="crm-form-section-icon"><i class="bi bi-calendar2-check"></i></div><div><h5>Booking Details <span class="crm-hindi-translation">(बुकिंग की जानकारी)</span></h5><p>Choose the customer, vehicle, type and current booking status <span class="crm-hindi-translation">(ग्राहक, गाड़ी, प्रकार और बुकिंग की स्थिति चुनें)</span>.</p></div></div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="customer_id" class="form-label crm-form-label">Customer <span class="crm-hindi-translation">(ग्राहक)</span> *</label>
+                            <select id="customer_id" name="customer_id" class="form-select crm-form-control @error('customer_id') is-invalid @enderror" required>
+                                <option value="">Select active customer</option>
+                                @foreach($customers as $customer)
+                                    <option value="{{ $customer->id }}" {{ (string) old('customer_id', $rental?->customer_id) === (string) $customer->id ? 'selected' : '' }}>{{ $customer->name }} · {{ $customer->phone }}</option>
+                                @endforeach
+                            </select>
+                            <div class="invalid-feedback d-block">@error('customer_id') {{ $message }} @enderror</div>
+                            @if($customers->isEmpty())<div class="form-text">No active customers. <a href="{{ route('customers.create') }}">Add customer</a> <span class="crm-hindi-translation">(सक्रिय ग्राहक नहीं हैं। ग्राहक जोड़ें।)</span></div>@endif
+                        </div>
+                        <div class="col-md-6">
+                            <label for="vehicle_id" class="form-label crm-form-label">Vehicle <span class="crm-hindi-translation">(गाड़ी)</span> *</label>
+                            <select id="vehicle_id" name="vehicle_id" class="form-select crm-form-control @error('vehicle_id') is-invalid @enderror" required>
+                                <option value="">Select vehicle</option>
+                                @foreach($vehicles as $vehicle)
+                                    <option value="{{ $vehicle->id }}" {{ (string) old('vehicle_id', $rental?->vehicle_id) === (string) $vehicle->id ? 'selected' : '' }}>{{ $vehicle->name }} · {{ $vehicle->registration_number }} · {{ ucfirst($vehicle->status) }}</option>
+                                @endforeach
+                            </select>
+                            <div class="invalid-feedback d-block">@error('vehicle_id') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="rental_type" class="form-label crm-form-label">Rental Type <span class="crm-hindi-translation">(किराये का प्रकार)</span> *</label>
+                            <select id="rental_type" name="rental_type" class="form-select crm-form-control @error('rental_type') is-invalid @enderror" data-rental-type required>
+                                @foreach($rentalTypes as $type => $label)
+                                    <option value="{{ $type }}" {{ old('rental_type', $rental?->rental_type ?? 'daily') === $type ? 'selected' : '' }}>{{ $label }} ({{ $rentalTypeHindi[$type] }})</option>
+                                @endforeach
+                            </select>
+                            <div class="invalid-feedback d-block">@error('rental_type') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="status" class="form-label crm-form-label">Booking Status <span class="crm-hindi-translation">(बुकिंग की स्थिति)</span></label>
+                            <select id="status" name="status" class="form-select crm-form-control @error('status') is-invalid @enderror">
+                                @foreach($rentalStatuses as $status => $label)
+                                    @if(($isEdit && $rental->status === $status) || in_array($status, ['draft', 'confirmed'], true))
+                                        <option value="{{ $status }}" {{ old('status', $rental?->status ?? 'draft') === $status ? 'selected' : '' }}>{{ $label }} ({{ $rentalStatusHindi[$status] }})</option>
+                                    @endif
+                                @endforeach
+                            </select>
+                            <div class="invalid-feedback d-block">@error('status') {{ $message }} @enderror</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="crm-form-section">
+                    <div class="crm-form-section-header"><div class="crm-form-section-icon"><i class="bi bi-clock-history"></i></div><div><h5>Rental Schedule & Locations <span class="crm-hindi-translation">(किराये का समय और स्थान)</span></h5><p>Set pickup/return time and handover locations <span class="crm-hindi-translation">(पिकअप/वापसी का समय और वाहन देने-लेने का स्थान भरें)</span>.</p></div></div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="starts_at" class="form-label crm-form-label">Pickup Date & Time <span class="crm-hindi-translation">(पिकअप की तारीख़ और समय)</span> *</label>
+                            <input type="text" id="starts_at" name="starts_at" data-flatpickr data-enable-time="true" data-date-format="Y-m-d H:i" class="form-control crm-form-control @error('starts_at') is-invalid @enderror" value="{{ old('starts_at', $rental?->starts_at?->format('Y-m-d H:i')) }}" placeholder="Select pickup date and time" autocomplete="off" required>
+                            <div class="invalid-feedback d-block">@error('starts_at') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="expected_return_at" class="form-label crm-form-label">Expected Return Date & Time <span class="crm-hindi-translation">(वापसी की तारीख़ और समय)</span> *</label>
+                            <input type="text" id="expected_return_at" name="expected_return_at" data-flatpickr data-enable-time="true" data-date-format="Y-m-d H:i" class="form-control crm-form-control @error('expected_return_at') is-invalid @enderror" value="{{ old('expected_return_at', $rental?->expected_return_at?->format('Y-m-d H:i')) }}" placeholder="Select return date and time" autocomplete="off" required>
+                            <div class="invalid-feedback d-block">@error('expected_return_at') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="pickup_location" class="form-label crm-form-label">Pickup Location <span class="crm-hindi-translation">(पिकअप स्थान)</span></label>
+                            <input type="text" id="pickup_location" name="pickup_location" class="form-control crm-form-control @error('pickup_location') is-invalid @enderror" value="{{ old('pickup_location', $rental?->pickup_location) }}" maxlength="255">
+                            <div class="invalid-feedback d-block">@error('pickup_location') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="dropoff_location" class="form-label crm-form-label">Return / Drop-off Location <span class="crm-hindi-translation">(वापसी / ड्रॉप स्थान)</span></label>
+                            <input type="text" id="dropoff_location" name="dropoff_location" class="form-control crm-form-control @error('dropoff_location') is-invalid @enderror" value="{{ old('dropoff_location', $rental?->dropoff_location) }}" maxlength="255">
+                            <div class="invalid-feedback d-block">@error('dropoff_location') {{ $message }} @enderror</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="crm-form-section">
+                    <div class="crm-form-section-header"><div class="crm-form-section-icon"><i class="bi bi-currency-rupee"></i></div><div><h5>Rental Pricing (₹ INR) <span class="crm-hindi-translation">(किराये की कीमत, भारतीय रुपये)</span></h5><p>Enter rate and adjustments; totals are recalculated on save <span class="crm-hindi-translation">(दर और छूट भरें; सेव करते समय कुल राशि दोबारा जाँची जाएगी)</span>.</p></div></div>
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <label for="rate" class="form-label crm-form-label"><span data-rental-rate-label>Rate per day</span> (₹ INR) <span class="crm-hindi-translation">(दर)</span> *</label>
+                            <input type="number" id="rate" name="rate" class="form-control crm-form-control @error('rate') is-invalid @enderror" value="{{ old('rate', $rental?->rate ?? 0) }}" min="0" step="0.01" inputmode="decimal" required>
+                            <div class="invalid-feedback d-block">@error('rate') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="discount" class="form-label crm-form-label">Discount (₹) <span class="crm-hindi-translation">(छूट)</span></label>
+                            <input type="number" id="discount" name="discount" class="form-control crm-form-control @error('discount') is-invalid @enderror" value="{{ old('discount', $rental?->discount ?? 0) }}" min="0" step="0.01" inputmode="decimal">
+                            <div class="invalid-feedback d-block">@error('discount') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="additional_charges" class="form-label crm-form-label">Additional Charges (₹) <span class="crm-hindi-translation">(अतिरिक्त शुल्क)</span></label>
+                            <input type="number" id="additional_charges" name="additional_charges" class="form-control crm-form-control @error('additional_charges') is-invalid @enderror" value="{{ old('additional_charges', $rental?->additional_charges ?? 0) }}" min="0" step="0.01" inputmode="decimal">
+                            <div class="invalid-feedback d-block">@error('additional_charges') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="tax_amount" class="form-label crm-form-label">Tax (₹) <span class="crm-hindi-translation">(कर)</span></label>
+                            <input type="number" id="tax_amount" name="tax_amount" class="form-control crm-form-control @error('tax_amount') is-invalid @enderror" value="{{ old('tax_amount', $rental?->tax_amount ?? 0) }}" min="0" step="0.01" inputmode="decimal">
+                            <div class="invalid-feedback d-block">@error('tax_amount') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="security_deposit" class="form-label crm-form-label">Refundable Security Deposit (₹) <span class="crm-hindi-translation">(वापसी योग्य जमानत)</span></label>
+                            <input type="number" id="security_deposit" name="security_deposit" class="form-control crm-form-control @error('security_deposit') is-invalid @enderror" value="{{ old('security_deposit', $rental?->security_deposit ?? $crmSettings['default_security_deposit']) }}" min="0" step="0.01" inputmode="decimal">
+                            <div class="invalid-feedback d-block">@error('security_deposit') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="late_fee_per_day" class="form-label crm-form-label">Late Return Fee per Day (₹) <span class="crm-hindi-translation">(देरी से वापसी का दैनिक शुल्क)</span></label>
+                            <input type="number" id="late_fee_per_day" name="late_fee_per_day" class="form-control crm-form-control @error('late_fee_per_day') is-invalid @enderror" value="{{ old('late_fee_per_day', $rental?->late_fee_per_day ?? $crmSettings['default_late_fee_per_day']) }}" min="0" step="0.01" inputmode="decimal">
+                            <div class="invalid-feedback d-block">@error('late_fee_per_day') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="advance_paid" class="form-label crm-form-label">Advance Received (₹) <span class="crm-hindi-translation">(प्राप्त अग्रिम)</span></label>
+                            <input type="number" id="advance_paid" name="advance_paid" class="form-control crm-form-control @error('advance_paid') is-invalid @enderror" value="{{ old('advance_paid', $rental?->advance_paid ?? 0) }}" min="0" step="0.01" inputmode="decimal" @disabled($isEdit)>
+                            <div class="invalid-feedback d-block">@error('advance_paid') {{ $message }} @enderror</div>
+                            @if($isEdit)<div class="form-text">Recorded advance is kept in the payment ledger. Use Customer Payments to record further payments.</div>@endif
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-3" aria-live="polite">
+                        <div class="col-6 col-lg-3"><div class="crm-dashboard-label">Billable Units <span class="crm-hindi-translation">(किराये की इकाइयाँ)</span></div><div class="crm-dashboard-value" data-rental-preview="units">—</div></div>
+                        <div class="col-6 col-lg-3"><div class="crm-dashboard-label">Base Amount <span class="crm-hindi-translation">(मूल राशि)</span></div><div class="crm-dashboard-value" data-rental-preview="base">—</div></div>
+                        <div class="col-6 col-lg-3"><div class="crm-dashboard-label">Rental Total <span class="crm-hindi-translation">(कुल किराया)</span></div><div class="crm-dashboard-value" data-rental-preview="total">—</div></div>
+                        <div class="col-6 col-lg-3"><div class="crm-dashboard-label">Balance Due <span class="crm-hindi-translation">(बाकी राशि)</span></div><div class="crm-dashboard-value" data-rental-preview="balance">—</div></div>
+                    </div>
+                </div>
+
+                <div class="crm-form-section">
+                    <div class="crm-form-section-header"><div class="crm-form-section-icon"><i class="bi bi-journal-text"></i></div><div><h5>Terms & Notes <span class="crm-hindi-translation">(शर्तें और टिप्पणियाँ)</span></h5><p>Record rental terms and internal notes <span class="crm-hindi-translation">(किराये की शर्तें और आंतरिक टिप्पणियाँ लिखें)</span>.</p></div></div>
+                    <div class="row g-4">
+                        <div class="col-12"><label for="terms" class="form-label crm-form-label">Terms <span class="crm-hindi-translation">(शर्तें)</span></label><textarea id="terms" name="terms" class="form-control crm-form-control @error('terms') is-invalid @enderror" rows="3" maxlength="5000">{{ old('terms', $rental?->terms) }}</textarea><div class="invalid-feedback d-block">@error('terms') {{ $message }} @enderror</div></div>
+                        <div class="col-12"><label for="notes" class="form-label crm-form-label">Internal Notes <span class="crm-hindi-translation">(आंतरिक टिप्पणियाँ)</span></label><textarea id="notes" name="notes" class="form-control crm-form-control @error('notes') is-invalid @enderror" rows="3" maxlength="5000">{{ old('notes', $rental?->notes) }}</textarea><div class="invalid-feedback d-block">@error('notes') {{ $message }} @enderror</div></div>
+                    </div>
+                </div>
+
+                <div class="crm-form-actions"><button type="submit" class="btn crm-primary-btn"><i class="bi {{ $isEdit ? 'bi-check-lg' : 'bi-plus-lg' }} me-1"></i>{{ $isEdit ? 'Update Rental' : 'Save Booking' }} <span class="crm-hindi-translation">({{ $isEdit ? 'किराया अपडेट करें' : 'बुकिंग सेव करें' }})</span></button></div>
+            </form>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const rentalType = document.querySelector('[data-rental-type]');
+    const rateLabel = document.querySelector('[data-rental-rate-label]');
+    const startsAt = document.getElementById('starts_at');
+    const returnAt = document.getElementById('expected_return_at');
+    const rate = document.getElementById('rate');
+    const fields = ['discount', 'additional_charges', 'tax_amount', 'advance_paid'].map(function (id) { return document.getElementById(id); });
+    const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+
+    function updateRateLabel() {
+        const labels = { daily: 'Rate per day', weekly: 'Rate per week', monthly: 'Rate per month', custom: 'Rate per day', long_term: 'Rate per month' };
+        rateLabel.textContent = labels[rentalType.value] || 'Rate per day';
+    }
+
+    function updatePreview() {
+        const start = startsAt.value ? new Date(startsAt.value.replace(' ', 'T')) : null;
+        const end = returnAt.value ? new Date(returnAt.value.replace(' ', 'T')) : null;
+        if (!start || !end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || end <= start) {
+            document.querySelectorAll('[data-rental-preview]').forEach(function (item) { item.textContent = '—'; });
+            return;
+        }
+
+        const days = Math.max(1, Math.ceil((end - start) / 86400000));
+        const units = rentalType.value === 'weekly' ? Math.ceil(days / 7) : (['monthly', 'long_term'].includes(rentalType.value) ? Math.ceil(days / 30) : days);
+        const base = Math.max(0, Number(rate.value) || 0) * units;
+        const discount = Math.max(0, Number(document.getElementById('discount').value) || 0);
+        const additions = Math.max(0, Number(document.getElementById('additional_charges').value) || 0);
+        const tax = Math.max(0, Number(document.getElementById('tax_amount').value) || 0);
+        const advance = Math.max(0, Number(document.getElementById('advance_paid').value) || 0);
+        const total = Math.max(0, base + additions + tax - discount);
+
+        document.querySelector('[data-rental-preview="units"]').textContent = String(units);
+        document.querySelector('[data-rental-preview="base"]').textContent = currency.format(base);
+        document.querySelector('[data-rental-preview="total"]').textContent = currency.format(total);
+        document.querySelector('[data-rental-preview="balance"]').textContent = currency.format(Math.max(0, total - advance));
+    }
+
+    rentalType.addEventListener('change', function () { updateRateLabel(); updatePreview(); });
+    [startsAt, returnAt, rate].concat(fields).forEach(function (field) {
+        field.addEventListener('input', updatePreview);
+        field.addEventListener('change', updatePreview);
+    });
+    updateRateLabel();
+    updatePreview();
+});
+</script>
+@endpush

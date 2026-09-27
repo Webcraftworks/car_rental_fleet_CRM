@@ -14,19 +14,20 @@ class StoreAgreementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'agreement_reference' => ['required', 'string', 'max:150', 'unique:agreements,agreement_reference'],
-            'owner_id' => ['required', 'integer', 'exists:owners,id'],
+            'owner_id' => ['nullable', 'integer', 'exists:owners,id'],
             'vehicle_id' => ['nullable', 'integer'],
             'vehicle_reference' => ['nullable', 'string', 'max:150'],
-            'start_date' => ['required', 'date'],
-            'end_date' => ['required', 'date', 'after_or_equal:start_date'],
-            'monthly_rent' => ['required', 'numeric', 'min:0'],
-            'payment_due_day' => ['required', 'integer', 'min:1', 'max:31'],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'monthly_rent' => ['nullable', 'numeric', 'min:0'],
+            'payment_due_day' => ['nullable', 'integer', 'min:1', 'max:31'],
             'security_deposit' => ['nullable', 'numeric', 'min:0'],
-            'status' => ['required', 'in:draft,active,expiring_soon,expired,terminated'],
+            'status' => ['nullable', 'in:draft,active,expiring_soon,expired,terminated'],
             'renewal_option' => ['nullable', 'in:none,auto_renewal,manual_review'],
             'terms' => ['nullable', 'string', 'max:20000'],
             'document' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+            'documents' => ['nullable', 'array', 'max:10'],
+            'documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }

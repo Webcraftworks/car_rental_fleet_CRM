@@ -24,7 +24,9 @@ class DashboardAnalyticsTest extends TestCase
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertStatus(200);
-        $response->assertSee('Dashboard');
+        $response->assertSee('Dashboard')
+            ->assertSee('कुल बेड़ा')
+            ->assertSee("currency: 'INR'", false);
     }
 
     public function test_dashboard_analytics_endpoint_returns_structured_payload(): void

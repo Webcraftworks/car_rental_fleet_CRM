@@ -10,17 +10,17 @@
 
         <div>
             <h4 class="crm-page-title">
-                Dashboard
+                Dashboard <span class="crm-hindi-translation">(डैशबोर्ड)</span>
             </h4>
 
             <p class="crm-page-subtitle">
-                Welcome back, {{ auth()->user()->name }}.
+                Welcome back, {{ auth()->user()->name }}. <span class="crm-hindi-translation">(वापसी पर आपका स्वागत है।)</span>
             </p>
         </div>
 
         <div class="d-flex align-items-center gap-2">
             <label for="dashboardPeriod" class="crm-page-subtitle mb-0">
-                Range
+                Range <span class="crm-hindi-translation">(अवधि)</span>
             </label>
 
             <select
@@ -28,11 +28,11 @@
                 class="form-select crm-form-control"
                 style="width: 170px;"
             >
-                <option value="7d">Last 7 days</option>
-                <option value="30d" selected>Last 30 days</option>
-                <option value="month">This month</option>
-                <option value="quarter">This quarter</option>
-                <option value="year">This year</option>
+                <option value="7d">Last 7 days (पिछले 7 दिन)</option>
+                <option value="30d" selected>Last 30 days (पिछले 30 दिन)</option>
+                <option value="month">This month (इस महीने)</option>
+                <option value="quarter">This quarter (इस तिमाही)</option>
+                <option value="year">This year (इस वर्ष)</option>
             </select>
         </div>
     </div>
@@ -40,6 +40,25 @@
     <div class="row g-4 crm-stagger">
 
         @php
+            $metricHindi = [
+                'total_fleet' => ['कुल बेड़ा', 'बेड़े में वाहन'],
+                'available_vehicles' => ['उपलब्ध वाहन', 'किराये के लिए तैयार'],
+                'reserved_vehicles' => ['आरक्षित वाहन', 'बुक की गई गाड़ियाँ'],
+                'rented_vehicles' => ['किराये पर वाहन', 'सक्रिय किराये'],
+                'maintenance_vehicles' => ['मरम्मत में वाहन', 'वर्कशॉप में'],
+                'total_owners' => ['कुल मालिक', 'पंजीकृत मालिक'],
+                'active_agreements' => ['सक्रिय समझौते', 'चालू अनुबंध'],
+                'agreement_expiry' => ['समझौते की समाप्ति', '30 दिनों में देय'],
+                'total_customers' => ['कुल ग्राहक', 'पंजीकृत ग्राहक'],
+                'active_rentals' => ['सक्रिय किराये', 'अभी चल रहे'],
+                'today_pickup' => ['आज की पिकअप', 'आज निर्धारित'],
+                'today_return' => ['आज की वापसी', 'आज अपेक्षित'],
+                'pending_customer_payments' => ['ग्राहक से लंबित भुगतान', 'वसूली बाकी'],
+                'owner_payout_due' => ['मालिक को देय भुगतान', 'भुगतान लंबित'],
+                'revenue' => ['आय', 'प्राप्त आय'],
+                'expenses' => ['खर्च', 'संचालन खर्च'],
+                'estimated_profit' => ['अनुमानित लाभ', 'शुद्ध लाभ'],
+            ];
             $metrics = [
                 ['key' => 'total_fleet', 'label' => 'Total Fleet', 'icon' => 'bi-car-front-fill', 'footer' => 'Fleet vehicles'],
                 ['key' => 'available_vehicles', 'label' => 'Available Vehicles', 'icon' => 'bi-check-circle-fill', 'footer' => 'Ready for rental'],
@@ -67,7 +86,7 @@
                     <div class="crm-dashboard-card-top">
                         <div>
                             <div class="crm-dashboard-label">
-                                {{ $metric['label'] }}
+                                {{ $metric['label'] }} <span class="crm-hindi-translation">({{ $metricHindi[$metric['key']][0] }})</span>
                             </div>
 
                             <div class="crm-dashboard-value" data-kpi="{{ $metric['key'] }}">
@@ -81,7 +100,7 @@
                     </div>
 
                     <div class="crm-dashboard-card-footer">
-                        {{ $metric['footer'] }}
+                        {{ $metric['footer'] }} <span class="crm-hindi-translation">({{ $metricHindi[$metric['key']][1] }})</span>
                     </div>
                 </div>
             </div>
@@ -92,8 +111,8 @@
         <div class="col-12 col-xl-8">
             <div class="crm-dashboard-card crm-animate-fade-up">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="mb-0 fw-bold">Revenue by period</h5>
-                    <span class="text-muted small">Live</span>
+                    <h5 class="mb-0 fw-bold">Revenue by period <span class="crm-hindi-translation">(समयावधि के अनुसार आय)</span></h5>
+                    <span class="text-muted small">Live <span class="crm-hindi-translation">(लाइव)</span></span>
                 </div>
 
                 <div style="height: 320px;">
@@ -105,8 +124,8 @@
         <div class="col-12 col-xl-4">
             <div class="crm-dashboard-card crm-animate-fade-up">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="mb-0 fw-bold">Fleet utilization</h5>
-                    <span class="text-muted small">Status</span>
+                    <h5 class="mb-0 fw-bold">Fleet utilization <span class="crm-hindi-translation">(बेड़े का उपयोग)</span></h5>
+                    <span class="text-muted small">Status <span class="crm-hindi-translation">(स्थिति)</span></span>
                 </div>
 
                 <div style="height: 320px;">
@@ -120,7 +139,7 @@
         <div class="col-12 col-xl-6">
             <div class="crm-dashboard-card crm-animate-fade-up">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="mb-0 fw-bold">Top earning vehicles</h5>
+                    <h5 class="mb-0 fw-bold">Top earning vehicles <span class="crm-hindi-translation">(सबसे अधिक कमाई वाली गाड़ियाँ)</span></h5>
                 </div>
 
                 <div id="topVehiclesList" class="mt-2"></div>
@@ -130,7 +149,7 @@
         <div class="col-12 col-xl-6">
             <div class="crm-dashboard-card crm-animate-fade-up">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="mb-0 fw-bold">Owner-wise fleet & payout</h5>
+                    <h5 class="mb-0 fw-bold">Owner-wise fleet & payout <span class="crm-hindi-translation">(मालिक के अनुसार बेड़ा और भुगतान)</span></h5>
                 </div>
 
                 <div id="ownerSummaryList" class="mt-2"></div>
@@ -142,7 +161,7 @@
         <div class="col-12 col-xl-6">
             <div class="crm-dashboard-card crm-animate-fade-up">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="mb-0 fw-bold">Upcoming returns</h5>
+                    <h5 class="mb-0 fw-bold">Upcoming returns <span class="crm-hindi-translation">(आगामी वापसी)</span></h5>
                 </div>
 
                 <div id="upcomingReturnsList" class="mt-2"></div>
@@ -152,7 +171,7 @@
         <div class="col-12 col-xl-6">
             <div class="crm-dashboard-card crm-animate-fade-up">
                 <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="mb-0 fw-bold">Upcoming expiries</h5>
+                    <h5 class="mb-0 fw-bold">Upcoming expiries <span class="crm-hindi-translation">(आगामी समाप्तियाँ)</span></h5>
                 </div>
 
                 <div id="upcomingExpiryList" class="mt-2"></div>
@@ -169,13 +188,13 @@
         const revenueChartCanvas = document.getElementById('revenueChart');
         const utilizationChartCanvas = document.getElementById('utilizationChart');
 
-        const currencyFormatter = new Intl.NumberFormat('en-US', {
+        const currencyFormatter = new Intl.NumberFormat('en-IN', {
             style: 'currency',
-            currency: 'USD',
+            currency: 'INR',
             maximumFractionDigits: 0
         });
 
-        const numberFormatter = new Intl.NumberFormat('en-US');
+        const numberFormatter = new Intl.NumberFormat('en-IN');
 
         const chartInstances = {
             revenue: null,
@@ -288,7 +307,7 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Revenue',
+                        label: 'Revenue / आय',
                         data: values,
                         borderColor: '#800020',
                         backgroundColor: 'rgba(128, 0, 32, 0.14)',
@@ -312,7 +331,7 @@
                         y: {
                             ticks: {
                                 callback: function (value) {
-                                    return '$' + new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+                                    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 }).format(value);
                                 }
                             }
                         }
@@ -336,7 +355,15 @@
             chartInstances.utilization = new Chart(utilizationChartCanvas, {
                 type: 'doughnut',
                 data: {
-                    labels: labels,
+                    labels: labels.map(function (label) {
+                        const translations = {
+                            Available: 'Available (उपलब्ध)',
+                            Reserved: 'Reserved (आरक्षित)',
+                            Rented: 'Rented (किराये पर)',
+                            Maintenance: 'Maintenance (मरम्मत में)'
+                        };
+                        return translations[label] || label;
+                    }),
                     datasets: [{
                         data: values,
                         backgroundColor: ['#198754', '#6f42c1', '#800020', '#d39e00'],
@@ -358,7 +385,7 @@
 
         function renderDashboard(payload) {
             if (!payload || !payload.success) {
-                showToast('Unable to load dashboard analytics.', 'danger');
+                showToast('Unable to load dashboard analytics. / डैशबोर्ड की जानकारी लोड नहीं हो सकी।', 'danger');
                 return;
             }
 
@@ -366,19 +393,19 @@
             renderRevenueChart(payload.charts?.revenue_by_period || { labels: [], values: [] });
             renderUtilizationChart(payload.charts?.fleet_utilization || { labels: [], values: [] });
 
-            renderList('topVehiclesList', payload.charts?.top_vehicles || [], 'No vehicle earnings available.', function (item) {
+            renderList('topVehiclesList', payload.charts?.top_vehicles || [], 'No vehicle earnings available. (गाड़ियों की कमाई उपलब्ध नहीं है।)', function (item) {
                 return currencyFormatter.format(Number(item.value || 0));
             });
 
-            renderList('ownerSummaryList', payload.charts?.owner_summary || [], 'No owner summary available.', function (item) {
-                return item.value ? String(item.value) + ' vehicles' : '0 vehicles';
+            renderList('ownerSummaryList', payload.charts?.owner_summary || [], 'No owner summary available. (मालिक का सारांश उपलब्ध नहीं है।)', function (item) {
+                return item.value ? String(item.value) + ' vehicles (गाड़ियाँ)' : '0 vehicles (गाड़ियाँ)';
             });
 
-            renderList('upcomingReturnsList', payload.tables?.upcoming_returns || [], 'No upcoming returns.', function (item) {
+            renderList('upcomingReturnsList', payload.tables?.upcoming_returns || [], 'No upcoming returns. (कोई आगामी वापसी नहीं है।)', function (item) {
                 return item.date || '';
             });
 
-            renderList('upcomingExpiryList', payload.tables?.expiries || [], 'No upcoming expiries.', function (item) {
+            renderList('upcomingExpiryList', payload.tables?.expiries || [], 'No upcoming expiries. (कोई आगामी समाप्ति नहीं है।)', function (item) {
                 return item.date || '';
             });
         }
@@ -391,7 +418,7 @@
                     renderDashboard(response);
                 })
                 .fail(function (xhr) {
-                    showToast(xhr.responseJSON?.message || 'Unable to load dashboard analytics.', 'danger');
+                    showToast(xhr.responseJSON?.message || 'Unable to load dashboard analytics. / डैशबोर्ड की जानकारी लोड नहीं हो सकी।', 'danger');
                 });
         }
 

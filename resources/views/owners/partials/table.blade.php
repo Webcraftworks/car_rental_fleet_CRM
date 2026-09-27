@@ -2,20 +2,20 @@
     <table class="table crm-users-table align-middle mb-0">
         <thead>
             <tr>
-                <th>Owner</th>
-                <th>Contact</th>
-                <th>Cars</th>
-                <th>Agreements</th>
-                <th>Payout</th>
-                <th>Status</th>
-                <th class="text-end">Actions</th>
+                <th>Owner <span class="crm-hindi-translation">(मालिक)</span></th>
+                <th>Contact <span class="crm-hindi-translation">(संपर्क)</span></th>
+                <th>Cars <span class="crm-hindi-translation">(गाड़ियाँ)</span></th>
+                <th>Agreements <span class="crm-hindi-translation">(समझौते)</span></th>
+                <th>Payout <span class="crm-hindi-translation">(भुगतान)</span></th>
+                <th>Status <span class="crm-hindi-translation">(स्थिति)</span></th>
+                <th class="text-end">Actions <span class="crm-hindi-translation">(काम)</span></th>
             </tr>
         </thead>
 
         <tbody>
             @forelse($owners as $owner)
                 @php
-                    $initial = strtoupper(substr($owner->name, 0, 1));
+                    $initial = strtoupper(substr((string) $owner->name, 0, 1));
                 @endphp
 
                 <tr>
@@ -23,21 +23,21 @@
                         <div class="crm-user-table-profile">
                             <div class="crm-table-avatar">{{ $initial }}</div>
                             <div>
-                                <div class="crm-table-user-name">{{ $owner->name }}</div>
-                                <div class="crm-table-user-id">#{{ $owner->id }}</div>
+                                <div class="crm-table-user-name">{{ $owner->name ?: 'Unnamed Owner' }}@if(!$owner->name) <span class="crm-hindi-translation">(बिना नाम का मालिक)</span>@endif</div>
+                                <div class="crm-table-user-id">Owner Series <span class="crm-hindi-translation">(मालिक क्रमांक)</span>: {{ $owner->owner_series ?: '#' . $owner->id }}</div>
                             </div>
                         </div>
                     </td>
 
                     <td>
-                        <div class="crm-table-email">{{ $owner->email }}</div>
-                        <div class="crm-table-date">{{ $owner->phone ?: 'No phone' }}</div>
+                        <div class="crm-table-email">{{ $owner->email ?: 'No email' }}@if(!$owner->email) <span class="crm-hindi-translation">(ईमेल नहीं)</span>@endif</div>
+                        <div class="crm-table-date">{{ $owner->phone ?: 'No phone' }}@if(!$owner->phone) <span class="crm-hindi-translation">(फोन नहीं)</span>@endif</div>
                     </td>
 
                     <td>
                         <span class="crm-status-badge crm-status-active">
                             <span class="crm-status-dot"></span>
-                            0
+                            {{ $owner->vehicles_count }}
                         </span>
                     </td>
 
@@ -50,7 +50,7 @@
 
                     <td>
                         <span class="crm-table-date">
-                            ${{ number_format((float) $owner->monthly_payout, 2) }}
+                            ₹{{ number_format((float) $owner->monthly_payout, 2) }}
                         </span>
                     </td>
 
@@ -94,8 +94,8 @@
                             <div class="crm-state-icon">
                                 <i class="bi bi-person-badge"></i>
                             </div>
-                            <h6>No Owners Found</h6>
-                            <p>No owners match your current search or filters.</p>
+                            <h6>No Owners Found <span class="crm-hindi-translation">(कोई मालिक नहीं मिला)</span></h6>
+                            <p>No owners match your current search or filters <span class="crm-hindi-translation">(खोज या फ़िल्टर से कोई मालिक नहीं मिला)</span>.</p>
                         </div>
                     </td>
                 </tr>

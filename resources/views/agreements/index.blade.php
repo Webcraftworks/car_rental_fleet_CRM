@@ -6,16 +6,16 @@
 <div class="container-fluid">
     <div class="crm-module-header crm-animate-fade-up">
         <div>
-            <h4 class="crm-page-title">Owner Agreements</h4>
+            <h4 class="crm-page-title">Owner Agreements <span class="crm-hindi-translation">(मालिक के समझौते)</span></h4>
             <p class="crm-page-subtitle">
-                Manage owner agreements, renewals, compliance and expiry tracking.
+                Manage owner agreements, renewals, compliance and expiry tracking <span class="crm-hindi-translation">(समझौते, नवीनीकरण और समाप्ति की जानकारी)</span>.
             </p>
         </div>
 
         @can('permission', 'agreements.create')
             <a href="{{ route('agreements.create') }}" class="btn crm-primary-btn">
                 <i class="bi bi-plus-lg me-1"></i>
-                Add Agreement
+                Add Agreement <span class="crm-hindi-translation">(समझौता जोड़ें)</span>
             </a>
         @endcan
     </div>
@@ -36,7 +36,7 @@
                 <select id="agreementsOwner" class="form-select crm-filter-select">
                     <option value="">All Owners</option>
                     @foreach($owners as $owner)
-                        <option value="{{ $owner->id }}">{{ $owner->name }}</option>
+                        <option value="{{ $owner->id }}">{{ $owner->name ?: 'Unnamed Owner' }} ({{ $owner->owner_series }})</option>
                     @endforeach
                 </select>
 
@@ -49,8 +49,8 @@
                     <option value="terminated">Terminated</option>
                 </select>
 
-                <input type="date" id="agreementsDateFrom" class="form-control crm-filter-select" placeholder="Start date">
-                <input type="date" id="agreementsDateTo" class="form-control crm-filter-select" placeholder="End date">
+                <input type="text" id="agreementsDateFrom" data-flatpickr data-date-format="Y-m-d" class="form-control crm-filter-select" placeholder="Start date" autocomplete="off">
+                <input type="text" id="agreementsDateTo" data-flatpickr data-date-format="Y-m-d" class="form-control crm-filter-select" placeholder="End date" autocomplete="off">
 
                 <select id="agreementsPerPage" class="form-select crm-filter-select crm-per-page">
                     <option value="10">10</option>
@@ -73,11 +73,11 @@
             <div class="crm-state-icon crm-state-icon-danger">
                 <i class="bi bi-exclamation-triangle"></i>
             </div>
-            <h6>Unable to load agreements</h6>
-            <p>Something went wrong while loading the agreements.</p>
+            <h6>Unable to load agreements <span class="crm-hindi-translation">(समझौतों की सूची नहीं खुल सकी)</span></h6>
+            <p>Something went wrong while loading the agreements <span class="crm-hindi-translation">(समझौते लोड करते समय समस्या हुई)</span>.</p>
             <button type="button" id="retryAgreements" class="btn crm-secondary-btn">
                 <i class="bi bi-arrow-clockwise me-1"></i>
-                Try Again
+                Try Again <span class="crm-hindi-translation">(फिर कोशिश करें)</span>
             </button>
         </div>
 
@@ -86,13 +86,13 @@
                 <table class="table crm-users-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Agreement</th>
-                            <th>Owner</th>
-                            <th>Vehicle</th>
-                            <th>Dates</th>
-                            <th>Rent</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
+                            <th>Agreement <span class="crm-hindi-translation">(समझौता)</span></th>
+                            <th>Owner <span class="crm-hindi-translation">(मालिक)</span></th>
+                            <th>Vehicle <span class="crm-hindi-translation">(गाड़ी)</span></th>
+                            <th>Dates <span class="crm-hindi-translation">(तारीखें)</span></th>
+                            <th>Rent <span class="crm-hindi-translation">(किराया)</span></th>
+                            <th>Status <span class="crm-hindi-translation">(स्थिति)</span></th>
+                            <th class="text-end">Actions <span class="crm-hindi-translation">(काम)</span></th>
                         </tr>
                     </thead>
                     <tbody id="agreementsTableBody"></tbody>
@@ -101,40 +101,6 @@
         </div>
 
         <div id="agreementsPaginationWrapper" class="d-none"></div>
-    </div>
-</div>
-
-<div class="modal fade" id="deleteAgreementModal" tabindex="-1" aria-labelledby="deleteAgreementModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content crm-modal">
-            <div class="modal-header">
-                <div>
-                    <h5 class="modal-title" id="deleteAgreementModalLabel">Delete Agreement</h5>
-                    <p class="crm-modal-subtitle">This action cannot be undone.</p>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="crm-delete-warning">
-                    <div class="crm-delete-warning-icon">
-                        <i class="bi bi-exclamation-triangle"></i>
-                    </div>
-                    <div>
-                        <div class="crm-delete-warning-title">Are you sure?</div>
-                        <div class="crm-delete-warning-text" id="deleteAgreementMessage">You are about to delete this agreement.</div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn crm-secondary-btn" data-bs-dismiss="modal">Cancel</button>
-                @can('permission', 'agreements.delete')
-                    <button type="button" id="confirmDeleteAgreement" class="btn crm-danger-btn">
-                        <i class="bi bi-trash3 me-1"></i>
-                        Delete Agreement
-                    </button>
-                @endcan
-            </div>
-        </div>
     </div>
 </div>
 
@@ -148,7 +114,6 @@
 
     const listUrl = @json(route('agreements.list'));
     let currentPage = 1;
-    let deleteAgreementId = null;
     let searchTimer = null;
 
     function showToast(message, type = 'success') {
@@ -267,10 +232,52 @@
     });
 
     $(document).on('click', '[data-crm-action="delete"]', function () {
-        deleteAgreementId = $(this).data('id');
+        const agreementId = $(this).data('id');
         const agreementName = $(this).data('name') || 'this agreement';
-        $('#deleteAgreementMessage').text('You are about to delete ' + agreementName + '.');
-        new bootstrap.Modal(document.getElementById('deleteAgreementModal')).show();
+
+        Swal.fire({
+            title: 'Delete Agreement? / समझौता हटाएँ?',
+            text: `Are you sure you want to delete ${agreementName}? (क्या आप ${agreementName} को हटाना चाहते हैं?)`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Delete / हाँ, हटाएँ',
+            cancelButtonText: 'Cancel / रद्द करें',
+            reverseButtons: true,
+            buttonsStyling: false,
+            customClass: {
+                confirmButton: 'btn crm-danger-btn ms-2',
+                cancelButton: 'btn crm-secondary-btn'
+            }
+        }).then(function (result) {
+            if (!result.isConfirmed) return;
+
+            Swal.fire({
+                title: 'Deleting Agreement... / समझौता हटाया जा रहा है...',
+                text: 'Please wait. / कृपया प्रतीक्षा करें।',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: function () { Swal.showLoading(); }
+            });
+
+            $.ajax({
+                url: @json(route('agreements.destroy', ['agreement' => ':id'])).replace(':id', agreementId),
+                type: 'DELETE'
+            }).done(function (response) {
+                Swal.close();
+                showToast(response.message || 'Agreement deleted successfully.', 'success');
+                loadAgreements(currentPage);
+            }).fail(function (xhr) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Unable to Delete / हटाया नहीं जा सका',
+                    text: xhr.responseJSON?.message || 'Unable to delete agreement. / समझौता हटाया नहीं जा सका।',
+                    buttonsStyling: false,
+                    confirmButtonText: 'OK / ठीक है',
+                    customClass: { confirmButton: 'btn crm-primary-btn' }
+                });
+            });
+        });
     });
 
     $(document).on('click', '[data-crm-action="status"]', function () {
@@ -279,7 +286,7 @@
         const agreementName = $(this).data('name');
 
         $.ajax({
-            url: @json(route('agreements.status', ['agreement' => ':id']))).replace(':id', agreementId),
+            url: @json(route('agreements.status', ['agreement' => ':id'])).replace(':id', agreementId),
             type: 'PATCH',
             data: { status: targetStatus },
             success: function (response) {
@@ -288,25 +295,6 @@
             },
             error: function (xhr) {
                 showToast(xhr.responseJSON?.message || 'Unable to update agreement status.', 'danger');
-            }
-        });
-    });
-
-    $('#confirmDeleteAgreement').on('click', function () {
-        if (!deleteAgreementId) {
-            return;
-        }
-
-        $.ajax({
-            url: @json(route('agreements.destroy', ['agreement' => ':id']))).replace(':id', deleteAgreementId),
-            type: 'DELETE',
-            success: function (response) {
-                showToast(response.message || 'Agreement deleted successfully.', 'success');
-                $('#deleteAgreementModal').modal('hide');
-                loadAgreements(currentPage);
-            },
-            error: function (xhr) {
-                showToast(xhr.responseJSON?.message || 'Unable to delete agreement.', 'danger');
             }
         });
     });

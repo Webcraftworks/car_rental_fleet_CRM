@@ -2,12 +2,12 @@
     <table class="table crm-users-table align-middle mb-0">
         <thead>
             <tr>
-                <th>User</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Created</th>
-                <th class="text-end">Actions</th>
+                <th>User <span class="crm-hindi-translation">(उपयोगकर्ता)</span></th>
+                <th>Email <span class="crm-hindi-translation">(ईमेल)</span></th>
+                <th>Role <span class="crm-hindi-translation">(भूमिका)</span></th>
+                <th>Status <span class="crm-hindi-translation">(स्थिति)</span></th>
+                <th>Created <span class="crm-hindi-translation">(बनाया गया)</span></th>
+                <th class="text-end">Actions <span class="crm-hindi-translation">(कार्रवाई)</span></th>
             </tr>
         </thead>
 
@@ -53,7 +53,7 @@
                             </span>
                         @else
                             <span class="crm-muted-badge">
-                                No Role
+                                No Role <span class="crm-hindi-translation">(भूमिका नहीं)</span>
                             </span>
                         @endif
                     </td>
@@ -62,7 +62,7 @@
                     <td>
                         <span class="crm-status-badge {{ $user->status === 'active' ? 'crm-status-active' : 'crm-status-inactive' }}">
                             <span class="crm-status-dot"></span>
-                            {{ ucfirst($user->status) }}
+                            {{ ucfirst($user->status) }} <span class="crm-hindi-translation">({{ $user->status === 'active' ? 'सक्रिय' : 'निष्क्रिय' }})</span>
                         </span>
                     </td>
 
@@ -80,14 +80,14 @@
                             @can('permission', 'users.edit')
                                 <a href="{{ route('users.edit', $user) }}"
                                    class="crm-table-action edit"
-                                   title="Edit User"
+                                   title="Edit User / उपयोगकर्ता संपादित करें"
                                    data-bs-toggle="tooltip">
                                     <i class="bi bi-pencil"></i>
                                 </a>
 
                                 <button type="button"
                                         class="crm-table-action status crm-action-status {{ $user->status === 'active' ? 'active' : 'inactive' }}"
-                                        title="{{ $user->status === 'active' ? 'Deactivate' : 'Activate' }}"
+                                        title="{{ $user->status === 'active' ? 'Deactivate / निष्क्रिय करें' : 'Activate / सक्रिय करें' }}"
                                         data-bs-toggle="tooltip"
                                         data-crm-action="status"
                                         data-id="{{ $user->id }}"
@@ -106,7 +106,7 @@
                                 @if(auth()->id() === $user->id)
                                     <button type="button"
                                             class="crm-table-action delete disabled"
-                                            title="You cannot delete your own account"
+                                            title="You cannot delete your own account / अपना खाता नहीं हटा सकते"
                                             data-bs-toggle="tooltip"
                                             disabled
                                             aria-disabled="true">
@@ -115,7 +115,7 @@
                                 @else
                                     <button type="button"
                                             class="crm-table-action delete"
-                                            title="Delete User"
+                                            title="Delete User / उपयोगकर्ता हटाएँ"
                                             data-bs-toggle="tooltip"
                                             data-crm-action="delete"
                                             data-id="{{ $user->id }}"
@@ -137,10 +137,10 @@
                                 <i class="bi bi-people"></i>
                             </div>
 
-                            <h6>No Users Found</h6>
+                            <h6>No Users Found <span class="crm-hindi-translation">(कोई उपयोगकर्ता नहीं मिला)</span></h6>
 
                             <p>
-                                No users match your current search or filters.
+                                No users match your current search or filters. <span class="crm-hindi-translation">(खोज या फ़िल्टर से कोई उपयोगकर्ता नहीं मिला।)</span>
                             </p>
                         </div>
                     </td>

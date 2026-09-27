@@ -53,15 +53,20 @@
         rel="stylesheet"
     >
 
+    <link
+        href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css"
+        rel="stylesheet"
+    >
+
 
     {{-- =====================================================
          COMMON CRM CSS
     ====================================================== --}}
 
-    <link
-        rel="stylesheet"
-        href="{{ asset('assets/css/app.css') }}"
-    >
+    @vite('resources/css/app.css')
+
+    @php($crmSettings = $crmSettings ?? app(\App\Services\CrmSettingsService::class)->all())
+    <style>:root { --crm-primary: {{ $crmSettings['primary_color'] }}; --crm-primary-dark: {{ $crmSettings['primary_color'] }}; --crm-primary-light: color-mix(in srgb, {{ $crmSettings['primary_color'] }} 10%, white); --crm-secondary: {{ $crmSettings['secondary_color'] }}; }</style>
 
 
     {{-- Page Specific CSS --}}
@@ -116,13 +121,12 @@
     ></script>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
     {{-- =====================================================
          COMMON CRM JS
     ====================================================== --}}
 
-    <script
-        src="{{ asset('assets/js/app.js') }}"
-    ></script>
+    @vite('resources/js/app.js')
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {

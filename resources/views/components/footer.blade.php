@@ -11,7 +11,7 @@
                 </span>
 
                 <span>
-                    Car Rental & Fleet CRM
+                    {{ $crmSettings['company_name'] }}
                 </span>
 
             </div>
@@ -22,7 +22,7 @@
         <div class="crm-footer-center">
 
             <span>
-                © {{ date('Y') }} Car Rental & Fleet CRM
+                © {{ date('Y') }} {{ $crmSettings['company_name'] }}
             </span>
 
         </div>

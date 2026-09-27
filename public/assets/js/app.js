@@ -45,6 +45,16 @@
 
     CRM.init = function () {
 
+        CRM.datePicker.init();
+
+        CRM.agreementDocuments.init();
+
+        CRM.images.init();
+
+        CRM.vehicleDocuments.init();
+
+        CRM.language.init();
+
         CRM.flash.init();
 
         CRM.tooltips.init();
@@ -58,6 +68,630 @@
         CRM.forms.init();
 
         CRM.commonEvents.init();
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | FLATPICKR DATE INPUTS
+    |--------------------------------------------------------------------------
+    */
+
+    CRM.datePicker = {
+
+        init: function () {
+            if (typeof window.flatpickr !== "function") {
+                return;
+            }
+
+            document.querySelectorAll("[data-flatpickr]").forEach(function (input) {
+                if (input._flatpickr) {
+                    return;
+                }
+
+                window.flatpickr(input, {
+                    enableTime: input.dataset.enableTime === "true",
+                    dateFormat: input.dataset.dateFormat || "Y-m-d",
+                    altInput: true,
+                    altFormat: input.dataset.enableTime === "true" ? "d M Y, H:i" : "d M Y",
+                    time_24hr: true,
+                    altInputClass: input.className,
+                    allowInput: true,
+                    disableMobile: true,
+                    locale: {
+                        firstDayOfWeek: 1
+                    }
+                });
+            });
+        }
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | IMAGE PICKER
+    |--------------------------------------------------------------------------
+    */
+
+    CRM.images = {
+
+        init: function () {
+            document.querySelectorAll('[data-image-picker]').forEach(function (picker) {
+                if (picker.dataset.initialized === 'true') {
+                    return;
+                }
+
+                const input = picker.querySelector('[data-image-input]');
+                const browseButton = picker.querySelector('[data-image-browse]');
+                const fileName = picker.querySelector('[data-image-name]');
+                const preview = picker.parentElement.querySelector('[data-image-preview]');
+                const error = picker.parentElement.querySelector('[data-image-error]');
+                const previewUrls = [];
+
+                if (!input || !preview || !error || !fileName) {
+                    return;
+                }
+
+                picker.dataset.initialized = 'true';
+
+                function clearPreview() {
+                    previewUrls.forEach(function (previewUrl) {
+                        URL.revokeObjectURL(previewUrl);
+                    });
+                    previewUrls.length = 0;
+                    preview.replaceChildren();
+                    preview.classList.add('d-none');
+                }
+
+                function renderFiles(files) {
+                    error.textContent = '';
+                    error.classList.add('d-none');
+                    clearPreview();
+
+                    if (!files.length) {
+                        fileName.textContent = 'Drop images here or browse';
+                        return;
+                    }
+
+                    const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
+                    const invalidFile = files.find(function (file) {
+                        const extension = file.name.split('.').pop().toLowerCase();
+                        return !allowedExtensions.includes(extension) || file.size > 5 * 1024 * 1024;
+                    });
+
+                    if (files.length > 10 || invalidFile) {
+                        const extension = invalidFile?.name.split('.').pop().toLowerCase();
+                        error.textContent = files.length > 10
+                            ? 'Choose up to 10 images.'
+                            : !allowedExtensions.includes(extension)
+                                ? 'Choose JPG, PNG, or WebP images only.'
+                                : 'Each image must be 5 MB or smaller.';
+                        error.classList.remove('d-none');
+                        input.value = '';
+                        fileName.textContent = 'Drop images here or browse';
+                        return;
+                    }
+
+                    fileName.textContent = files.length === 1 ? files[0].name : files.length + ' images selected';
+                    preview.classList.remove('d-none');
+
+                    files.forEach(function (file) {
+                        const previewUrl = URL.createObjectURL(file);
+                        previewUrls.push(previewUrl);
+
+                        const item = document.createElement('div');
+                        item.className = 'agreement-document-preview-item';
+
+                        const image = document.createElement('img');
+                        image.className = 'agreement-document-image';
+                        image.src = previewUrl;
+                        image.alt = file.name + ' preview';
+
+                        const name = document.createElement('span');
+                        name.className = 'agreement-document-preview-name';
+                        name.textContent = file.name;
+
+                        item.append(image, name);
+                        preview.append(item);
+                    });
+                }
+
+                input.addEventListener('change', function () {
+                    renderFiles(Array.from(input.files));
+                });
+
+                picker.addEventListener('click', function (event) {
+                    if (event.target === input || event.target.closest('[data-image-browse]')) {
+                        return;
+                    }
+                    input.click();
+                });
+
+                picker.addEventListener('keydown', function (event) {
+                    if (event.target !== picker || !['Enter', ' '].includes(event.key)) {
+                        return;
+                    }
+                    event.preventDefault();
+                    input.click();
+                });
+
+                if (browseButton) {
+                    browseButton.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        input.click();
+                    });
+                }
+
+                picker.addEventListener('dragover', function (event) {
+                    event.preventDefault();
+                    picker.classList.add('is-dragging');
+                });
+
+                picker.addEventListener('dragleave', function () {
+                    picker.classList.remove('is-dragging');
+                });
+
+                picker.addEventListener('drop', function (event) {
+                    event.preventDefault();
+                    picker.classList.remove('is-dragging');
+
+                    if (event.dataTransfer.files.length) {
+                        input.files = event.dataTransfer.files;
+                        renderFiles(Array.from(input.files));
+                    }
+                });
+            });
+        }
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | VEHICLE DOCUMENT ROWS
+    |--------------------------------------------------------------------------
+    */
+
+    CRM.vehicleDocuments = {
+
+        init: function () {
+            const rows = document.querySelector('[data-vehicle-document-rows]');
+            const template = document.querySelector('[data-vehicle-document-template]');
+            const addButton = document.querySelector('[data-add-vehicle-document]');
+
+            if (!rows || !template || !addButton || rows.dataset.initialized === 'true') {
+                return;
+            }
+
+            rows.dataset.initialized = 'true';
+
+            function initializePicker(picker) {
+                if (!picker || picker.dataset.initialized === 'true') {
+                    return;
+                }
+
+                const input = picker.querySelector('[data-vehicle-document-input]');
+                const browseButton = picker.querySelector('[data-vehicle-document-browse]');
+                const fileName = picker.querySelector('[data-vehicle-document-name]');
+                const preview = picker.parentElement.querySelector('[data-vehicle-document-preview]');
+                const error = picker.parentElement.querySelector('[data-vehicle-document-error]');
+                const previewUrls = [];
+
+                if (!input || !fileName || !preview || !error) {
+                    return;
+                }
+
+                picker.dataset.initialized = 'true';
+
+                function clearPreview() {
+                    previewUrls.forEach(function (previewUrl) {
+                        URL.revokeObjectURL(previewUrl);
+                    });
+                    previewUrls.length = 0;
+                    preview.replaceChildren();
+                    preview.classList.add('d-none');
+                }
+
+                picker.cleanupPreview = clearPreview;
+
+                function renderFile(file) {
+                    error.textContent = '';
+                    error.classList.add('d-none');
+                    clearPreview();
+
+                    if (!file) {
+                        fileName.textContent = 'Drop file here or browse';
+                        return;
+                    }
+
+                    const extension = file.name.split('.').pop().toLowerCase();
+                    if (!['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(extension) || file.size > 10 * 1024 * 1024) {
+                        error.textContent = !['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(extension)
+                            ? 'Choose a PDF or image file.'
+                            : 'The file must be 10 MB or smaller.';
+                        error.classList.remove('d-none');
+                        input.value = '';
+                        fileName.textContent = 'Drop file here or browse';
+                        return;
+                    }
+
+                    fileName.textContent = file.name;
+                    const previewUrl = URL.createObjectURL(file);
+                    previewUrls.push(previewUrl);
+                    preview.classList.remove('d-none');
+
+                    if (['jpg', 'jpeg', 'png', 'webp'].includes(extension)) {
+                        const image = document.createElement('img');
+                        image.className = 'vehicle-document-image-preview';
+                        image.src = previewUrl;
+                        image.alt = file.name + ' preview';
+                        preview.append(image);
+                    } else {
+                        const link = document.createElement('a');
+                        link.className = 'vehicle-document-pdf-preview';
+                        link.href = previewUrl;
+                        link.target = '_blank';
+                        link.rel = 'noopener';
+                        link.setAttribute('aria-label', 'Preview ' + file.name);
+
+                        const icon = document.createElement('i');
+                        icon.className = 'bi bi-file-earmark-pdf';
+                        icon.setAttribute('aria-hidden', 'true');
+                        link.append(icon, document.createTextNode(' Preview PDF'));
+                        preview.append(link);
+                    }
+                }
+
+                input.addEventListener('change', function () {
+                    renderFile(input.files[0]);
+                });
+
+                picker.addEventListener('click', function (event) {
+                    if (event.target === input || event.target.closest('[data-vehicle-document-browse]')) {
+                        return;
+                    }
+                    input.click();
+                });
+
+                picker.addEventListener('keydown', function (event) {
+                    if (event.target !== picker || !['Enter', ' '].includes(event.key)) {
+                        return;
+                    }
+                    event.preventDefault();
+                    input.click();
+                });
+
+                browseButton?.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    input.click();
+                });
+
+                picker.addEventListener('dragover', function (event) {
+                    event.preventDefault();
+                    picker.classList.add('is-dragging');
+                });
+
+                picker.addEventListener('dragleave', function () {
+                    picker.classList.remove('is-dragging');
+                });
+
+                picker.addEventListener('drop', function (event) {
+                    event.preventDefault();
+                    picker.classList.remove('is-dragging');
+
+                    if (event.dataTransfer.files.length) {
+                        input.files = event.dataTransfer.files;
+                        renderFile(input.files[0]);
+                    }
+                });
+            }
+
+            rows.querySelectorAll('[data-vehicle-document-picker]').forEach(initializePicker);
+
+            function updateAddButton() {
+                addButton.disabled = rows.querySelectorAll('.vehicle-document-row').length >= 10;
+            }
+
+            function syncDocumentTypes(changedSelect) {
+                const selects = Array.from(rows.querySelectorAll('[data-vehicle-document-type]'));
+                const duplicate = changedSelect && changedSelect.value && selects.some(function (select) {
+                    return select !== changedSelect && select.value === changedSelect.value;
+                });
+
+                if (duplicate) {
+                    changedSelect.value = '';
+                    const error = changedSelect.parentElement.querySelector('[data-vehicle-document-type-error]');
+                    if (error) {
+                        error.textContent = 'This document type is already selected.';
+                        error.classList.remove('d-none');
+                    }
+                } else if (changedSelect) {
+                    const error = changedSelect.parentElement.querySelector('[data-vehicle-document-type-error]');
+                    if (error) {
+                        error.textContent = '';
+                        error.classList.add('d-none');
+                    }
+                }
+
+                selects.forEach(function (select) {
+                    Array.from(select.options).forEach(function (option) {
+                        if (!option.value) {
+                            return;
+                        }
+
+                        option.disabled = selects.some(function (otherSelect) {
+                            return otherSelect !== select && otherSelect.value === option.value;
+                        });
+                    });
+                });
+            }
+
+            rows.addEventListener('change', function (event) {
+                if (event.target.matches('[data-vehicle-document-type]')) {
+                    syncDocumentTypes(event.target);
+                }
+            });
+
+            addButton.addEventListener('click', function () {
+                if (rows.querySelectorAll('.vehicle-document-row').length >= 10) {
+                    return;
+                }
+
+                const index = Number(rows.dataset.nextIndex || 0);
+                const row = template.content.firstElementChild.cloneNode(true);
+                row.querySelectorAll('[name]').forEach(function (input) {
+                    input.name = input.name.replace('__INDEX__', index);
+                });
+
+                rows.dataset.nextIndex = String(index + 1);
+                rows.append(row);
+                initializePicker(row.querySelector('[data-vehicle-document-picker]'));
+                CRM.datePicker.init();
+                syncDocumentTypes();
+                updateAddButton();
+            });
+
+            rows.addEventListener('click', function (event) {
+                const removeButton = event.target.closest('[data-remove-vehicle-document]');
+                if (!removeButton) {
+                    return;
+                }
+
+                const row = removeButton.closest('.vehicle-document-row');
+                row?.querySelectorAll('[data-vehicle-document-picker]').forEach(function (picker) {
+                    picker.cleanupPreview?.();
+                });
+                row?.remove();
+                syncDocumentTypes();
+                updateAddButton();
+            });
+
+            syncDocumentTypes();
+            updateAddButton();
+        }
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | AGREEMENT DOCUMENT PICKER
+    |--------------------------------------------------------------------------
+    */
+
+    CRM.agreementDocuments = {
+
+        init: function () {
+            document.querySelectorAll('[data-agreement-document-picker]').forEach(function (picker) {
+                if (picker.dataset.initialized === 'true') {
+                    return;
+                }
+
+                const input = picker.querySelector('[data-agreement-document-input]');
+                const browseButton = picker.querySelector('[data-agreement-document-browse]');
+                const fileName = picker.querySelector('[data-agreement-document-name]');
+                const preview = document.querySelector('[data-agreement-document-preview]');
+                const error = document.querySelector('[data-agreement-document-error]');
+                const existingDocument = document.querySelector('[data-agreement-existing-document]');
+                const previewUrls = [];
+
+                if (!input || !preview || !error || !fileName) {
+                    return;
+                }
+
+                picker.dataset.initialized = 'true';
+
+                function clearPreview() {
+                    previewUrls.forEach(function (previewUrl) {
+                        URL.revokeObjectURL(previewUrl);
+                    });
+                    previewUrls.length = 0;
+
+                    preview.replaceChildren();
+                    preview.classList.add('d-none');
+                }
+
+                function renderFiles(files) {
+                    error.textContent = '';
+                    error.classList.add('d-none');
+                    clearPreview();
+
+                    if (!files.length) {
+                        return;
+                    }
+
+                    const allowedExtensions = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
+
+                    const invalidFile = files.find(function (file) {
+                        const extension = file.name.split('.').pop().toLowerCase();
+                        return !allowedExtensions.includes(extension) || file.size > 10 * 1024 * 1024;
+                    });
+
+                    if (invalidFile) {
+                        const extension = invalidFile.name.split('.').pop().toLowerCase();
+                        error.textContent = !allowedExtensions.includes(extension)
+                            ? 'Choose PDF, DOC, DOCX, JPG, or PNG files only.'
+                            : 'Each selected file must be 10 MB or smaller.';
+                        error.classList.remove('d-none');
+                        input.value = '';
+                        return;
+                    }
+
+                    fileName.textContent = files.length === 1 ? files[0].name : files.length + ' files selected';
+                    if (existingDocument) {
+                        existingDocument.classList.add('d-none');
+                    }
+
+                    preview.classList.remove('d-none');
+                    preview.classList.add('agreement-document-preview-grid');
+
+                    files.forEach(function (file) {
+                        const extension = file.name.split('.').pop().toLowerCase();
+                        const item = document.createElement('div');
+                        item.className = 'agreement-document-preview-item';
+
+                        if (extension === 'pdf') {
+                            const previewUrl = URL.createObjectURL(file);
+                            previewUrls.push(previewUrl);
+                            const frame = document.createElement('iframe');
+                            frame.className = 'agreement-document-frame';
+                            frame.src = previewUrl;
+                            frame.title = file.name + ' preview';
+                            item.append(frame);
+                        } else if (['jpg', 'jpeg', 'png'].includes(extension)) {
+                            const previewUrl = URL.createObjectURL(file);
+                            previewUrls.push(previewUrl);
+                            const image = document.createElement('img');
+                            image.className = 'agreement-document-image';
+                            image.src = previewUrl;
+                            image.alt = file.name + ' preview';
+                            item.append(image);
+                        } else {
+                            const documentPreview = document.createElement('div');
+                            documentPreview.className = 'agreement-document-file-preview';
+                            const icon = document.createElement('i');
+                            icon.className = 'bi bi-file-earmark-text';
+                            icon.setAttribute('aria-hidden', 'true');
+                            const note = document.createElement('span');
+                            note.textContent = 'Preview available after saving.';
+                            documentPreview.append(icon, note);
+                            item.append(documentPreview);
+                        }
+
+                        const name = document.createElement('span');
+                        name.className = 'agreement-document-preview-name';
+                        name.textContent = file.name;
+                        item.append(name);
+                        preview.append(item);
+                    });
+                }
+
+                input.addEventListener('change', function () {
+                    renderFiles(Array.from(input.files));
+                });
+
+                picker.addEventListener('click', function (event) {
+                    if (event.target === input || event.target.closest('[data-agreement-document-browse]')) {
+                        return;
+                    }
+                    input.click();
+                });
+
+                picker.addEventListener('keydown', function (event) {
+                    if (event.target !== picker || !['Enter', ' '].includes(event.key)) {
+                        return;
+                    }
+                    event.preventDefault();
+                    input.click();
+                });
+
+                if (browseButton) {
+                    browseButton.addEventListener('click', function (event) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        input.click();
+                    });
+                }
+
+                picker.addEventListener('dragover', function (event) {
+                    event.preventDefault();
+                    picker.classList.add('is-dragging');
+                });
+
+                picker.addEventListener('dragleave', function () {
+                    picker.classList.remove('is-dragging');
+                });
+
+                picker.addEventListener('drop', function (event) {
+                    event.preventDefault();
+                    picker.classList.remove('is-dragging');
+
+                    if (event.dataTransfer.files.length) {
+                        input.files = event.dataTransfer.files;
+                        renderFiles(Array.from(input.files));
+                    }
+                });
+            });
+        }
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | HINDI TRANSLATIONS
+    |--------------------------------------------------------------------------
+    */
+
+    CRM.language = {
+
+        storageKey: "crm-hindi-hidden",
+
+        init: function () {
+            let isHidden = false;
+
+            try {
+                isHidden = window.localStorage.getItem(this.storageKey) === "true";
+            } catch (error) {
+                isHidden = false;
+            }
+
+            this.setHidden(isHidden);
+
+            $(document).on("click", "[data-crm-language-toggle]", function () {
+                CRM.language.setHidden(
+                    !document.body.classList.contains("crm-hide-hindi")
+                );
+            });
+        },
+
+        setHidden: function (isHidden) {
+            document.body.classList.toggle("crm-hide-hindi", isHidden);
+
+            document.querySelectorAll("[data-crm-language-toggle]").forEach(function (button) {
+                const action = isHidden ? "Show" : "Hide";
+                const label = action + " Hindi translations";
+                const state = button.querySelector("[data-language-state]");
+
+                button.setAttribute("aria-label", label);
+                button.setAttribute("aria-pressed", String(!isHidden));
+                button.setAttribute("title", label);
+
+                if (state) {
+                    state.textContent = isHidden ? "Off" : "On";
+                }
+            });
+
+            try {
+                window.localStorage.setItem(this.storageKey, String(isHidden));
+            } catch (error) {
+                // The preference still works for the current page if storage is unavailable.
+            }
+        }
 
     };
 

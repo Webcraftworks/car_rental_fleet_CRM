@@ -17,5 +17,14 @@ class RoleSeeder extends Seeder
                 'status' => 'active',
             ]
         );
+
+        Role::updateOrCreate(
+            ['slug' => 'super-admin'],
+            [
+                'name' => 'Super Administrator',
+                'description' => 'Full system access, including role and permission management.',
+                'status' => 'active',
+            ]
+        );
     }
 }

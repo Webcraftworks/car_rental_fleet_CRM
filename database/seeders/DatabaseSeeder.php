@@ -12,6 +12,11 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             PermissionSeeder::class,
             AdminUserSeeder::class,
+            SuperAdminSeeder::class,
+            OwnerSeeder::class,
+            VehicleSeeder::class,
+            AgreementSeeder::class,
+            DemoBusinessDataSeeder::class,
         ]);
     }
 }

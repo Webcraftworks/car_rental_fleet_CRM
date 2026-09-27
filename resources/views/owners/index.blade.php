@@ -8,16 +8,16 @@
 
     <div class="crm-module-header crm-animate-fade-up">
         <div>
-            <h4 class="crm-page-title">Owners</h4>
+            <h4 class="crm-page-title">Owners <span class="crm-hindi-translation">(मालिक)</span></h4>
             <p class="crm-page-subtitle">
-                Manage owners, payouts, agreements and contact information.
+                Manage owners, payouts, agreements and contact information <span class="crm-hindi-translation">(मालिक, भुगतान, समझौते और संपर्क जानकारी)</span>.
             </p>
         </div>
 
         @can('permission', 'owners.create')
             <a href="{{ route('owners.create') }}" class="btn crm-primary-btn">
                 <i class="bi bi-plus-lg me-1"></i>
-                Add Owner
+                Add Owner <span class="crm-hindi-translation">(मालिक जोड़ें)</span>
             </a>
         @endcan
     </div>
@@ -69,11 +69,11 @@
             <div class="crm-state-icon crm-state-icon-danger">
                 <i class="bi bi-exclamation-triangle"></i>
             </div>
-            <h6>Unable to load owners</h6>
-            <p>Something went wrong while loading the owners.</p>
+            <h6>Unable to load owners <span class="crm-hindi-translation">(मालिकों की सूची नहीं खुल सकी)</span></h6>
+            <p>Something went wrong while loading the owners <span class="crm-hindi-translation">(मालिकों की जानकारी लोड करते समय समस्या हुई)</span>.</p>
             <button type="button" id="retryOwners" class="btn crm-secondary-btn">
                 <i class="bi bi-arrow-clockwise me-1"></i>
-                Try Again
+                Try Again <span class="crm-hindi-translation">(फिर कोशिश करें)</span>
             </button>
         </div>
 
@@ -82,13 +82,13 @@
                 <table class="table crm-users-table align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>Owner</th>
-                            <th>Contact</th>
-                            <th>Cars</th>
-                            <th>Agreements</th>
-                            <th>Payout</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
+                            <th>Owner <span class="crm-hindi-translation">(मालिक)</span></th>
+                            <th>Contact <span class="crm-hindi-translation">(संपर्क)</span></th>
+                            <th>Cars <span class="crm-hindi-translation">(गाड़ियाँ)</span></th>
+                            <th>Agreements <span class="crm-hindi-translation">(समझौते)</span></th>
+                            <th>Payout <span class="crm-hindi-translation">(भुगतान)</span></th>
+                            <th>Status <span class="crm-hindi-translation">(स्थिति)</span></th>
+                            <th class="text-end">Actions <span class="crm-hindi-translation">(काम)</span></th>
                         </tr>
                     </thead>
                     <tbody id="ownersTableBody"></tbody>
@@ -97,40 +97,6 @@
         </div>
 
         <div id="ownersPaginationWrapper" class="d-none"></div>
-    </div>
-</div>
-
-<div class="modal fade" id="deleteOwnerModal" tabindex="-1" aria-labelledby="deleteOwnerModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content crm-modal">
-            <div class="modal-header">
-                <div>
-                    <h5 class="modal-title" id="deleteOwnerModalLabel">Delete Owner</h5>
-                    <p class="crm-modal-subtitle">This action cannot be undone.</p>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="crm-delete-warning">
-                    <div class="crm-delete-warning-icon">
-                        <i class="bi bi-exclamation-triangle"></i>
-                    </div>
-                    <div>
-                        <div class="crm-delete-warning-title">Are you sure?</div>
-                        <div class="crm-delete-warning-text" id="deleteOwnerMessage">You are about to delete this owner.</div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn crm-secondary-btn" data-bs-dismiss="modal">Cancel</button>
-                @can('permission', 'owners.delete')
-                    <button type="button" id="confirmDeleteOwner" class="btn crm-danger-btn">
-                        <i class="bi bi-trash3 me-1"></i>
-                        Delete Owner
-                    </button>
-                @endcan
-            </div>
-        </div>
     </div>
 </div>
 
@@ -144,7 +110,6 @@
     const appBaseUrl = @json(rtrim(config('app.url'), '/'));
     const listUrl = @json(route('owners.list'));
     let currentPage = 1;
-    let deleteOwnerId = null;
     let searchTimer = null;
 
     function showToast(message, type = 'success') {
@@ -304,29 +269,50 @@
     });
 
     $(document).on('click', '[data-crm-action="delete"]', function () {
-        deleteOwnerId = $(this).data('id');
+        const ownerId = $(this).data('id');
         const name = $(this).data('name');
 
-        $('#deleteOwnerMessage').text('You are about to delete ' + name + '.');
-        $('#deleteOwnerModal').modal('show');
-    });
-
-    $('#confirmDeleteOwner').on('click', function () {
-        if (!deleteOwnerId) {
-            return;
-        }
-
-        $.ajax({
-            url: appBaseUrl + '/owners/' + deleteOwnerId,
-            type: 'DELETE',
-            success: function (response) {
-                $('#deleteOwnerModal').modal('hide');
-                showToast(response.message || 'Owner deleted successfully.', 'success');
-                loadOwners(currentPage);
-            },
-            error: function (xhr) {
-                showToast(xhr.responseJSON?.message || 'Unable to delete owner.', 'danger');
+        Swal.fire({
+            title: 'Delete Owner? / मालिक हटाएँ?',
+            text: `Are you sure you want to delete ${name}? (क्या आप ${name} को हटाना चाहते हैं?)`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Delete / हाँ, हटाएँ',
+            cancelButtonText: 'Cancel / रद्द करें',
+            reverseButtons: true,
+            buttonsStyling: false,
+            customClass: {
+                confirmButton: 'btn crm-danger-btn ms-2',
+                cancelButton: 'btn crm-secondary-btn'
             }
+        }).then(function (result) {
+            if (!result.isConfirmed) return;
+
+            Swal.fire({
+                title: 'Deleting Owner... / मालिक हटाया जा रहा है...',
+                text: 'Please wait. / कृपया प्रतीक्षा करें।',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: function () { Swal.showLoading(); }
+            });
+
+            $.ajax({ url: appBaseUrl + '/owners/' + ownerId, type: 'DELETE' })
+                .done(function (response) {
+                    Swal.close();
+                    showToast(response.message || 'Owner deleted successfully.', 'success');
+                    loadOwners(currentPage);
+                })
+                .fail(function (xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Unable to Delete / हटाया नहीं जा सका',
+                        text: xhr.responseJSON?.message || 'Unable to delete owner. / मालिक हटाया नहीं जा सका।',
+                        buttonsStyling: false,
+                        confirmButtonText: 'OK / ठीक है',
+                        customClass: { confirmButton: 'btn crm-primary-btn' }
+                    });
+                });
         });
     });
 

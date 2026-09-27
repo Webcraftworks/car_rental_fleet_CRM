@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\Role;
+use App\Models\Permission;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
@@ -60,21 +62,20 @@ class UserStatusUiTest extends TestCase
     {
         $this->withoutExceptionHandling();
 
-        $user = User::factory()->make([
-            'name' => 'Browser User',
-            'email' => 'browser@example.com',
-            'status' => 'active',
+        $superAdmin = User::factory()->create(['status' => 'active']);
+        $superAdminRole = Role::factory()->create(['name' => 'Super Administrator', 'slug' => 'super-admin', 'status' => 'active']);
+        $superAdmin->roles()->attach($superAdminRole);
+        $superAdminRole->permissions()->attach([
+            Permission::create(['name' => 'Create Users', 'slug' => 'users.create', 'module' => 'users', 'status' => 'active'])->id,
+            Permission::create(['name' => 'Manage Roles', 'slug' => 'roles.manage', 'module' => 'users', 'status' => 'active'])->id,
         ]);
-
-        $role = \App\Models\Role::factory()->create([
+        $role = Role::factory()->create([
             'name' => 'Administrator',
             'slug' => 'administrator',
             'status' => 'active',
         ]);
 
-        Gate::before(fn () => true);
-
-        $this->actingAs($user);
+        $this->actingAs($superAdmin);
 
         $response = $this->post('/users', [
             'name' => 'Browser User',
@@ -86,5 +87,52 @@ class UserStatusUiTest extends TestCase
         ]);
 
         $response->assertRedirect('/users');
+    }
+
+    public function test_header_user_dropdown_shows_name_email_status_and_roles(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Dropdown User',
+            'email' => 'dropdown@example.com',
+            'status' => 'active',
+        ]);
+        $role = Role::factory()->create([
+            'name' => 'Fleet Manager',
+            'slug' => 'fleet-manager',
+            'status' => 'active',
+        ]);
+        $user->roles()->attach($role);
+
+        Gate::before(fn () => true);
+
+        $response = $this->actingAs($user)->get('/users');
+
+        $response->assertOk()
+            ->assertDontSee('crm-user-info', false)
+            ->assertSee('data-bs-toggle="dropdown"', false)
+            ->assertSee('crm-nav-dropdown', false)
+            ->assertSee('crm-mobile-nav-group', false)
+            ->assertSee('Fleet <span class="crm-hindi-translation">(बेड़ा)</span>', false)
+            ->assertSee('href="'.route('rentals.index').'"', false)
+            ->assertSee('Rentals <span class="crm-hindi-translation">(किराये)</span>', false)
+            ->assertSee('aria-label="Open account menu for Dropdown User"', false)
+            ->assertSee('bi-person-fill', false)
+            ->assertSee('Dropdown User')
+            ->assertSee('dropdown@example.com')
+            ->assertSee('crm-dropdown-account-status', false)
+            ->assertSee('crm-status-badge crm-status-active', false)
+            ->assertSee('crm-dropdown-role', false)
+            ->assertSee('Fleet Manager')
+            ->assertSee('उपयोगकर्ता')
+            ->assertDontSee('Role:', false)
+            ->assertDontSee('>Status<', false);
+
+        $this->get('/users/create')
+            ->assertOk()
+            ->assertSee('मूल जानकारी')
+            ->assertSee('खाते की जानकारी');
+
+        $listResponse = $this->getJson('/users/list')->assertOk();
+        $this->assertStringContainsString('उपयोगकर्ता', $listResponse->json('html'));
     }
 }

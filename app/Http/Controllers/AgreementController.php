@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Agreement\StoreAgreementRequest;
 use App\Http\Requests\Agreement\UpdateAgreementRequest;
 use App\Models\Agreement;
-use App\Models\AgreementPayment;
 use App\Models\Owner;
 use App\Services\AgreementService;
 use Illuminate\Http\JsonResponse;
@@ -31,7 +30,7 @@ class AgreementController extends Controller
         $owners = Owner::query()
             ->where('status', 'active')
             ->orderBy('name')
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'owner_series']);
 
         return view('agreements.index', compact('owners'));
     }
@@ -49,7 +48,7 @@ class AgreementController extends Controller
         $search = trim((string) $request->input('search', ''));
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('agreement_reference', 'like', "%{$search}%")
+                $q->where('agreement_series', 'like', "%{$search}%")
                     ->orWhere('vehicle_reference', 'like', "%{$search}%")
                     ->orWhere('terms', 'like', "%{$search}%")
                     ->orWhereHas('owner', function ($ownerQuery) use ($search) {
@@ -107,10 +106,11 @@ class AgreementController extends Controller
             403
         );
 
-        $owners = Owner::query()->orderBy('name')->get(['id', 'name']);
+        $owners = Owner::query()->orderBy('name')->get(['id', 'name', 'owner_series']);
 
         return view('agreements.form', [
             'agreement' => null,
+            'agreementSeries' => $this->agreementSeriesForId((int) Agreement::withTrashed()->max('id') + 1),
             'owners' => $owners,
             'isEdit' => false,
         ]);
@@ -123,7 +123,7 @@ class AgreementController extends Controller
             403
         );
 
-        $agreement->load(['owner', 'payments', 'histories.user']);
+        $agreement->load(['owner', 'payments', 'histories.user', 'documents']);
 
         return view('agreements.show', compact('agreement'));
     }
@@ -133,7 +133,7 @@ class AgreementController extends Controller
         $validated = $request->validated();
 
         $agreement = DB::transaction(function () use ($validated, $request) {
-            $duration = $this->agreementService->calculateDuration($validated['start_date'], $validated['end_date']);
+            $duration = $this->agreementService->calculateDuration($validated['start_date'] ?? null, $validated['end_date'] ?? null);
 
             $documentPath = null;
             $documentName = null;
@@ -144,25 +144,31 @@ class AgreementController extends Controller
             }
 
             $agreement = Agreement::create([
-                'owner_id' => $validated['owner_id'],
+                'owner_id' => $validated['owner_id'] ?? null,
                 'vehicle_id' => $validated['vehicle_id'] ?? null,
                 'vehicle_reference' => $validated['vehicle_reference'] ?? null,
-                'agreement_reference' => $validated['agreement_reference'],
-                'start_date' => $validated['start_date'],
-                'end_date' => $validated['end_date'],
+                'agreement_series' => null,
+                'start_date' => $validated['start_date'] ?? null,
+                'end_date' => $validated['end_date'] ?? null,
                 'duration_days' => $duration,
-                'monthly_rent' => $validated['monthly_rent'],
-                'payment_due_day' => $validated['payment_due_day'],
+                'monthly_rent' => $validated['monthly_rent'] ?? 0,
+                'payment_due_day' => $validated['payment_due_day'] ?? 1,
                 'security_deposit' => $validated['security_deposit'] ?? 0,
-                'status' => $validated['status'],
+                'status' => $validated['status'] ?? 'draft',
                 'renewal_option' => $validated['renewal_option'] ?? 'none',
                 'renewal_active' => in_array($validated['renewal_option'] ?? 'none', ['auto_renewal', 'manual_review'], true),
-                'expiry_date' => $validated['end_date'],
+                'expiry_date' => $validated['end_date'] ?? null,
                 'terms' => $validated['terms'] ?? null,
                 'document_path' => $documentPath,
                 'document_name' => $documentName,
                 'notes' => $validated['notes'] ?? null,
             ]);
+
+            $agreement->update([
+                'agreement_series' => $this->agreementSeriesForId($agreement->id),
+            ]);
+
+            $this->storeAdditionalDocuments($agreement, $request);
 
             $this->agreementService->logHistory(
                 $agreement,
@@ -170,7 +176,7 @@ class AgreementController extends Controller
                 'Agreement created.',
                 null,
                 $agreement->status,
-                ['reference' => $agreement->agreement_reference]
+                ['reference' => $agreement->agreement_series]
             );
 
             return $agreement;
@@ -194,7 +200,8 @@ class AgreementController extends Controller
             403
         );
 
-        $owners = Owner::query()->orderBy('name')->get(['id', 'name']);
+        $owners = Owner::query()->orderBy('name')->get(['id', 'name', 'owner_series']);
+        $agreement->load('documents');
 
         return view('agreements.form', [
             'agreement' => $agreement,
@@ -216,28 +223,38 @@ class AgreementController extends Controller
                 $documentName = $request->file('document')->getClientOriginalName();
             }
 
-            $duration = $this->agreementService->calculateDuration($validated['start_date'], $validated['end_date']);
+            $duration = $this->agreementService->calculateDuration($validated['start_date'] ?? null, $validated['end_date'] ?? null);
 
-            $agreement->update([
-                'owner_id' => $validated['owner_id'],
-                'vehicle_id' => $validated['vehicle_id'] ?? null,
-                'vehicle_reference' => $validated['vehicle_reference'] ?? null,
-                'agreement_reference' => $validated['agreement_reference'],
-                'start_date' => $validated['start_date'],
-                'end_date' => $validated['end_date'],
+            $data = array_merge($agreement->only([
+                'owner_id',
+                'vehicle_id',
+                'vehicle_reference',
+                'agreement_series',
+                'start_date',
+                'end_date',
+                'monthly_rent',
+                'payment_due_day',
+                'security_deposit',
+                'status',
+                'renewal_option',
+                'terms',
+                'notes',
+            ]), $validated);
+
+            $agreement->update(array_merge($data, [
                 'duration_days' => $duration,
-                'monthly_rent' => $validated['monthly_rent'],
-                'payment_due_day' => $validated['payment_due_day'],
-                'security_deposit' => $validated['security_deposit'] ?? 0,
-                'status' => $validated['status'],
-                'renewal_option' => $validated['renewal_option'] ?? 'none',
-                'renewal_active' => in_array($validated['renewal_option'] ?? 'none', ['auto_renewal', 'manual_review'], true),
-                'expiry_date' => $validated['end_date'],
-                'terms' => $validated['terms'] ?? null,
+                'monthly_rent' => $data['monthly_rent'] ?? 0,
+                'payment_due_day' => $data['payment_due_day'] ?? 1,
+                'security_deposit' => $data['security_deposit'] ?? 0,
+                'status' => $data['status'] ?? 'draft',
+                'renewal_option' => $data['renewal_option'] ?? 'none',
+                'renewal_active' => in_array($data['renewal_option'] ?? 'none', ['auto_renewal', 'manual_review'], true),
+                'expiry_date' => $data['end_date'] ?? null,
                 'document_path' => $documentPath,
                 'document_name' => $documentName,
-                'notes' => $validated['notes'] ?? null,
-            ]);
+            ]));
+
+            $this->storeAdditionalDocuments($agreement, $request);
 
             $this->agreementService->logHistory(
                 $agreement,
@@ -245,7 +262,7 @@ class AgreementController extends Controller
                 'Agreement updated.',
                 null,
                 $agreement->status,
-                ['reference' => $agreement->agreement_reference]
+                ['reference' => $agreement->agreement_series]
             );
         });
 
@@ -317,5 +334,34 @@ class AgreementController extends Controller
             'success' => true,
             'data' => $agreement->payments()->latest()->get(),
         ]);
+    }
+
+    private function agreementSeriesForId(int $agreementId): string
+    {
+        $series = $agreementId;
+
+        do {
+            $agreementSeries = sprintf('AGR-%s-%03d', now()->year, $series++);
+        } while (Agreement::withTrashed()->where('agreement_series', $agreementSeries)->exists());
+
+        return $agreementSeries;
+    }
+
+    private function storeAdditionalDocuments(Agreement $agreement, Request $request): void
+    {
+        foreach ((array) $request->file('documents', []) as $file) {
+            $documentPath = $this->agreementService->storeDocument($file);
+
+            if ($documentPath === null) {
+                continue;
+            }
+
+            $agreement->documents()->create([
+                'document_path' => $documentPath,
+                'document_name' => $file->getClientOriginalName(),
+                'mime_type' => $file->getMimeType(),
+                'file_size' => $file->getSize(),
+            ]);
+        }
     }
 }

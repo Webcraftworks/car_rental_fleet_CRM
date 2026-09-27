@@ -10,8 +10,12 @@ use Illuminate\Support\Facades\Storage;
 
 class AgreementService
 {
-    public function calculateDuration(Carbon|string $startDate, Carbon|string $endDate): int
+    public function calculateDuration(Carbon|string|null $startDate, Carbon|string|null $endDate): ?int
     {
+        if ($startDate === null || $endDate === null) {
+            return null;
+        }
+
         $start = $startDate instanceof Carbon ? $startDate : Carbon::parse($startDate);
         $end = $endDate instanceof Carbon ? $endDate : Carbon::parse($endDate);
 

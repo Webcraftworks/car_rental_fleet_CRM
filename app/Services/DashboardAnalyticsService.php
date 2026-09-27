@@ -24,9 +24,9 @@ class DashboardAnalyticsService
             'active_agreements' => $this->countTableRows('agreements', ['status' => 'active']),
             'agreement_expiry' => $this->countExpiringAgreements(),
             'total_customers' => $this->countTableRows('customers'),
-            'active_rentals' => $this->countTableRows('rentals', ['status' => 'active']),
-            'today_pickup' => $this->countTableRows('rentals', ['status' => 'active'], 'pickup_date', $range['day_start'], $range['day_end']),
-            'today_return' => $this->countTableRows('rentals', ['status' => 'active'], 'return_date', $range['day_start'], $range['day_end']),
+            'active_rentals' => $this->countTableRows('rentals', ['status' => ['ongoing', 'extended', 'overdue']]),
+            'today_pickup' => $this->countTableRows('rentals', ['status' => ['confirmed', 'ongoing']], 'starts_at', $range['day_start'], $range['day_end']),
+            'today_return' => $this->countTableRows('rentals', ['status' => ['ongoing', 'extended', 'overdue']], 'expected_return_at', $range['day_start'], $range['day_end']),
             'pending_customer_payments' => $this->countPendingPayments(),
             'owner_payout_due' => $this->countOwnerPayouts(),
             'revenue' => $this->sumTableColumn('payments', 'amount', ['status' => 'paid']) + $this->sumTableColumn('rentals', 'total_amount', ['status' => 'completed']),
@@ -296,6 +296,24 @@ class DashboardAnalyticsService
             }
         }
 
+        if (Schema::hasTable('rentals')
+            && Schema::hasColumn('rentals', 'completed_at')
+            && Schema::hasColumn('rentals', 'total_amount')) {
+            $range = $this->resolveRange($period);
+            $result = DB::table('rentals')
+                ->select(DB::raw('DATE(completed_at) as label'), DB::raw('SUM(total_amount) as total'))
+                ->where('status', 'completed')
+                ->whereBetween('completed_at', [$range['start'], $range['end']])
+                ->groupBy(DB::raw('DATE(completed_at)'))
+                ->orderBy(DB::raw('DATE(completed_at)'))
+                ->get();
+
+            return [
+                'labels' => $result->pluck('label')->all(),
+                'values' => $result->pluck('total')->map(fn ($total) => (float) $total)->all(),
+            ];
+        }
+
         return [
             'labels' => [],
             'values' => [],
@@ -347,7 +365,7 @@ class DashboardAnalyticsService
             ->map(fn ($owner) => [
                 'label' => $owner->name ?? 'Owner',
                 'value' => (int) ($owner->fleet_count ?? 0),
-                'secondary' => '$' . number_format((float) ($owner->payout_due ?? 0), 2),
+                'secondary' => '₹' . number_format((float) ($owner->payout_due ?? 0), 2),
             ])
             ->toArray();
     }
@@ -361,9 +379,10 @@ class DashboardAnalyticsService
                 continue;
             }
 
-            $dateColumn = Schema::hasColumn($table, 'return_date') ? 'return_date' : 'expected_return_date';
+            $dateColumn = collect(['return_date', 'expected_return_date', 'expected_return_at'])
+                ->first(fn ($column) => Schema::hasColumn($table, $column));
 
-            if (! Schema::hasColumn($table, $dateColumn)) {
+            if ($dateColumn === null) {
                 continue;
             }
 
@@ -371,6 +390,7 @@ class DashboardAnalyticsService
                 ->select('id', 'vehicle_id', 'customer_id', $dateColumn)
                 ->where($dateColumn, '>=', now()->startOfDay())
                 ->where($dateColumn, '<=', now()->copy()->addDays(14)->endOfDay())
+                ->when(Schema::hasColumn($table, 'status'), fn ($query) => $query->whereIn('status', ['confirmed', 'ongoing', 'extended', 'overdue']))
                 ->orderBy($dateColumn)
                 ->limit(5)
                 ->get()
@@ -388,6 +408,7 @@ class DashboardAnalyticsService
     {
         $sources = [
             ['table' => 'agreements', 'columns' => ['expiry_date', 'expires_at', 'end_date']],
+            ['table' => 'customers', 'columns' => ['license_expires_at']],
             ['table' => 'documents', 'columns' => ['expiry_date', 'expires_at']],
             ['table' => 'maintenance', 'columns' => ['next_service_at', 'due_date', 'expiry_date']],
         ];

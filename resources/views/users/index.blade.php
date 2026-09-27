@@ -10,10 +10,10 @@
     <div class="crm-module-header crm-animate-fade-up">
 
         <div>
-            <h4 class="crm-page-title">Users</h4>
+            <h4 class="crm-page-title">Users <span class="crm-hindi-translation">(उपयोगकर्ता)</span></h4>
 
             <p class="crm-page-subtitle">
-                Manage CRM users and their access.
+                Manage CRM users and their access. <span class="crm-hindi-translation">(CRM उपयोगकर्ताओं और उनकी पहुँच का प्रबंधन करें।)</span>
             </p>
         </div>
 
@@ -23,7 +23,7 @@
                 class="btn crm-primary-btn"
             >
                 <i class="bi bi-plus-lg me-1"></i>
-                Add User
+                Add User <span class="crm-hindi-translation">(उपयोगकर्ता जोड़ें)</span>
             </a>
         @endcan
 
@@ -47,7 +47,7 @@
                         type="text"
                         id="usersSearch"
                         class="form-control"
-                        placeholder="Search by name, email or role..."
+                        placeholder="Search by name, email or role... / नाम, ईमेल या भूमिका से खोजें..."
                         autocomplete="off"
                     >
 
@@ -55,7 +55,7 @@
                         type="button"
                         id="clearUsersSearch"
                         class="crm-search-clear d-none"
-                        aria-label="Clear search"
+                        aria-label="Clear search / खोज साफ़ करें"
                     >
                         <i class="bi bi-x"></i>
                     </button>
@@ -72,14 +72,14 @@
                     id="usersStatus"
                     class="form-select crm-filter-select"
                 >
-                    <option value="">All Status</option>
+                    <option value="">All Status (सभी स्थितियाँ)</option>
 
                     <option value="active">
-                        Active
+                        Active (सक्रिय)
                     </option>
 
                     <option value="inactive">
-                        Inactive
+                        Inactive (निष्क्रिय)
                     </option>
                 </select>
 
@@ -89,7 +89,7 @@
                     class="form-select crm-filter-select"
                 >
                     <option value="">
-                        All Roles
+                        All Roles (सभी भूमिकाएँ)
                     </option>
 
                     @foreach($roles as $role)
@@ -130,14 +130,14 @@
                     role="status"
                 >
                     <span class="visually-hidden">
-                        Loading...
+                        Loading... / लोड हो रहा है...
                     </span>
                 </div>
 
             </div>
 
             <div class="crm-users-loading-text">
-                Loading users...
+                Loading users... <span class="crm-hindi-translation">(उपयोगकर्ता लोड हो रहे हैं...)</span>
             </div>
 
         </div>
@@ -154,11 +154,11 @@
             </div>
 
             <h6>
-                Unable to load users
+                Unable to load users <span class="crm-hindi-translation">(उपयोगकर्ता लोड नहीं हो सके)</span>
             </h6>
 
             <p>
-                Something went wrong while loading the users.
+                Something went wrong while loading the users. <span class="crm-hindi-translation">(उपयोगकर्ता लोड करते समय समस्या हुई।)</span>
             </p>
 
             <button
@@ -167,7 +167,7 @@
                 class="btn crm-secondary-btn"
             >
                 <i class="bi bi-arrow-clockwise me-1"></i>
-                Try Again
+                Try Again <span class="crm-hindi-translation">(फिर कोशिश करें)</span>
             </button>
 
         </div>
@@ -188,27 +188,27 @@
                         <tr>
 
                             <th>
-                                User
+                                User <span class="crm-hindi-translation">(उपयोगकर्ता)</span>
                             </th>
 
                             <th>
-                                Email
+                                Email <span class="crm-hindi-translation">(ईमेल)</span>
                             </th>
 
                             <th>
-                                Role
+                                Role <span class="crm-hindi-translation">(भूमिका)</span>
                             </th>
 
                             <th>
-                                Status
+                                Status <span class="crm-hindi-translation">(स्थिति)</span>
                             </th>
 
                             <th>
-                                Created
+                                Created <span class="crm-hindi-translation">(बनाया गया)</span>
                             </th>
 
                             <th class="text-end">
-                                Actions
+                                Actions <span class="crm-hindi-translation">(कार्रवाई)</span>
                             </th>
 
                         </tr>
@@ -262,11 +262,11 @@
                         class="modal-title"
                         id="deleteUserModalLabel"
                     >
-                        Delete User
+                        Delete User <span class="crm-hindi-translation">(उपयोगकर्ता हटाएँ)</span>
                     </h5>
 
                     <p class="crm-modal-subtitle">
-                        This action cannot be undone.
+                        This action cannot be undone. <span class="crm-hindi-translation">(यह कार्रवाई वापस नहीं की जा सकती।)</span>
                     </p>
 
                 </div>
@@ -292,14 +292,14 @@
                     <div>
 
                         <div class="crm-delete-warning-title">
-                            Are you sure?
+                            Are you sure? <span class="crm-hindi-translation">(क्या आप निश्चित हैं?)</span>
                         </div>
 
                         <div
                             class="crm-delete-warning-text"
                             id="deleteUserMessage"
                         >
-                            You are about to delete this user.
+                            You are about to delete this user. <span class="crm-hindi-translation">(आप इस उपयोगकर्ता को हटाने वाले हैं।)</span>
                         </div>
 
                     </div>
@@ -316,7 +316,7 @@
                     class="btn crm-secondary-btn"
                     data-bs-dismiss="modal"
                 >
-                    Cancel
+                    Cancel <span class="crm-hindi-translation">(रद्द करें)</span>
                 </button>
 
                 @can('permission', 'users.delete')
@@ -327,7 +327,7 @@
                         class="btn crm-danger-btn"
                     >
                         <i class="bi bi-trash3 me-1"></i>
-                        Delete User
+                        Delete User <span class="crm-hindi-translation">(उपयोगकर्ता हटाएँ)</span>
                     </button>
 
                 @endcan
@@ -362,6 +362,14 @@
     const userRoutes = {
         delete: @json(url('/users')),
         status: @json(url('/users'))
+    };
+
+    const userHindiMessages = {
+        'Unable to load users.': 'उपयोगकर्ता लोड नहीं हो सके।',
+        'User deleted successfully.': 'उपयोगकर्ता सफलतापूर्वक हटा दिया गया।',
+        'Unable to delete user.': 'उपयोगकर्ता हटाया नहीं जा सका।',
+        'User status updated successfully.': 'उपयोगकर्ता की स्थिति अपडेट हो गई।',
+        'Unable to update user status.': 'उपयोगकर्ता की स्थिति अपडेट नहीं हो सकी।'
     };
 
     /*
@@ -511,7 +519,7 @@
 
                     <div class="toast-body">
                         <i class="bi ${icon[type] || icon.info} me-2"></i>
-                        ${escapeHtml(message)}
+                        ${escapeHtml(message)}${userHindiMessages[message] ? ` <span class="crm-hindi-translation">(${userHindiMessages[message]})</span>` : ''}
                     </div>
 
                     <button type="button"
@@ -661,11 +669,11 @@
 
             Swal.fire({
                 title: 'Delete User?',
-                text: `Are you sure you want to delete ${name}?`,
+                text: `Are you sure you want to delete ${name}? (क्या आप ${name} को हटाना चाहते हैं?)`,
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: 'Yes, Delete',
-                cancelButtonText: 'Cancel',
+                confirmButtonText: 'Yes, Delete / हाँ, हटाएँ',
+                cancelButtonText: 'Cancel / रद्द करें',
                 reverseButtons: true,
                 buttonsStyling: false,
                 customClass: {
@@ -734,15 +742,15 @@
 
             Swal.fire({
                 title: isActivating
-                    ? 'Activate User?'
-                    : 'Deactivate User?',
-                text: `Are you sure you want to ${action} ${name}?`,
+                    ? 'Activate User? / उपयोगकर्ता सक्रिय करें?'
+                    : 'Deactivate User? / उपयोगकर्ता निष्क्रिय करें?',
+                text: `Are you sure you want to ${action} ${name}? (क्या आप ${name} को ${isActivating ? 'सक्रिय' : 'निष्क्रिय'} करना चाहते हैं?)`,
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonText: isActivating
-                    ? 'Yes, Activate'
-                    : 'Yes, Deactivate',
-                cancelButtonText: 'Cancel',
+                    ? 'Yes, Activate / हाँ, सक्रिय करें'
+                    : 'Yes, Deactivate / हाँ, निष्क्रिय करें',
+                cancelButtonText: 'Cancel / रद्द करें',
                 reverseButtons: true,
                 buttonsStyling: false,
                 customClass: {
@@ -775,16 +783,16 @@
                         } else {
                             Swal.fire({
                                 icon: 'error',
-                                title: 'Unable to Update',
-                                text: response.message || 'Unable to update user status.'
+                                title: 'Unable to Update / अपडेट नहीं हो सका',
+                                text: response.message || 'Unable to update user status. / उपयोगकर्ता की स्थिति अपडेट नहीं हो सकी।'
                             });
                         }
                     },
                     error: function (xhr) {
                         Swal.fire({
                             icon: 'error',
-                            title: 'Error',
-                            text: xhr.responseJSON?.message || 'Unable to update user status.'
+                            title: 'Error / त्रुटि',
+                            text: xhr.responseJSON?.message || 'Unable to update user status. / उपयोगकर्ता की स्थिति अपडेट नहीं हो सकी।'
                         });
                     },
                     complete: function () {

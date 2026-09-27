@@ -14,6 +14,8 @@ class StoreUserRequest extends FormRequest
 
     public function rules(): array
     {
+        $canAssignRoles = $this->user()?->can('permission', 'roles.manage') ?? false;
+
         return [
             'name' => [
                 'required',
@@ -35,13 +37,9 @@ class StoreUserRequest extends FormRequest
                 'max:255',
             ],
 
-            'role_id' => [
-                'required',
-                'integer',
-                Rule::exists('roles', 'id')->where(function ($query) {
-                    $query->where('status', 'active');
-                }),
-            ],
+            'role_id' => $canAssignRoles
+                ? ['required', 'integer', Rule::exists('roles', 'id')->where(fn ($query) => $query->where('status', 'active'))]
+                : ['prohibited'],
 
             'status' => [
                 'required',

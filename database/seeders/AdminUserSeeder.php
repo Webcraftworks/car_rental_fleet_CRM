@@ -37,6 +37,7 @@ class AdminUserSeeder extends Seeder
 
         $permissionIds = Permission::query()
             ->where('status', 'active')
+            ->whereNotIn('slug', ['roles.manage', 'permissions.manage'])
             ->pluck('id')
             ->toArray();
 

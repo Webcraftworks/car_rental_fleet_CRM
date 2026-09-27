@@ -2,16 +2,16 @@
     <div class="crm-users-pagination">
 
         <div class="crm-pagination-info">
-            Showing
+            Showing <span class="crm-hindi-translation">(दिखा रहे हैं)</span>
             <strong>{{ $users->firstItem() }}</strong>
-            to
+            to <span class="crm-hindi-translation">(से)</span>
             <strong>{{ $users->lastItem() }}</strong>
-            of
+            of <span class="crm-hindi-translation">(में से)</span>
             <strong>{{ $users->total() }}</strong>
-            users
+            users <span class="crm-hindi-translation">(उपयोगकर्ता)</span>
         </div>
 
-        <nav aria-label="Users pagination">
+        <nav aria-label="Users pagination / उपयोगकर्ता पृष्ठांकन">
             <ul class="pagination crm-pagination mb-0">
 
                 {{-- Previous --}}
@@ -20,7 +20,7 @@
                        class="page-link"
                        data-crm-pagination
                        data-page="{{ $users->currentPage() - 1 }}"
-                       aria-label="Previous">
+                       aria-label="Previous / पिछला">
                         <i class="bi bi-chevron-left"></i>
                     </a>
                 </li>
@@ -48,7 +48,7 @@
                        class="page-link"
                        data-crm-pagination
                        data-page="{{ $users->currentPage() + 1 }}"
-                       aria-label="Next">
+                       aria-label="Next / अगला">
                         <i class="bi bi-chevron-right"></i>
                     </a>
                 </li>

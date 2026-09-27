@@ -20,12 +20,10 @@
             class="crm-brand"
         >
 
-            <span class="crm-brand-icon">
-                <i class="bi bi-car-front-fill"></i>
-            </span>
+            <span class="crm-brand-icon">@if(!empty($crmSettings['logo_path']))<img src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}" style="max-height:28px;max-width:34px">@else<i class="bi bi-car-front-fill"></i>@endif</span>
 
             <span class="crm-brand-text">
-                Car Rental CRM
+                {{ $crmSettings['company_name'] }}
             </span>
 
         </a>
@@ -34,52 +32,95 @@
         {{-- Desktop Navigation --}}
         <nav class="crm-nav">
 
-            <a
-                href="{{ route('dashboard') }}"
-                class="crm-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
-            >
-                <i class="bi bi-grid-1x2"></i>
-                <span>Dashboard</span>
-            </a>
-
-
-            @can('permission', 'users.view')
-
-                <a
-                    href="{{ route('users.index') }}"
-                    class="crm-nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
-                >
-                    <i class="bi bi-people"></i>
-                    <span>Users</span>
+            @can('permission', 'dashboard.view')
+                <a href="{{ route('dashboard') }}" class="crm-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <i class="bi bi-grid-1x2"></i>
+                    <span>Dashboard <span class="crm-hindi-translation">(डैशबोर्ड)</span></span>
                 </a>
-
             @endcan
 
-            @can('permission', 'owners.view')
 
-                <a
-                    href="{{ route('owners.index') }}"
-                    class="crm-nav-link {{ request()->routeIs('owners.*') ? 'active' : '' }}"
-                >
-                    <i class="bi bi-person-badge"></i>
-                    <span>Owners</span>
+            @if(auth()->check() && (auth()->user()->can('permission', 'users.view') || auth()->user()->can('permission', 'roles.manage') || auth()->user()->can('permission', 'permissions.manage')))
+                <div class="dropdown crm-nav-dropdown">
+                    <button type="button" class="crm-nav-link dropdown-toggle {{ request()->routeIs('users.*', 'roles.*', 'permissions.*') ? 'active' : '' }}" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-people"></i><span>Users <span class="crm-hindi-translation">(उपयोगकर्ता)</span></span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        @can('permission', 'users.view')<li><a class="dropdown-item {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}"><i class="bi bi-person-lines-fill"></i>User Management</a></li>@endcan
+                        @can('permission', 'roles.manage')
+                            <li><a class="dropdown-item {{ request()->routeIs('roles.*') ? 'active' : '' }}" href="{{ route('roles.index') }}"><i class="bi bi-person-gear"></i>Roles</a></li>
+                        @endcan
+                        @can('permission', 'permissions.manage')
+                            <li><a class="dropdown-item {{ request()->routeIs('permissions.*') ? 'active' : '' }}" href="{{ route('permissions.index') }}"><i class="bi bi-shield-lock"></i>Permissions</a></li>
+                        @endcan
+                    </ul>
+                </div>
+            @endif
+
+            @if(auth()->check() && (auth()->user()->can('permission', 'owners.view') || auth()->user()->can('permission', 'vehicles.view') || auth()->user()->can('permission', 'agreements.view')))
+                <div class="dropdown crm-nav-dropdown">
+                    <button
+                        type="button"
+                        class="crm-nav-link dropdown-toggle {{ request()->routeIs('owners.*', 'vehicles.*', 'agreements.*') ? 'active' : '' }}"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+                        <i class="bi bi-collection"></i>
+                        <span>Fleet <span class="crm-hindi-translation">(बेड़ा)</span></span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        @can('permission', 'owners.view')
+                            <li><a class="dropdown-item {{ request()->routeIs('owners.*') ? 'active' : '' }}" href="{{ route('owners.index') }}"><i class="bi bi-person-badge"></i>Owners <span class="crm-hindi-translation">(मालिक)</span></a></li>
+                        @endcan
+                        @can('permission', 'vehicles.view')
+                            <li><a class="dropdown-item {{ request()->routeIs('vehicles.*') ? 'active' : '' }}" href="{{ route('vehicles.index') }}"><i class="bi bi-car-front"></i>Vehicles <span class="crm-hindi-translation">(गाड़ियाँ)</span></a></li>
+                        @endcan
+                        @can('permission', 'agreements.view')
+                            <li><a class="dropdown-item {{ request()->routeIs('agreements.*') ? 'active' : '' }}" href="{{ route('agreements.index') }}"><i class="bi bi-file-earmark-text"></i>Agreements <span class="crm-hindi-translation">(समझौते)</span></a></li>
+                        @endcan
+                    </ul>
+                </div>
+            @endif
+
+            @can('permission', 'rentals.view')
+                <a href="{{ route('rentals.index') }}" class="crm-nav-link {{ request()->routeIs('rentals.*') ? 'active' : '' }}">
+                    <i class="bi bi-calendar2-check"></i>
+                    <span>Rentals <span class="crm-hindi-translation">(किराये)</span></span>
                 </a>
-
             @endcan
 
-            @can('permission', 'agreements.view')
-
+            @can('permission', 'customers.view')
                 <a
-                    href="{{ route('agreements.index') }}"
-                    class="crm-nav-link {{ request()->routeIs('agreements.*') ? 'active' : '' }}"
+                    href="{{ route('customers.index') }}"
+                    class="crm-nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}"
                 >
-                    <i class="bi bi-file-earmark-text"></i>
-                    <span>Agreements</span>
+                    <i class="bi bi-person-lines-fill"></i>
+                    <span>Customers <span class="crm-hindi-translation">(ग्राहक)</span></span>
                 </a>
+            @endcan
 
+            @can('permission', 'reports.view')
+                <a href="{{ route('reports.index') }}" class="crm-nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"><i class="bi bi-bar-chart-line"></i><span>Reports <span class="crm-hindi-translation">(रिपोर्ट)</span></span></a>
+            @endcan
+
+            @can('permission', 'settings.manage')
+                <a href="{{ route('settings.index') }}" class="crm-nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}"><i class="bi bi-gear"></i><span>Settings <span class="crm-hindi-translation">(सेटिंग्स)</span></span></a>
             @endcan
 
         </nav>
+
+        <button
+            type="button"
+            class="crm-language-toggle"
+            data-crm-language-toggle
+            aria-label="Hide Hindi translations"
+            aria-pressed="true"
+            title="Hide Hindi translations"
+        >
+            <i class="bi bi-translate" aria-hidden="true"></i>
+            <span class="crm-language-toggle-text">हिंदी</span>
+            <span class="crm-language-toggle-state" data-language-state>On</span>
+        </button>
 
 
         {{-- Right Side User --}}
@@ -87,18 +128,15 @@
 
             <div class="crm-user-area">
 
-                <div class="crm-user-info">
-
-                    <div class="crm-user-name">
-                        {{ auth()->user()->name }}
+                <div class="dropdown">
+                    <button type="button" class="btn crm-notification-button position-relative" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open notifications" title="Notifications">
+                        <i class="bi bi-bell fs-5"></i><span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger d-none" data-notification-count>0</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-0 shadow crm-notification-dropdown" style="min-width: 340px; max-width: min(90vw, 420px);">
+                        <div class="d-flex align-items-center justify-content-between p-3 border-bottom"><strong>Notifications <span class="crm-hindi-translation">(सूचनाएँ)</span></strong><button type="button" class="btn btn-link btn-sm p-0" data-notification-read-all>Mark all read</button></div>
+                        <div data-notification-list class="p-2"><div class="text-muted small p-2">Loading notifications...</div></div>
                     </div>
-
-                    <div class="crm-user-status">
-                        {{ ucfirst(auth()->user()->status) }}
-                    </div>
-
                 </div>
-
 
                 <div class="dropdown">
 
@@ -107,10 +145,11 @@
                         class="crm-user-button dropdown-toggle"
                         data-bs-toggle="dropdown"
                         aria-expanded="false"
+                        aria-label="Open account menu for {{ auth()->user()->name }}"
                     >
 
                         <span class="crm-user-avatar">
-                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            <i class="bi bi-person-fill" aria-hidden="true"></i>
                         </span>
 
                     </button>
@@ -122,11 +161,11 @@
 
                             <div class="crm-dropdown-user">
 
-                                <div class="crm-user-avatar crm-user-avatar-lg">
-                                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                                </div>
+                                <!-- <div class="crm-user-avatar crm-user-avatar-lg">
+                                    <i class="bi bi-person-fill" aria-hidden="true"></i>
+                                </div> -->
 
-                                <div>
+                                <div class="crm-dropdown-user-details">
 
                                     <div class="fw-semibold">
                                         {{ auth()->user()->name }}
@@ -134,6 +173,25 @@
 
                                     <div class="text-muted small">
                                         {{ auth()->user()->email }}
+                                    </div>
+
+                                    @php
+                                        $headerRoles = auth()->user()->roles()
+                                            ->where('status', 'active')
+                                            ->whereNull('deleted_at')
+                                            ->pluck('name')
+                                            ->join(', ');
+                                    @endphp
+
+                                    <div class="crm-dropdown-account-status">
+                                        <span class="crm-status-badge {{ auth()->user()->status === 'active' ? 'crm-status-active' : 'crm-status-inactive' }}">
+                                            <span class="crm-status-dot"></span>
+                                            {{ ucfirst(auth()->user()->status) }}
+                                        </span>
+                                    </div>
+
+                                    <div class="crm-dropdown-role">
+                                        {{ $headerRoles ?: 'No role assigned' }}
                                     </div>
 
                                 </div>
@@ -197,12 +255,10 @@
 
         <div class="crm-offcanvas-brand">
 
-            <span class="crm-brand-icon">
-                <i class="bi bi-car-front-fill"></i>
-            </span>
+            <span class="crm-brand-icon">@if(!empty($crmSettings['logo_path']))<img src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}" style="max-height:28px;max-width:34px">@else<i class="bi bi-car-front-fill"></i>@endif</span>
 
             <span id="crmMobileMenuLabel">
-                Car Rental CRM
+                {{ $crmSettings['company_name'] }}
             </span>
 
         </div>
@@ -226,61 +282,79 @@
             </div>
 
 
-            <a
-                href="{{ route('dashboard') }}"
-                class="crm-mobile-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
-            >
-                <span class="crm-mobile-nav-icon">
-                    <i class="bi bi-grid-1x2"></i>
-                </span>
-
-                <span>Dashboard</span>
-            </a>
-
-
-            @can('permission', 'users.view')
-
-                <a
-                    href="{{ route('users.index') }}"
-                    class="crm-mobile-nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}"
-                >
-                    <span class="crm-mobile-nav-icon">
-                        <i class="bi bi-people"></i>
-                    </span>
-
-                    <span>Users</span>
+            @can('permission', 'dashboard.view')
+                <a href="{{ route('dashboard') }}" class="crm-mobile-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <span class="crm-mobile-nav-icon"><i class="bi bi-grid-1x2"></i></span>
+                    <span>Dashboard <span class="crm-hindi-translation">(डैशबोर्ड)</span></span>
                 </a>
-
             @endcan
 
-            @can('permission', 'owners.view')
 
-                <a
-                    href="{{ route('owners.index') }}"
-                    class="crm-mobile-nav-link {{ request()->routeIs('owners.*') ? 'active' : '' }}"
-                >
-                    <span class="crm-mobile-nav-icon">
-                        <i class="bi bi-person-badge"></i>
-                    </span>
+            @if(auth()->check() && (auth()->user()->can('permission', 'users.view') || auth()->user()->can('permission', 'roles.manage') || auth()->user()->can('permission', 'permissions.manage')))
+                <div class="dropdown crm-mobile-nav-group">
+                    <button type="button" class="crm-mobile-nav-link dropdown-toggle {{ request()->routeIs('users.*', 'roles.*', 'permissions.*') ? 'active' : '' }}" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="crm-mobile-nav-icon"><i class="bi bi-people"></i></span><span>Users <span class="crm-hindi-translation">(उपयोगकर्ता)</span></span>
+                    </button>
+                    <div class="dropdown-menu crm-mobile-subnav">
+                        @can('permission', 'users.view')<a class="dropdown-item {{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}"><i class="bi bi-person-lines-fill"></i>User Management</a>@endcan
+                        @can('permission', 'roles.manage')
+                            <a class="dropdown-item {{ request()->routeIs('roles.*') ? 'active' : '' }}" href="{{ route('roles.index') }}"><i class="bi bi-person-gear"></i>Roles</a>
+                        @endcan
+                        @can('permission', 'permissions.manage')
+                            <a class="dropdown-item {{ request()->routeIs('permissions.*') ? 'active' : '' }}" href="{{ route('permissions.index') }}"><i class="bi bi-shield-lock"></i>Permissions</a>
+                        @endcan
+                    </div>
+                </div>
+            @endif
 
-                    <span>Owners</span>
+            @if(auth()->check() && (auth()->user()->can('permission', 'owners.view') || auth()->user()->can('permission', 'vehicles.view') || auth()->user()->can('permission', 'agreements.view')))
+                <div class="dropdown crm-mobile-nav-group">
+                    <button
+                        type="button"
+                        class="crm-mobile-nav-link dropdown-toggle {{ request()->routeIs('owners.*', 'vehicles.*', 'agreements.*') ? 'active' : '' }}"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                    >
+                        <span class="crm-mobile-nav-icon"><i class="bi bi-collection"></i></span>
+                        <span>Fleet <span class="crm-hindi-translation">(बेड़ा)</span></span>
+                    </button>
+                    <div class="dropdown-menu crm-mobile-subnav">
+                        @can('permission', 'owners.view')
+                            <a class="dropdown-item {{ request()->routeIs('owners.*') ? 'active' : '' }}" href="{{ route('owners.index') }}"><i class="bi bi-person-badge"></i>Owners <span class="crm-hindi-translation">(मालिक)</span></a>
+                        @endcan
+                        @can('permission', 'vehicles.view')
+                            <a class="dropdown-item {{ request()->routeIs('vehicles.*') ? 'active' : '' }}" href="{{ route('vehicles.index') }}"><i class="bi bi-car-front"></i>Vehicles <span class="crm-hindi-translation">(गाड़ियाँ)</span></a>
+                        @endcan
+                        @can('permission', 'agreements.view')
+                            <a class="dropdown-item {{ request()->routeIs('agreements.*') ? 'active' : '' }}" href="{{ route('agreements.index') }}"><i class="bi bi-file-earmark-text"></i>Agreements <span class="crm-hindi-translation">(समझौते)</span></a>
+                        @endcan
+                    </div>
+                </div>
+            @endif
+
+            @can('permission', 'rentals.view')
+                <a href="{{ route('rentals.index') }}" class="crm-mobile-nav-link {{ request()->routeIs('rentals.*') ? 'active' : '' }}">
+                    <span class="crm-mobile-nav-icon"><i class="bi bi-calendar2-check"></i></span>
+                    <span>Rentals <span class="crm-hindi-translation">(किराये)</span></span>
                 </a>
-
             @endcan
 
-            @can('permission', 'agreements.view')
-
+            @can('permission', 'customers.view')
                 <a
-                    href="{{ route('agreements.index') }}"
-                    class="crm-mobile-nav-link {{ request()->routeIs('agreements.*') ? 'active' : '' }}"
+                    href="{{ route('customers.index') }}"
+                    class="crm-mobile-nav-link {{ request()->routeIs('customers.*') ? 'active' : '' }}"
                 >
-                    <span class="crm-mobile-nav-icon">
-                        <i class="bi bi-file-earmark-text"></i>
-                    </span>
-
-                    <span>Agreements</span>
+                    <span class="crm-mobile-nav-icon"><i class="bi bi-person-lines-fill"></i></span>
+                    <span>Customers <span class="crm-hindi-translation">(ग्राहक)</span></span>
                 </a>
+            @endcan
 
+            @can('permission', 'reports.view')
+                <a href="{{ route('reports.index') }}" class="crm-mobile-nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"><span class="crm-mobile-nav-icon"><i class="bi bi-bar-chart-line"></i></span><span>Reports <span class="crm-hindi-translation">(रिपोर्ट)</span></span></a>
+            @endcan
+
+            @can('permission', 'settings.manage')
+                <a href="{{ route('settings.index') }}" class="crm-mobile-nav-link {{ request()->routeIs('settings.*') ? 'active' : '' }}"><span class="crm-mobile-nav-icon"><i class="bi bi-gear"></i></span><span>Settings <span class="crm-hindi-translation">(सेटिंग्स)</span></span></a>
             @endcan
 
         </div>
@@ -333,3 +407,54 @@
     </div>
 
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const list = document.querySelector('[data-notification-list]');
+    const count = document.querySelector('[data-notification-count]');
+    const readAll = document.querySelector('[data-notification-read-all]');
+    if (!list) return;
+
+    function renderNotifications(data) {
+        count.textContent = data.unread_count;
+        count.classList.toggle('d-none', data.unread_count === 0);
+        list.replaceChildren();
+        if (!data.notifications.length) {
+            list.innerHTML = '<div class="text-muted small p-2">No notifications.</div>';
+            return;
+        }
+        data.notifications.forEach(function (notification) {
+            const item = document.createElement(notification.link ? 'a' : 'div');
+            item.className = 'd-block text-decoration-none text-body p-2 rounded mb-1' + (notification.read ? '' : ' bg-light');
+            if (notification.link) item.href = notification.link;
+            const title = document.createElement('div');
+            title.className = 'fw-semibold small';
+            title.textContent = notification.title;
+            const message = document.createElement('div');
+            message.className = 'small text-muted';
+            message.textContent = notification.message;
+            const timestamp = document.createElement('div');
+            timestamp.className = 'small text-secondary mt-1';
+            timestamp.textContent = notification.created_at || '';
+            item.append(title, message, timestamp);
+            if (!notification.read) {
+                item.addEventListener('click', function () {
+                    fetch('/notifications/' + notification.id + '/read', { method: 'PATCH', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' } });
+                });
+            }
+            list.appendChild(item);
+        });
+    }
+
+    fetch('{{ route('notifications.index') }}', { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (response) { return response.json(); })
+        .then(renderNotifications)
+        .catch(function () { list.innerHTML = '<div class="text-danger small p-2">Unable to load notifications.</div>'; });
+
+    readAll?.addEventListener('click', function () {
+        fetch('{{ route('notifications.read-all') }}', { method: 'PATCH', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' } }).then(function () { return fetch('{{ route('notifications.index') }}', { headers: { 'Accept': 'application/json' } }); }).then(function (response) { return response.json(); }).then(renderNotifications);
+    });
+});
+</script>
+@endpush

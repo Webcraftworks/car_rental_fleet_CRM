@@ -16,7 +16,7 @@ class Agreement extends Model
         'owner_id',
         'vehicle_id',
         'vehicle_reference',
-        'agreement_reference',
+        'agreement_series',
         'start_date',
         'end_date',
         'duration_days',
@@ -67,6 +67,11 @@ class Agreement extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(AgreementPayment::class)->latest();
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(AgreementDocument::class)->latest();
     }
 
     public function parentAgreement(): BelongsTo

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Agreement;
-use App\Models\AgreementPayment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -17,14 +16,18 @@ class AgreementPaymentController extends Controller
         );
 
         $validated = $request->validate([
-            'payment_date' => ['required', 'date'],
-            'amount' => ['required', 'numeric', 'min:0'],
+            'payment_date' => ['nullable', 'date'],
+            'amount' => ['nullable', 'numeric', 'min:0'],
             'reference' => ['nullable', 'string', 'max:120'],
-            'status' => ['required', 'in:pending,paid,overdue,cancelled'],
+            'status' => ['nullable', 'in:pending,paid,overdue,cancelled'],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $payment = $agreement->payments()->create($validated);
+        $payment = $agreement->payments()->create(array_merge($validated, [
+            'payment_date' => $validated['payment_date'] ?? null,
+            'amount' => $validated['amount'] ?? 0,
+            'status' => $validated['status'] ?? 'pending',
+        ]));
 
         return response()->json([
             'success' => true,

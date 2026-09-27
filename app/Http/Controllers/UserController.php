@@ -139,14 +139,15 @@ class UserController extends Controller
             403
         );
 
-        $roles = Role::query()
-            ->where('status', 'active')
-            ->orderBy('name')
-            ->get(['id', 'name']);
+        $canAssignRoles = $request->user()->can('permission', 'roles.manage');
+        $roles = $canAssignRoles
+            ? Role::query()->where('status', 'active')->orderBy('name')->get(['id', 'name'])
+            : collect();
 
         return view('users.form', [
             'user' => null,
             'roles' => $roles,
+            'canAssignRoles' => $canAssignRoles,
             'isEdit' => false,
         ]);
     }
@@ -166,9 +167,9 @@ class UserController extends Controller
                 'status' => $validated['status'],
             ]);
 
-            $user->roles()->sync([
-                $validated['role_id'],
-            ]);
+            if (isset($validated['role_id'])) {
+                $user->roles()->sync([$validated['role_id']]);
+            }
 
             return $user;
         });
@@ -196,16 +197,17 @@ class UserController extends Controller
             403
         );
 
-        $roles = Role::query()
-            ->where('status', 'active')
-            ->orderBy('name')
-            ->get(['id', 'name']);
+        $canAssignRoles = $request->user()->can('permission', 'roles.manage');
+        $roles = $canAssignRoles
+            ? Role::query()->where('status', 'active')->orderBy('name')->get(['id', 'name'])
+            : collect();
 
         $user->load('roles:id,name');
 
         return view('users.form', [
             'user' => $user,
             'roles' => $roles,
+            'canAssignRoles' => $canAssignRoles,
             'isEdit' => true,
         ]);
     }
@@ -232,9 +234,9 @@ class UserController extends Controller
 
             $user->update($data);
 
-            $user->roles()->sync([
-                $validated['role_id'],
-            ]);
+            if (isset($validated['role_id'])) {
+                $user->roles()->sync([$validated['role_id']]);
+            }
         });
 
         if ($request->expectsJson() || $request->ajax()) {
