@@ -15,6 +15,8 @@
         content="{{ csrf_token() }}"
     >
 
+    <link rel="icon" type="image/png" href="{{ asset('assets/images/favicon.png') }}">
+
     <title>
         @yield('title', 'Car Rental & Fleet CRM')
     </title>
