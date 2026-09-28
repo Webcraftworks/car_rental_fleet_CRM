@@ -30,6 +30,28 @@ class VehicleController extends Controller
         return view('vehicles.index', compact('owners'));
     }
 
+    public function rateList(Request $request): View
+    {
+        abort_unless($request->user()->can('permission', 'vehicles.view'), 403);
+
+        $vehicles = Vehicle::query()
+            ->with('images')
+            ->orderByRaw("CASE status WHEN 'available' THEN 1 WHEN 'reserved' THEN 2 WHEN 'rented' THEN 3 WHEN 'maintenance' THEN 4 WHEN 'damaged' THEN 5 ELSE 6 END")
+            ->orderBy('name')
+            ->get();
+
+        $vehicles->each(function (Vehicle $vehicle): void {
+            $vehicle->setRelation(
+                'images',
+                $vehicle->images
+                    ->filter(fn ($image) => Storage::disk('public')->exists($image->path))
+                    ->values()
+            );
+        });
+
+        return view('rate-list.index', compact('vehicles'));
+    }
+
     public function list(Request $request): JsonResponse
     {
         abort_unless($request->user()->can('permission', 'vehicles.view'), 403);
@@ -98,6 +120,7 @@ class VehicleController extends Controller
         $validated['name'] = trim(($validated['make'] ?? '').' '.($validated['model'] ?? '')) ?: null;
         $validated['status'] = $validated['status'] ?? 'available';
         $validated['monthly_owner_rent'] = $validated['monthly_owner_rent'] ?? 0;
+        $validated['daily_rate'] = $validated['daily_rate'] ?? 0;
         $documents = $validated['documents'] ?? [];
         unset($validated['images']);
         unset($validated['documents']);
@@ -152,6 +175,7 @@ class VehicleController extends Controller
         $validated['name'] = trim(($make ?? '').' '.($model ?? '')) ?: null;
         $validated['status'] = $validated['status'] ?? $vehicle->status ?? 'available';
         $validated['monthly_owner_rent'] = $validated['monthly_owner_rent'] ?? $vehicle->monthly_owner_rent ?? 0;
+        $validated['daily_rate'] = $validated['daily_rate'] ?? $vehicle->daily_rate ?? 0;
         $documents = $validated['documents'] ?? [];
         $deleteImageIds = $validated['delete_images'] ?? [];
         $deleteDocumentIds = $validated['delete_documents'] ?? [];

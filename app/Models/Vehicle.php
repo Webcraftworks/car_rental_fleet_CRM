@@ -28,6 +28,7 @@ class Vehicle extends Model
         'attached_at',
         'category',
         'monthly_owner_rent',
+        'daily_rate',
         'odometer',
         'fuel_level',
         'location',
@@ -39,6 +40,7 @@ class Vehicle extends Model
         'seating_capacity' => 'integer',
         'attached_at' => 'date',
         'monthly_owner_rent' => 'decimal:2',
+        'daily_rate' => 'decimal:2',
         'odometer' => 'decimal:1',
         'fuel_level' => 'integer',
     ];

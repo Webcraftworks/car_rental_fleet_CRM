@@ -41,7 +41,7 @@ class InvoiceController extends Controller
     {
         $number = sprintf('INV-%s-%05d', now()->year, $rental->id);
         $sequence = $rental->id;
-        while (Rental::withTrashed()->where('invoice_number', $number)->whereKeyNot($rental->id)->exists()) {
+        while (Rental::withTrashed()->where('invoice_number', $number)->where('id', '!=', $rental->id)->exists()) {
             $number = sprintf('INV-%s-%05d', now()->year, ++$sequence);
         }
         return $number;

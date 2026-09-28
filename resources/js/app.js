@@ -947,7 +947,7 @@
 
         button: function ($button, loadingText) {
 
-            if (!$button || !$button.length) {
+            if (!$button || !$button.length || $button.hasClass("crm-is-loading")) {
                 return;
             }
 
@@ -961,7 +961,9 @@
             }
 
             $button
+                .addClass("crm-is-loading")
                 .prop("disabled", true)
+                .attr("aria-busy", "true")
                 .html(
                     '<span class="spinner-border spinner-border-sm me-1"></span>' +
                     (loadingText || "Please wait...")
@@ -982,7 +984,9 @@
             if (originalHtml) {
 
                 $button
+                    .removeClass("crm-is-loading")
                     .prop("disabled", false)
+                    .attr("aria-busy", "false")
                     .html(originalHtml);
 
             }

@@ -69,7 +69,11 @@ class CustomerController extends Controller
     {
         abort_unless($request->user()->can('permission', 'customers.create'), 403);
 
-        return view('customers.form', ['customer' => null, 'isEdit' => false]);
+        return view('customers.form', [
+            'customer' => null,
+            'isEdit' => false,
+            'returnToBooking' => $request->boolean('return_to_booking'),
+        ]);
     }
 
     public function store(StoreCustomerRequest $request): JsonResponse|RedirectResponse
@@ -103,6 +107,11 @@ class CustomerController extends Controller
             ], 201);
         }
 
+        if ($request->boolean('return_to_booking')) {
+            return redirect()->route('rentals.create', ['customer_id' => $customer->id])
+                ->with('success', 'Customer created successfully. Select the vehicle to continue the booking.');
+        }
+
         return redirect()->route('customers.index')->with('success', 'Customer created successfully.');
     }
 
@@ -121,7 +130,7 @@ class CustomerController extends Controller
 
         $customer->load('documents');
 
-        return view('customers.form', ['customer' => $customer, 'isEdit' => true]);
+        return view('customers.form', ['customer' => $customer, 'isEdit' => true, 'returnToBooking' => false]);
     }
 
     public function update(UpdateCustomerRequest $request, Customer $customer): JsonResponse|RedirectResponse

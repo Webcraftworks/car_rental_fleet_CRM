@@ -6,13 +6,14 @@ use App\Models\CrmNotification;
 use App\Services\CrmNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
     public function index(Request $request, CrmNotificationService $notificationService): JsonResponse
     {
         $notificationService->syncForUser($request->user());
-        $notifications = $request->user()->crmNotifications()->latest()->limit(12)->get();
+        $notifications = $request->user()->crmNotifications()->latest()->limit(6)->get();
 
         return response()->json([
             'success' => true,
@@ -26,6 +27,14 @@ class NotificationController extends Controller
                 'created_at' => $notification->created_at?->diffForHumans(),
             ]),
         ]);
+    }
+
+    public function page(Request $request, CrmNotificationService $notificationService): View
+    {
+        $notificationService->syncForUser($request->user());
+        $notifications = $request->user()->crmNotifications()->latest()->paginate(20);
+
+        return view('notifications.index', compact('notifications'));
     }
 
     public function read(Request $request, CrmNotification $notification): JsonResponse

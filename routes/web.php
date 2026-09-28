@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/all', [NotificationController::class, 'page'])->name('notifications.page');
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
     Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
@@ -111,6 +112,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/rentals', [RentalController::class, 'index'])->name('rentals.index');
     Route::get('/rentals/list', [RentalController::class, 'list'])->name('rentals.list');
     Route::get('/rentals/create', [RentalController::class, 'create'])->name('rentals.create');
+    Route::get('/rentals/available-vehicles', [RentalController::class, 'availableVehicles'])->name('rentals.available-vehicles');
     Route::post('/rentals', [RentalController::class, 'store'])->name('rentals.store');
     Route::get('/rentals/{rental}/edit', [RentalController::class, 'edit'])->name('rentals.edit');
     Route::get('/rentals/{rental}/invoice', [\App\Http\Controllers\InvoiceController::class, 'show'])->name('rentals.invoice');
@@ -120,6 +122,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/rentals/{rental}/inspection-photos/{inspectionPhoto}', [RentalController::class, 'showInspectionPhoto'])->name('rentals.inspection-photos.show');
     Route::delete('/rentals/{rental}', [RentalController::class, 'destroy'])->name('rentals.destroy');
     Route::get('/rentals/{rental}', [RentalController::class, 'show'])->name('rentals.show');
+
+    Route::get('/rate-list', [VehicleController::class, 'rateList'])->name('rate-list.index');
 
     /*
     |--------------------------------------------------------------------------

@@ -85,6 +85,13 @@
             font-size: 28px;
         }
 
+        .brand-logo img,
+        .mobile-logo img {
+            width: 78%;
+            height: 78%;
+            object-fit: contain;
+        }
+
         .banner-content h1 {
             font-size: 48px;
             font-weight: 800;
@@ -533,13 +540,8 @@
             <div class="banner-content">
 
                 <div class="brand-logo">
-                    <i class="bi bi-car-front-fill"></i>
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="Car Rental logo">
                 </div>
-
-                <h1>
-                    Car Rental &<br>
-                    Fleet CRM
-                </h1>
 
                 <p>
                     Manage your vehicles, rentals, customers,
@@ -587,7 +589,7 @@
                 <!-- Mobile Logo -->
 
                 <div class="mobile-logo">
-                    <i class="bi bi-car-front-fill"></i>
+                    <img src="{{ asset('assets/images/logo.png') }}" alt="Car Rental logo">
                 </div>
 
 
@@ -810,7 +812,6 @@
 
             const passwordIcon =
                 document.getElementById('passwordIcon');
-
 
             if (togglePassword && password && passwordIcon) {
 

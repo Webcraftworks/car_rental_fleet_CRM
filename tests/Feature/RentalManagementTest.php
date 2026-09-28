@@ -9,6 +9,7 @@ use App\Models\RentalPayment;
 use App\Models\RentalInspectionPhoto;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Services\RentalBookingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -205,6 +206,59 @@ class RentalManagementTest extends TestCase
         $laterEnd = $laterStart->copy()->addDays(2);
         $this->post('/rentals', $this->bookingData($customer, $vehicle, $laterStart, $laterEnd))->assertRedirect('/rentals');
         $this->assertDatabaseCount('rentals', 2);
+    }
+
+    public function test_available_vehicle_lookup_excludes_booked_vehicles_for_selected_dates(): void
+    {
+        $user = User::factory()->create(['status' => 'active']);
+        $customer = $this->makeCustomer();
+        $baleno = Vehicle::create([
+            'name' => 'Baleno',
+            'registration_number' => 'BALENO-001',
+            'make' => 'Maruti Suzuki',
+            'model' => 'Baleno',
+            'status' => 'available',
+        ]);
+        $availableVehicle = Vehicle::create([
+            'name' => 'Swift',
+            'registration_number' => 'SWIFT-001',
+            'make' => 'Maruti Suzuki',
+            'model' => 'Swift',
+            'status' => 'available',
+        ]);
+        Gate::before(fn () => true);
+
+        $start = now()->addDays(4)->startOfDay()->addHours(9);
+        $end = $start->copy()->addDays(2);
+        Rental::create([
+            'rental_number' => 'RNT-AVAILABILITY-001',
+            'customer_id' => $customer->id,
+            'vehicle_id' => $baleno->id,
+            'rental_type' => 'daily',
+            'starts_at' => $start,
+            'expected_return_at' => $end,
+            'rate' => 1000,
+            'billable_units' => 2,
+            'base_amount' => 2000,
+            'total_amount' => 2000,
+            'balance_amount' => 2000,
+            'status' => 'confirmed',
+        ]);
+
+            $availableVehicles = app(RentalBookingService::class)->availableVehicles(
+                $start->format('Y-m-d H:i:s'),
+                $end->format('Y-m-d H:i:s')
+            );
+            $this->assertFalse($availableVehicles->contains('id', $baleno->id));
+            $this->assertTrue($availableVehicles->contains('id', $availableVehicle->id));
+
+        $laterStart = $end->copy()->addHour();
+        $laterEnd = $laterStart->copy()->addDays(2);
+            $laterAvailableVehicles = app(RentalBookingService::class)->availableVehicles(
+                $laterStart->format('Y-m-d H:i:s'),
+                $laterEnd->format('Y-m-d H:i:s')
+            );
+            $this->assertTrue($laterAvailableVehicles->contains('id', $baleno->id));
     }
 
     public function test_customer_payments_update_balance_and_keep_refunds_in_the_ledger(): void

@@ -31,6 +31,7 @@ class UpdateVehicleRequest extends FormRequest
             'attached_at' => ['nullable', 'date'],
             'category' => ['nullable', 'string', 'max:100'],
             'monthly_owner_rent' => ['nullable', 'numeric', 'min:0'],
+            'daily_rate' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'odometer' => ['nullable', 'numeric', 'min:0'],
             'fuel_level' => ['nullable', 'integer', 'min:0', 'max:100'],
             'location' => ['nullable', 'string', 'max:255'],
@@ -42,7 +43,7 @@ class UpdateVehicleRequest extends FormRequest
             'delete_documents' => ['nullable', 'array', 'max:100'],
             'delete_documents.*' => ['integer', 'distinct', Rule::exists('vehicle_documents', 'id')->where('vehicle_id', $vehicleId)],
             'documents' => ['nullable', 'array', 'max:10'],
-            'documents.*.document_type' => ['required_with:documents.*.file', 'distinct', Rule::in(['registration_certificate', 'insurance', 'pollution_certificate', 'permit', 'fitness_certificate', 'other'])],
+            'documents.*.document_type' => ['nullable', 'required_with:documents.*.file', 'distinct', Rule::in(['registration_certificate', 'insurance', 'pollution_certificate', 'permit', 'fitness_certificate', 'other'])],
             'documents.*.expiry_date' => ['nullable', 'date'],
             'documents.*.file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
         ];

@@ -20,11 +20,7 @@
             class="crm-brand"
         >
 
-            <span class="crm-brand-icon">@if(!empty($crmSettings['logo_path']))<img src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}" style="max-height:28px;max-width:34px">@else<i class="bi bi-car-front-fill"></i>@endif</span>
-
-            <span class="crm-brand-text">
-                {{ $crmSettings['company_name'] }}
-            </span>
+            <span class="crm-brand-icon">@if(!empty($crmSettings['logo_path']))<img src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}" class="crm-header-logo">@else<img src="{{ asset('assets/images/logo.png') }}" alt="{{ $crmSettings['company_name'] }} logo" class="crm-header-logo">@endif</span>
 
         </a>
 
@@ -82,12 +78,22 @@
                 </div>
             @endif
 
-            @can('permission', 'rentals.view')
-                <a href="{{ route('rentals.index') }}" class="crm-nav-link {{ request()->routeIs('rentals.*') ? 'active' : '' }}">
-                    <i class="bi bi-calendar2-check"></i>
-                    <span>Rentals <span class="crm-hindi-translation">(किराये)</span></span>
-                </a>
-            @endcan
+            @if(auth()->check() && (auth()->user()->can('permission', 'rentals.view') || auth()->user()->can('permission', 'vehicles.view')))
+                <div class="dropdown crm-nav-dropdown">
+                    <button type="button" class="crm-nav-link dropdown-toggle {{ request()->routeIs('rentals.*', 'rate-list.*') ? 'active' : '' }}" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-calendar2-check"></i>
+                        <span>Bookings <span class="crm-hindi-translation">(बुकिंग)</span></span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        @can('permission', 'rentals.view')
+                            <li><a class="dropdown-item {{ request()->routeIs('rentals.*') ? 'active' : '' }}" href="{{ route('rentals.index') }}"><i class="bi bi-calendar2-check"></i>All Bookings</a></li>
+                        @endcan
+                        @can('permission', 'vehicles.view')
+                            <li><a class="dropdown-item {{ request()->routeIs('rate-list.*') ? 'active' : '' }}" href="{{ route('rate-list.index') }}"><i class="bi bi-tags"></i>Vehicle Rate List</a></li>
+                        @endcan
+                    </ul>
+                </div>
+            @endif
 
             @can('permission', 'customers.view')
                 <a
@@ -134,7 +140,8 @@
                     </button>
                     <div class="dropdown-menu dropdown-menu-end p-0 shadow crm-notification-dropdown" style="min-width: 340px; max-width: min(90vw, 420px);">
                         <div class="d-flex align-items-center justify-content-between p-3 border-bottom"><strong>Notifications <span class="crm-hindi-translation">(सूचनाएँ)</span></strong><button type="button" class="btn btn-link btn-sm p-0" data-notification-read-all>Mark all read</button></div>
-                        <div data-notification-list class="p-2"><div class="text-muted small p-2">Loading notifications...</div></div>
+                        <div data-notification-list class="p-2 crm-notification-list"><div class="text-muted small p-2">Loading notifications...</div></div>
+                        <div class="border-top p-2 text-center"><a href="{{ route('notifications.page') }}" class="small fw-semibold">Show more notifications <span class="crm-hindi-translation">(और देखें)</span></a></div>
                     </div>
                 </div>
 
@@ -248,18 +255,14 @@
     class="offcanvas offcanvas-start crm-mobile-offcanvas"
     tabindex="-1"
     id="crmMobileMenu"
-    aria-labelledby="crmMobileMenuLabel"
+    aria-label="Main navigation"
 >
 
     <div class="offcanvas-header crm-offcanvas-header">
 
         <div class="crm-offcanvas-brand">
 
-            <span class="crm-brand-icon">@if(!empty($crmSettings['logo_path']))<img src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}" style="max-height:28px;max-width:34px">@else<i class="bi bi-car-front-fill"></i>@endif</span>
-
-            <span id="crmMobileMenuLabel">
-                {{ $crmSettings['company_name'] }}
-            </span>
+            <span class="crm-brand-icon">@if(!empty($crmSettings['logo_path']))<img src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}" class="crm-header-logo">@else<img src="{{ asset('assets/images/logo.png') }}" alt="{{ $crmSettings['company_name'] }} logo" class="crm-header-logo">@endif</span>
 
         </div>
 
@@ -332,12 +335,22 @@
                 </div>
             @endif
 
-            @can('permission', 'rentals.view')
-                <a href="{{ route('rentals.index') }}" class="crm-mobile-nav-link {{ request()->routeIs('rentals.*') ? 'active' : '' }}">
-                    <span class="crm-mobile-nav-icon"><i class="bi bi-calendar2-check"></i></span>
-                    <span>Rentals <span class="crm-hindi-translation">(किराये)</span></span>
-                </a>
-            @endcan
+            @if(auth()->check() && (auth()->user()->can('permission', 'rentals.view') || auth()->user()->can('permission', 'vehicles.view')))
+                <div class="dropdown crm-mobile-nav-group">
+                    <button type="button" class="crm-mobile-nav-link dropdown-toggle {{ request()->routeIs('rentals.*', 'rate-list.*') ? 'active' : '' }}" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="crm-mobile-nav-icon"><i class="bi bi-calendar2-check"></i></span>
+                        <span>Bookings <span class="crm-hindi-translation">(बुकिंग)</span></span>
+                    </button>
+                    <div class="dropdown-menu crm-mobile-subnav">
+                        @can('permission', 'rentals.view')
+                            <a class="dropdown-item {{ request()->routeIs('rentals.*') ? 'active' : '' }}" href="{{ route('rentals.index') }}"><i class="bi bi-calendar2-check"></i>All Bookings</a>
+                        @endcan
+                        @can('permission', 'vehicles.view')
+                            <a class="dropdown-item {{ request()->routeIs('rate-list.*') ? 'active' : '' }}" href="{{ route('rate-list.index') }}"><i class="bi bi-tags"></i>Vehicle Rate List</a>
+                        @endcan
+                    </div>
+                </div>
+            @endif
 
             @can('permission', 'customers.view')
                 <a
@@ -439,8 +452,16 @@ document.addEventListener('DOMContentLoaded', function () {
             timestamp.textContent = notification.created_at || '';
             item.append(title, message, timestamp);
             if (!notification.read) {
-                item.addEventListener('click', function () {
-                    fetch('/notifications/' + notification.id + '/read', { method: 'PATCH', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' } });
+                item.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    fetch('{{ url('/notifications') }}/' + notification.id + '/read', { method: 'PATCH', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' } })
+                        .then(function () {
+                            item.remove();
+                            const unreadCount = Math.max(0, Number(count.textContent || 0) - 1);
+                            count.textContent = unreadCount;
+                            count.classList.toggle('d-none', unreadCount === 0);
+                            if (notification.link) window.location.href = notification.link;
+                        });
                 });
             }
             list.appendChild(item);
@@ -453,7 +474,12 @@ document.addEventListener('DOMContentLoaded', function () {
         .catch(function () { list.innerHTML = '<div class="text-danger small p-2">Unable to load notifications.</div>'; });
 
     readAll?.addEventListener('click', function () {
-        fetch('{{ route('notifications.read-all') }}', { method: 'PATCH', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' } }).then(function () { return fetch('{{ route('notifications.index') }}', { headers: { 'Accept': 'application/json' } }); }).then(function (response) { return response.json(); }).then(renderNotifications);
+        fetch('{{ route('notifications.read-all') }}', { method: 'PATCH', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content, 'Accept': 'application/json' } }).then(function (response) {
+            if (!response.ok) throw new Error('Unable to mark notifications as read');
+            count.textContent = '0';
+            count.classList.add('d-none');
+            list.innerHTML = '<div class="text-muted small p-2">No unread notifications.</div>';
+        });
     });
 });
 </script>

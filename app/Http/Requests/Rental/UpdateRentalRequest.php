@@ -19,7 +19,7 @@ class UpdateRentalRequest extends FormRequest
             'customer_id' => ['required', 'integer', Rule::exists('customers', 'id')->whereNull('deleted_at')->where('status', 'active')],
             'vehicle_id' => ['required', 'integer', Rule::exists('vehicles', 'id')->whereNull('deleted_at')],
             'rental_type' => ['required', Rule::in(['daily', 'weekly', 'monthly', 'custom', 'long_term'])],
-            'starts_at' => ['required', 'date'],
+            'starts_at' => ['required', 'date', 'after_or_equal:today'],
             'expected_return_at' => ['required', 'date', 'after:starts_at'],
             'pickup_location' => ['nullable', 'string', 'max:255'],
             'dropoff_location' => ['nullable', 'string', 'max:255'],

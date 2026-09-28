@@ -96,7 +96,7 @@ class RentalBookingService
             ->whereIn('status', self::RESERVED_STATUSES)
             ->where('starts_at', '<', $expectedReturnAt)
             ->where('expected_return_at', '>', $startsAt)
-            ->when($ignoreRentalId, fn ($query) => $query->whereKeyNot($ignoreRentalId))
+            ->when($ignoreRentalId, fn ($query) => $query->where('id', '!=', $ignoreRentalId))
             ->exists();
 
         if ($hasConflict) {
@@ -104,6 +104,20 @@ class RentalBookingService
                 'vehicle_id' => 'This vehicle already has a confirmed or active rental during the selected dates.',
             ]);
         }
+    }
+
+    public function availableVehicles(string $startsAt, string $expectedReturnAt, ?int $ignoreRentalId = null)
+    {
+        return Vehicle::query()
+            ->whereNotIn('status', ['maintenance', 'damaged', 'inactive'])
+            ->whereDoesntHave('rentals', function ($query) use ($startsAt, $expectedReturnAt, $ignoreRentalId) {
+                $query->whereIn('status', self::RESERVED_STATUSES)
+                    ->where('starts_at', '<', $expectedReturnAt)
+                    ->where('expected_return_at', '>', $startsAt)
+                    ->when($ignoreRentalId, fn ($query) => $query->where('rentals.id', '!=', $ignoreRentalId));
+            })
+            ->orderBy('name')
+            ->get(['id', 'name', 'registration_number', 'status']);
     }
 
     public function assertVehicleOperational(Vehicle $vehicle): void

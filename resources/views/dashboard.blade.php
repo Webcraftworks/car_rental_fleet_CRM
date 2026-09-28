@@ -43,46 +43,38 @@
             $metricHindi = [
                 'total_fleet' => ['कुल बेड़ा', 'बेड़े में वाहन'],
                 'available_vehicles' => ['उपलब्ध वाहन', 'किराये के लिए तैयार'],
-                'reserved_vehicles' => ['आरक्षित वाहन', 'बुक की गई गाड़ियाँ'],
-                'rented_vehicles' => ['किराये पर वाहन', 'सक्रिय किराये'],
-                'maintenance_vehicles' => ['मरम्मत में वाहन', 'वर्कशॉप में'],
-                'total_owners' => ['कुल मालिक', 'पंजीकृत मालिक'],
-                'active_agreements' => ['सक्रिय समझौते', 'चालू अनुबंध'],
-                'agreement_expiry' => ['समझौते की समाप्ति', '30 दिनों में देय'],
                 'total_customers' => ['कुल ग्राहक', 'पंजीकृत ग्राहक'],
                 'active_rentals' => ['सक्रिय किराये', 'अभी चल रहे'],
                 'today_pickup' => ['आज की पिकअप', 'आज निर्धारित'],
                 'today_return' => ['आज की वापसी', 'आज अपेक्षित'],
                 'pending_customer_payments' => ['ग्राहक से लंबित भुगतान', 'वसूली बाकी'],
-                'owner_payout_due' => ['मालिक को देय भुगतान', 'भुगतान लंबित'],
                 'revenue' => ['आय', 'प्राप्त आय'],
-                'expenses' => ['खर्च', 'संचालन खर्च'],
-                'estimated_profit' => ['अनुमानित लाभ', 'शुद्ध लाभ'],
             ];
             $metrics = [
                 ['key' => 'total_fleet', 'label' => 'Total Fleet', 'icon' => 'bi-car-front-fill', 'footer' => 'Fleet vehicles'],
                 ['key' => 'available_vehicles', 'label' => 'Available Vehicles', 'icon' => 'bi-check-circle-fill', 'footer' => 'Ready for rental'],
-                ['key' => 'reserved_vehicles', 'label' => 'Reserved Vehicles', 'icon' => 'bi-calendar-event-fill', 'footer' => 'Booked vehicles'],
-                ['key' => 'rented_vehicles', 'label' => 'Rented Vehicles', 'icon' => 'bi-key-fill', 'footer' => 'Active rentals'],
-                ['key' => 'maintenance_vehicles', 'label' => 'Maintenance Vehicles', 'icon' => 'bi-tools', 'footer' => 'Workshop queue'],
-                ['key' => 'total_owners', 'label' => 'Total Owners', 'icon' => 'bi-person-badge-fill', 'footer' => 'Registered owners'],
-                ['key' => 'active_agreements', 'label' => 'Active Agreements', 'icon' => 'bi-file-earmark-text-fill', 'footer' => 'In-force contracts'],
-                ['key' => 'agreement_expiry', 'label' => 'Agreement Expiry', 'icon' => 'bi-alarm-fill', 'footer' => 'Due in 30 days'],
                 ['key' => 'total_customers', 'label' => 'Total Customers', 'icon' => 'bi-people-fill', 'footer' => 'Registered customers'],
                 ['key' => 'active_rentals', 'label' => 'Active Rentals', 'icon' => 'bi-clipboard-check-fill', 'footer' => 'Currently active'],
                 ['key' => 'today_pickup', 'label' => 'Today\'s Pickup', 'icon' => 'bi-arrow-up-right-circle-fill', 'footer' => 'Scheduled today'],
                 ['key' => 'today_return', 'label' => 'Today\'s Return', 'icon' => 'bi-arrow-down-left-circle-fill', 'footer' => 'Expected today'],
                 ['key' => 'pending_customer_payments', 'label' => 'Pending Customer Payments', 'icon' => 'bi-cash-stack', 'footer' => 'Awaiting collection'],
-                ['key' => 'owner_payout_due', 'label' => 'Owner Payout Due', 'icon' => 'bi-wallet2', 'footer' => 'Pending payout'],
                 ['key' => 'revenue', 'label' => 'Revenue', 'icon' => 'bi-wallet-fill', 'footer' => 'Collected income'],
-                ['key' => 'expenses', 'label' => 'Expenses', 'icon' => 'bi-credit-card-fill', 'footer' => 'Operational costs'],
-                ['key' => 'estimated_profit', 'label' => 'Estimated Profit', 'icon' => 'bi-graph-up-arrow', 'footer' => 'Net margin'],
+            ];
+            $metricLinks = [
+                'total_fleet' => route('vehicles.index'),
+                'available_vehicles' => route('rate-list.index'),
+                'total_customers' => route('customers.index'),
+                'active_rentals' => route('rentals.index', ['schedule' => 'active']),
+                'today_pickup' => route('rentals.index', ['schedule' => 'today_pickup']),
+                'today_return' => route('rentals.index', ['schedule' => 'today_return']),
+                'pending_customer_payments' => route('reports.index'),
+                'revenue' => route('reports.index'),
             ];
         @endphp
 
         @foreach ($metrics as $metric)
             <div class="col-12 col-sm-6 col-xl-3">
-                <div class="crm-dashboard-card crm-hover-lift">
+                <a href="{{ $metricLinks[$metric['key']] }}" class="crm-dashboard-card crm-hover-lift crm-dashboard-card-link">
                     <div class="crm-dashboard-card-top">
                         <div>
                             <div class="crm-dashboard-label">
@@ -102,7 +94,7 @@
                     <div class="crm-dashboard-card-footer">
                         {{ $metric['footer'] }} <span class="crm-hindi-translation">({{ $metricHindi[$metric['key']][1] }})</span>
                     </div>
-                </div>
+                </a>
             </div>
         @endforeach
     </div>
@@ -131,28 +123,6 @@
                 <div style="height: 320px;">
                     <canvas id="utilizationChart"></canvas>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row g-4 mt-1">
-        <div class="col-12 col-xl-6">
-            <div class="crm-dashboard-card crm-animate-fade-up">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="mb-0 fw-bold">Top earning vehicles <span class="crm-hindi-translation">(सबसे अधिक कमाई वाली गाड़ियाँ)</span></h5>
-                </div>
-
-                <div id="topVehiclesList" class="mt-2"></div>
-            </div>
-        </div>
-
-        <div class="col-12 col-xl-6">
-            <div class="crm-dashboard-card crm-animate-fade-up">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <h5 class="mb-0 fw-bold">Owner-wise fleet & payout <span class="crm-hindi-translation">(मालिक के अनुसार बेड़ा और भुगतान)</span></h5>
-                </div>
-
-                <div id="ownerSummaryList" class="mt-2"></div>
             </div>
         </div>
     </div>
@@ -392,14 +362,6 @@
             renderKpis(payload.kpis || {});
             renderRevenueChart(payload.charts?.revenue_by_period || { labels: [], values: [] });
             renderUtilizationChart(payload.charts?.fleet_utilization || { labels: [], values: [] });
-
-            renderList('topVehiclesList', payload.charts?.top_vehicles || [], 'No vehicle earnings available. (गाड़ियों की कमाई उपलब्ध नहीं है।)', function (item) {
-                return currencyFormatter.format(Number(item.value || 0));
-            });
-
-            renderList('ownerSummaryList', payload.charts?.owner_summary || [], 'No owner summary available. (मालिक का सारांश उपलब्ध नहीं है।)', function (item) {
-                return item.value ? String(item.value) + ' vehicles (गाड़ियाँ)' : '0 vehicles (गाड़ियाँ)';
-            });
 
             renderList('upcomingReturnsList', payload.tables?.upcoming_returns || [], 'No upcoming returns. (कोई आगामी वापसी नहीं है।)', function (item) {
                 return item.date || '';

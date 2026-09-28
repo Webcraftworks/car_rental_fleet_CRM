@@ -68,6 +68,7 @@
     'use strict';
     const listUrl = @json(route('rentals.list'));
     const deleteUrlTemplate = @json(route('rentals.destroy', ['rental' => '__ID__']));
+    const initialFilters = @json(request()->only(['status', 'schedule']));
     let currentPage = 1;
     let pendingDeleteId = null;
     let searchTimer = null;
@@ -89,7 +90,7 @@
         currentPage = page;
         $('#rentalsLoading').removeClass('d-none');
         $('#rentalsError, #rentalsTableWrapper, #rentalsPaginationWrapper').addClass('d-none');
-        $.get(listUrl, { search: $('#rentalsSearch').val(), status: $('#rentalsStatus').val(), per_page: $('#rentalsPerPage').val(), page: page })
+        $.get(listUrl, { search: $('#rentalsSearch').val(), status: $('#rentalsStatus').val(), schedule: initialFilters.schedule || '', per_page: $('#rentalsPerPage').val(), page: page })
             .done(function (response) {
                 if (!response.success) return showError();
                 $('#rentalsTableWrapper').html(response.html).removeClass('d-none');
@@ -126,7 +127,10 @@
             .done(function (response) { bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteRentalModal')).hide(); showToast(response.message || 'Rental removed. / बुकिंग हटा दी गई।'); loadRentals(currentPage); })
             .fail(function (xhr) { showToast(xhr.responseJSON?.message || 'Unable to remove rental. / बुकिंग नहीं हटाई जा सकी।', 'danger'); });
     });
-    $(function () { loadRentals(); });
+    $(function () {
+        if (initialFilters.status) $('#rentalsStatus').val(initialFilters.status);
+        loadRentals();
+    });
 })(jQuery);
 </script>
 @endpush

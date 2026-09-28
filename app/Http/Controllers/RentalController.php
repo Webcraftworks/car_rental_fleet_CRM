@@ -58,6 +58,17 @@ class RentalController extends Controller
             $query->where('status', $status);
         }
 
+        $schedule = $request->input('schedule');
+        if ($schedule === 'active') {
+            $query->whereIn('status', ['ongoing', 'extended', 'overdue']);
+        } elseif ($schedule === 'today_pickup') {
+            $query->whereIn('status', ['confirmed', 'ongoing'])
+                ->whereDate('starts_at', today());
+        } elseif ($schedule === 'today_return') {
+            $query->whereIn('status', ['ongoing', 'extended', 'overdue'])
+                ->whereDate('expected_return_at', today());
+        }
+
         $perPage = (int) $request->input('per_page', 10);
         if (! in_array($perPage, [10, 25, 50], true)) {
             $perPage = 10;
@@ -86,6 +97,32 @@ class RentalController extends Controller
             'customers' => Customer::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'phone']),
             'vehicles' => Vehicle::query()->whereNotIn('status', ['maintenance', 'damaged', 'inactive'])->orderBy('name')->get(['id', 'name', 'registration_number', 'status']),
             'isEdit' => false,
+        ]);
+    }
+
+    public function availableVehicles(Request $request): JsonResponse
+    {
+        abort_unless(
+            $request->user()->can('permission', 'rentals.create')
+                || $request->user()->can('permission', 'rentals.edit'),
+            403
+        );
+
+        $validated = $request->validate([
+            'starts_at' => ['required', 'date'],
+            'expected_return_at' => ['required', 'date', 'after:starts_at'],
+            'ignore_rental_id' => ['nullable', 'integer'],
+        ]);
+
+        $vehicles = $this->bookingService->availableVehicles(
+            $validated['starts_at'],
+            $validated['expected_return_at'],
+            $validated['ignore_rental_id'] ?? null
+        );
+
+        return response()->json([
+            'success' => true,
+            'vehicles' => $vehicles,
         ]);
     }
 

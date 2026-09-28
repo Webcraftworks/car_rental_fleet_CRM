@@ -5,6 +5,7 @@
 @section('content')
 @php
     $customer = $customer ?? null;
+    $returnToBooking = $returnToBooking ?? false;
     $documentTypes = [
         'driving_license' => 'Driving Licence',
         'identity_kyc' => 'Identity / KYC',
@@ -17,7 +18,7 @@
             <h1 class="crm-page-title">{{ $isEdit ? 'Edit Customer' : 'Add Customer' }} <span class="crm-hindi-translation">({{ $isEdit ? 'ग्राहक संपादित करें' : 'ग्राहक जोड़ें' }})</span></h1>
             <p class="crm-page-subtitle">Customer profile, driving licence and KYC details <span class="crm-hindi-translation">(ग्राहक प्रोफ़ाइल, ड्राइविंग लाइसेंस और KYC जानकारी)</span>.</p>
         </div>
-        <a href="{{ route('customers.index') }}" class="btn crm-secondary-btn"><i class="bi bi-arrow-left me-1"></i>Back to Customers <span class="crm-hindi-translation">(ग्राहकों पर वापस)</span></a>
+        <a href="{{ $returnToBooking ? route('rentals.create') : route('customers.index') }}" class="btn crm-secondary-btn"><i class="bi bi-arrow-left me-1"></i>{{ $returnToBooking ? 'Back to Booking' : 'Back to Customers' }} <span class="crm-hindi-translation">({{ $returnToBooking ? 'बुकिंग पर वापस' : 'ग्राहकों पर वापस' }})</span></a>
     </div>
 
     <div class="card crm-form-card">
@@ -28,6 +29,7 @@
             <form id="customerForm" method="POST" enctype="multipart/form-data" action="{{ $isEdit ? route('customers.update', $customer) : route('customers.store') }}" novalidate>
                 @csrf
                 @if($isEdit) @method('PUT') @endif
+                @if($returnToBooking)<input type="hidden" name="return_to_booking" value="1">@endif
 
                 <div class="crm-form-section">
                     <div class="crm-form-section-header">

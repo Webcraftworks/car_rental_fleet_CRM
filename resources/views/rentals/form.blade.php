@@ -55,12 +55,17 @@
                     <div class="row g-4">
                         <div class="col-md-6">
                             <label for="customer_id" class="form-label crm-form-label">Customer <span class="crm-hindi-translation">(ग्राहक)</span> *</label>
+                            <div class="d-flex align-items-stretch gap-2">
                             <select id="customer_id" name="customer_id" class="form-select crm-form-control @error('customer_id') is-invalid @enderror" required>
                                 <option value="">Select active customer</option>
                                 @foreach($customers as $customer)
-                                    <option value="{{ $customer->id }}" {{ (string) old('customer_id', $rental?->customer_id) === (string) $customer->id ? 'selected' : '' }}>{{ $customer->name }} · {{ $customer->phone }}</option>
+                                    <option value="{{ $customer->id }}" {{ (string) old('customer_id', request('customer_id', $rental?->customer_id)) === (string) $customer->id ? 'selected' : '' }}>{{ $customer->name }} · {{ $customer->phone }}</option>
                                 @endforeach
                             </select>
+                                @can('permission', 'customers.create')
+                                    <a href="{{ route('customers.create', ['return_to_booking' => 1]) }}" class="btn crm-secondary-btn d-flex align-items-center justify-content-center flex-shrink-0" data-bs-toggle="tooltip" title="Add new customer" aria-label="Add new customer"><i class="bi bi-plus-lg"></i></a>
+                                @endcan
+                            </div>
                             <div class="invalid-feedback d-block">@error('customer_id') {{ $message }} @enderror</div>
                             @if($customers->isEmpty())<div class="form-text">No active customers. <a href="{{ route('customers.create') }}">Add customer</a> <span class="crm-hindi-translation">(सक्रिय ग्राहक नहीं हैं। ग्राहक जोड़ें।)</span></div>@endif
                         </div>
@@ -69,10 +74,11 @@
                             <select id="vehicle_id" name="vehicle_id" class="form-select crm-form-control @error('vehicle_id') is-invalid @enderror" required>
                                 <option value="">Select vehicle</option>
                                 @foreach($vehicles as $vehicle)
-                                    <option value="{{ $vehicle->id }}" {{ (string) old('vehicle_id', $rental?->vehicle_id) === (string) $vehicle->id ? 'selected' : '' }}>{{ $vehicle->name }} · {{ $vehicle->registration_number }} · {{ ucfirst($vehicle->status) }}</option>
+                                    <option value="{{ $vehicle->id }}" data-daily-rate="{{ $vehicle->daily_rate }}" {{ (string) old('vehicle_id', request('vehicle_id', $rental?->vehicle_id)) === (string) $vehicle->id ? 'selected' : '' }}>{{ $vehicle->name }} · {{ $vehicle->registration_number }} · {{ ucfirst($vehicle->status) }}</option>
                                 @endforeach
                             </select>
                             <div class="invalid-feedback d-block">@error('vehicle_id') {{ $message }} @enderror</div>
+                            <div class="form-text" data-vehicle-availability aria-live="polite">Select pickup and return dates to check which vehicles are free.</div>
                         </div>
                         <div class="col-md-6">
                             <label for="rental_type" class="form-label crm-form-label">Rental Type <span class="crm-hindi-translation">(किराये का प्रकार)</span> *</label>
@@ -193,9 +199,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const rateLabel = document.querySelector('[data-rental-rate-label]');
     const startsAt = document.getElementById('starts_at');
     const returnAt = document.getElementById('expected_return_at');
+    const vehicleSelect = document.getElementById('vehicle_id');
+    const availabilityMessage = document.querySelector('[data-vehicle-availability]');
+    const availabilityUrl = @json(route('rentals.available-vehicles'));
+    const ignoreRentalId = @json($isEdit ? $rental->id : null);
     const rate = document.getElementById('rate');
     const fields = ['discount', 'additional_charges', 'tax_amount', 'advance_paid'].map(function (id) { return document.getElementById(id); });
     const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+    let availabilityRequest = 0;
 
     function updateRateLabel() {
         const labels = { daily: 'Rate per day', weekly: 'Rate per week', monthly: 'Rate per month', custom: 'Rate per day', long_term: 'Rate per month' };
@@ -225,13 +236,93 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelector('[data-rental-preview="balance"]').textContent = currency.format(Math.max(0, total - advance));
     }
 
+    function updateVehicleAvailability() {
+        const starts = startsAt.value.trim();
+        const ends = returnAt.value.trim();
+        if (!starts || !ends) {
+            availabilityMessage.textContent = 'Select pickup and return dates to check which vehicles are free.';
+            availabilityMessage.className = 'form-text';
+            return;
+        }
+
+        const startDate = new Date(starts.replace(' ', 'T'));
+        const endDate = new Date(ends.replace(' ', 'T'));
+        if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime()) || endDate <= startDate) {
+            availabilityMessage.textContent = 'Return date and time must be after pickup date and time.';
+            availabilityMessage.className = 'form-text text-danger';
+            return;
+        }
+
+        const requestId = ++availabilityRequest;
+        const params = new URLSearchParams({ starts_at: starts, expected_return_at: ends });
+        if (ignoreRentalId) params.set('ignore_rental_id', ignoreRentalId);
+        availabilityMessage.textContent = 'Checking vehicle availability...';
+        availabilityMessage.className = 'form-text';
+
+        fetch(availabilityUrl + '?' + params.toString(), { headers: { Accept: 'application/json' } })
+            .then(function (response) {
+                if (!response.ok) throw new Error('Availability request failed');
+                return response.json();
+            })
+            .then(function (data) {
+                if (requestId !== availabilityRequest) return;
+                const selectedId = vehicleSelect.value;
+                vehicleSelect.innerHTML = '<option value="">Select available vehicle</option>';
+                data.vehicles.forEach(function (vehicle) {
+                    const option = document.createElement('option');
+                    option.value = vehicle.id;
+                    option.textContent = vehicle.name + ' · ' + vehicle.registration_number + ' · ' + vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1);
+                    option.selected = String(vehicle.id) === String(selectedId);
+                    vehicleSelect.appendChild(option);
+                });
+                availabilityMessage.textContent = data.vehicles.length
+                    ? data.vehicles.length + ' vehicle(s) available for the selected dates.'
+                    : 'No vehicle is available for the selected dates.';
+                availabilityMessage.className = data.vehicles.length ? 'form-text text-success' : 'form-text text-danger';
+            })
+            .catch(function () {
+                if (requestId !== availabilityRequest) return;
+                availabilityMessage.textContent = 'Could not check availability. Please try again.';
+                availabilityMessage.className = 'form-text text-danger';
+            });
+    }
+
+    function updateDateLimits() {
+        if (!startsAt._flatpickr || !returnAt._flatpickr) return;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        startsAt._flatpickr.set('minDate', today);
+
+        const pickupDate = startsAt._flatpickr.selectedDates[0] || null;
+        const returnMinimum = pickupDate && pickupDate > today ? pickupDate : today;
+        returnAt._flatpickr.set('minDate', returnMinimum);
+
+        const returnDate = returnAt._flatpickr.selectedDates[0] || null;
+        if (returnDate && returnDate < returnMinimum) {
+            returnAt._flatpickr.clear();
+        }
+    }
+
     rentalType.addEventListener('change', function () { updateRateLabel(); updatePreview(); });
+    [startsAt, returnAt].forEach(function (field) {
+        field.addEventListener('change', function () {
+            updateDateLimits();
+            updateVehicleAvailability();
+        });
+        field.addEventListener('blur', function () {
+            updateDateLimits();
+            updateVehicleAvailability();
+        });
+    });
     [startsAt, returnAt, rate].concat(fields).forEach(function (field) {
         field.addEventListener('input', updatePreview);
         field.addEventListener('change', updatePreview);
     });
+    updateDateLimits();
     updateRateLabel();
     updatePreview();
+    updateVehicleAvailability();
 });
 </script>
 @endpush

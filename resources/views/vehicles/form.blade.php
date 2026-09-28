@@ -283,6 +283,11 @@
                             <div class="invalid-feedback d-block" id="error-monthly_owner_rent">@error('monthly_owner_rent') {{ $message }} @enderror</div>
                         </div>
                         <div class="col-md-4">
+                            <label for="daily_rate" class="form-label crm-form-label">Daily Rental Price (₹ INR) <span class="crm-hindi-translation">(दैनिक किराया)</span></label>
+                            <input type="number" id="daily_rate" name="daily_rate" class="form-control crm-form-control @error('daily_rate') is-invalid @enderror" value="{{ old('daily_rate', $vehicle?->daily_rate ?? 0) }}" placeholder="e.g. 2500.00" inputmode="decimal" min="0" step="0.01">
+                            <div class="invalid-feedback d-block" id="error-daily_rate">@error('daily_rate') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-4">
                             <label for="status" class="form-label crm-form-label">Vehicle Status <span class="crm-hindi-translation">(गाड़ी की स्थिति)</span></label>
                             <select id="status" name="status" class="form-select crm-form-control @error('status') is-invalid @enderror">
                                 @foreach(['available' => 'Available', 'reserved' => 'Reserved', 'rented' => 'Rented', 'maintenance' => 'Maintenance', 'damaged' => 'Accident / Damaged', 'inactive' => 'Inactive'] as $value => $label)
