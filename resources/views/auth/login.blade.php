@@ -69,18 +69,16 @@
         }
 
         .brand-logo {
-            width: 58px;
-            height: 58px;
+            width: 180px;
+            height: 72px;
             border-radius: 16px;
 
             display: flex;
             align-items: center;
             justify-content: center;
 
-            background: rgba(255, 255, 255, 0.15);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-
-            backdrop-filter: blur(10px);
+            background: transparent;
+            border: 0;
 
             margin-bottom: 25px;
 
@@ -89,8 +87,8 @@
 
         .brand-logo img,
         .mobile-logo img {
-            width: 78%;
-            height: 78%;
+            width: 100%;
+            height: 100%;
             object-fit: contain;
         }
 
@@ -432,8 +430,8 @@
             .mobile-logo {
                 display: flex;
 
-                width: 55px;
-                height: 55px;
+                width: 170px;
+                height: 64px;
 
                 margin: 0 auto 18px;
 
@@ -442,13 +440,7 @@
 
                 border-radius: 15px;
 
-                background: #8b0000;
-                color: #fff;
-
                 font-size: 26px;
-
-                box-shadow:
-                    0 8px 20px rgba(139, 0, 0, 0.22);
             }
 
             .login-heading {
