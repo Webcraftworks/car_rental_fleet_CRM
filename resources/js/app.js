@@ -85,6 +85,11 @@
                 return;
             }
 
+            const dateFormat = document.documentElement.dataset.crmDateFormat || "d M Y";
+            const configuredTimeFormat = document.documentElement.dataset.crmTimeFormat || "H:i";
+            const useTwelveHourTime = configuredTimeFormat === "h:i A";
+            const timeFormat = useTwelveHourTime ? "h:i K" : configuredTimeFormat;
+
             document.querySelectorAll("[data-flatpickr]").forEach(function (input) {
                 if (input._flatpickr) {
                     return;
@@ -94,8 +99,8 @@
                     enableTime: input.dataset.enableTime === "true",
                     dateFormat: input.dataset.dateFormat || "Y-m-d",
                     altInput: true,
-                    altFormat: input.dataset.enableTime === "true" ? "d M Y, H:i" : "d M Y",
-                    time_24hr: true,
+                    altFormat: input.dataset.enableTime === "true" ? dateFormat + " " + timeFormat : dateFormat,
+                    time_24hr: !useTwelveHourTime,
                     altInputClass: input.className,
                     allowInput: true,
                     disableMobile: true,

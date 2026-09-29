@@ -158,9 +158,11 @@
         const revenueChartCanvas = document.getElementById('revenueChart');
         const utilizationChartCanvas = document.getElementById('utilizationChart');
 
+        const currencyCode = @json($crmSettings['currency'] ?: 'INR');
+        const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--crm-primary').trim() || '#800020';
         const currencyFormatter = new Intl.NumberFormat('en-IN', {
             style: 'currency',
-            currency: 'INR',
+            currency: currencyCode,
             maximumFractionDigits: 0
         });
 
@@ -279,11 +281,11 @@
                     datasets: [{
                         label: 'Revenue / आय',
                         data: values,
-                        borderColor: '#800020',
-                        backgroundColor: 'rgba(128, 0, 32, 0.14)',
+                        borderColor: primaryColor,
+                        backgroundColor: primaryColor + '24',
                         borderWidth: 3,
                         pointRadius: 4,
-                        pointBackgroundColor: '#800020',
+                        pointBackgroundColor: primaryColor,
                         tension: 0.4,
                         fill: true
                     }]
@@ -301,7 +303,7 @@
                         y: {
                             ticks: {
                                 callback: function (value) {
-                                    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 }).format(value);
+                                    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: currencyCode, notation: 'compact', maximumFractionDigits: 1 }).format(value);
                                 }
                             }
                         }

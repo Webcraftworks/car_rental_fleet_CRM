@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', $isEdit ? 'Edit Agreement' : 'Add Agreement')
 
@@ -108,7 +108,7 @@
                         </div>
 
                         <div class="col-md-3">
-                            <label for="monthly_rent" class="form-label crm-form-label">Monthly Owner Rent (₹ INR) <span class="crm-hindi-translation">(मालिक को मासिक किराया, भारतीय रुपये)</span></label>
+                            <label for="monthly_rent" class="form-label crm-form-label">Monthly Owner Rent ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(मालिक को मासिक किराया, भारतीय रुपये)</span></label>
                             <input type="number" id="monthly_rent" name="monthly_rent" step="0.01" min="0" class="form-control crm-form-control @error('monthly_rent') is-invalid @enderror" value="{{ old('monthly_rent', $agreement?->monthly_rent) }}" placeholder="0.00">
                             <div class="invalid-feedback d-block" id="error-monthly_rent">@error('monthly_rent') {{ $message }} @enderror</div>
                         </div>
@@ -120,7 +120,7 @@
                         </div>
 
                         <div class="col-md-4">
-                            <label for="security_deposit" class="form-label crm-form-label">Security / Advance (₹ INR) <span class="crm-hindi-translation">(जमानत / अग्रिम, भारतीय रुपये)</span></label>
+                            <label for="security_deposit" class="form-label crm-form-label">Security / Advance ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(जमानत / अग्रिम, भारतीय रुपये)</span></label>
                             <input type="number" id="security_deposit" name="security_deposit" step="0.01" min="0" class="form-control crm-form-control @error('security_deposit') is-invalid @enderror" value="{{ old('security_deposit', $agreement?->security_deposit) }}" placeholder="0.00">
                             <div class="invalid-feedback d-block" id="error-security_deposit">@error('security_deposit') {{ $message }} @enderror</div>
                         </div>
@@ -184,13 +184,13 @@
                                 <div class="mt-3" data-agreement-existing-document>
                                     <div class="small fw-semibold mb-2">Existing files <span class="crm-hindi-translation">(पहले से अपलोड फाइलें)</span></div>
                                     @if($agreement?->document_path)
-                                    <a href="{{ asset('storage/' . $agreement->document_path) }}" target="_blank" class="btn crm-secondary-btn btn-sm">
+                                    <a href="{{ route('agreements.document', $agreement) }}" target="_blank" class="btn crm-secondary-btn btn-sm">
                                         <i class="bi bi-download me-1"></i>
                                         View Existing Document <span class="crm-hindi-translation">(मौजूदा दस्तावेज़ देखें)</span>
                                     </a>
                                     @endif
                                     @foreach($agreement?->documents ?? [] as $existingDocument)
-                                        <a href="{{ asset('storage/' . $existingDocument->document_path) }}" target="_blank" class="btn crm-secondary-btn btn-sm me-1 mb-1">
+                                        <a href="{{ route('agreements.documents.show', [$agreement, $existingDocument]) }}" target="_blank" class="btn crm-secondary-btn btn-sm me-1 mb-1">
                                             <i class="bi bi-download me-1"></i>{{ $existingDocument->document_name }}
                                         </a>
                                     @endforeach

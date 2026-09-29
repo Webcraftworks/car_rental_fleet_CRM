@@ -58,6 +58,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const data = await response.json();
             if (!response.ok) throw new Error(Object.values(data.errors || {}).flat()[0] || data.message || 'Unable to save settings.');
             if (success) { success.textContent = data.message; success.classList.remove('d-none'); }
+            window.setTimeout(function () { window.location.reload(); }, 800);
         } catch (submissionError) {
             if (error) { error.textContent = submissionError.message; error.classList.remove('d-none'); }
         } finally { button.disabled = false; }

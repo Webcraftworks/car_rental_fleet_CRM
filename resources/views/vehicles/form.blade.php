@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', $isEdit ? 'Edit Vehicle' : 'Add Vehicle')
 
@@ -184,7 +184,7 @@
                                         <tr>
                                             <td>{{ $vehicleDocumentTypes[$document->document_type] ?? ucfirst(str_replace('_', ' ', $document->document_type)) }}</td>
                                             <td>{{ $document->original_name }}</td>
-                                            <td>{{ $document->expiry_date?->format('M d, Y') ?? 'No expiry date' }}</td>
+                                            <td>{{ $crmFormatDate($document->expiry_date, false, 'M d, Y') ?? 'No expiry date' }}</td>
                                             <td><label class="form-check mb-0"><input type="checkbox" name="delete_documents[]" value="{{ $document->id }}" class="form-check-input" {{ in_array($document->id, old('delete_documents', [])) ? 'checked' : '' }}><span class="form-check-label">Remove on save <span class="crm-hindi-translation">(सेव करने पर हटाएँ)</span></span></label></td>
                                             <td class="text-end"><a href="{{ route('vehicles.documents.show', [$vehicle, $document]) }}" class="btn crm-secondary-btn btn-sm" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>Open</a></td>
                                         </tr>
@@ -278,12 +278,12 @@
                             <div class="form-text">Choose a date; it will be saved as YYYY-MM-DD.</div>
                         </div>
                         <div class="col-md-4">
-                            <label for="monthly_owner_rent" class="form-label crm-form-label">Monthly Owner Payment (₹ INR) <span class="crm-hindi-translation">(मालिक को मासिक भुगतान, भारतीय रुपये)</span></label>
+                            <label for="monthly_owner_rent" class="form-label crm-form-label">Monthly Owner Payment ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(मालिक को मासिक भुगतान, भारतीय रुपये)</span></label>
                             <input type="number" id="monthly_owner_rent" name="monthly_owner_rent" class="form-control crm-form-control @error('monthly_owner_rent') is-invalid @enderror" value="{{ old('monthly_owner_rent', $vehicle?->monthly_owner_rent ?? 0) }}" placeholder="e.g. 25000.00" inputmode="decimal" min="0" step="0.01">
                             <div class="invalid-feedback d-block" id="error-monthly_owner_rent">@error('monthly_owner_rent') {{ $message }} @enderror</div>
                         </div>
                         <div class="col-md-4">
-                            <label for="daily_rate" class="form-label crm-form-label">Daily Rental Price (₹ INR) <span class="crm-hindi-translation">(दैनिक किराया)</span></label>
+                            <label for="daily_rate" class="form-label crm-form-label">Daily Rental Price ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(दैनिक किराया)</span></label>
                             <input type="number" id="daily_rate" name="daily_rate" class="form-control crm-form-control @error('daily_rate') is-invalid @enderror" value="{{ old('daily_rate', $vehicle?->daily_rate ?? 0) }}" placeholder="e.g. 2500.00" inputmode="decimal" min="0" step="0.01">
                             <div class="invalid-feedback d-block" id="error-daily_rate">@error('daily_rate') {{ $message }} @enderror</div>
                         </div>

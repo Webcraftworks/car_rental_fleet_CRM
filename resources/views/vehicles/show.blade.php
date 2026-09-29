@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Vehicle Details | Car Rental & Fleet CRM')
 
@@ -57,7 +57,7 @@
                     <div class="col-12 col-md-4"><label class="form-label crm-form-label" for="service_date">Service Date <span class="crm-hindi-translation">(सेवा तारीख़)</span></label><input id="service_date" type="date" name="service_date" class="form-control crm-form-control" value="{{ old('service_date', $maintenanceEditing?->service_date?->format('Y-m-d') ?? now()->format('Y-m-d')) }}" required></div>
                     <div class="col-12 col-md-4"><label class="form-label crm-form-label" for="next_due_date">Next Due Date <span class="crm-hindi-translation">(अगली तारीख़)</span></label><input id="next_due_date" type="date" name="next_due_date" class="form-control crm-form-control" value="{{ old('next_due_date', $maintenanceEditing?->next_due_date?->format('Y-m-d')) }}"></div>
                     <div class="col-12 col-md-3"><label class="form-label crm-form-label" for="maintenance_vendor">Garage / Vendor <span class="crm-hindi-translation">(गैरेज)</span></label><input id="maintenance_vendor" type="text" name="vendor" class="form-control crm-form-control" value="{{ old('vendor', $maintenanceEditing?->vendor) }}"></div>
-                    <div class="col-12 col-md-3"><label class="form-label crm-form-label" for="maintenance_cost">Cost (₹) <span class="crm-hindi-translation">(खर्च)</span></label><input id="maintenance_cost" type="number" name="cost" class="form-control crm-form-control" min="0" step="0.01" value="{{ old('cost', $maintenanceEditing?->cost ?? 0) }}" required></div>
+                    <div class="col-12 col-md-3"><label class="form-label crm-form-label" for="maintenance_cost">Cost ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(खर्च)</span></label><input id="maintenance_cost" type="number" name="cost" class="form-control crm-form-control" min="0" step="0.01" value="{{ old('cost', $maintenanceEditing?->cost ?? 0) }}" required></div>
                     <div class="col-12 col-md-3"><label class="form-label crm-form-label" for="downtime_days">Downtime Days <span class="crm-hindi-translation">(बंद दिन)</span></label><input id="downtime_days" type="number" name="downtime_days" class="form-control crm-form-control" min="0" value="{{ old('downtime_days', $maintenanceEditing?->downtime_days ?? 0) }}" required></div>
                     <div class="col-12 col-md-3"><label class="form-label crm-form-label" for="maintenance_status">Status <span class="crm-hindi-translation">(स्थिति)</span></label><select id="maintenance_status" name="status" class="form-select crm-form-control" required>@foreach(['scheduled' => 'Scheduled', 'ongoing' => 'Ongoing', 'completed' => 'Completed', 'overdue' => 'Overdue'] as $status => $label)<option value="{{ $status }}" @selected(old('status', $maintenanceEditing?->status ?? 'scheduled') === $status)>{{ $label }}</option>@endforeach</select></div>
                     <div class="col-12"><label class="form-label crm-form-label" for="maintenance_description">Description <span class="crm-hindi-translation">(विवरण)</span></label><textarea id="maintenance_description" name="description" class="form-control crm-form-control" rows="2">{{ old('description', $maintenanceEditing?->description) }}</textarea></div>
@@ -70,7 +70,7 @@
         @if($vehicle->maintenances->isNotEmpty())
             <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Service</th><th>Date / Next Due</th><th>Vendor</th><th>Cost</th><th>Downtime</th><th>Status</th><th></th></tr></thead><tbody>
                 @foreach($vehicle->maintenances as $maintenance)
-                    <tr><td><strong>{{ $maintenance->service_type }}</strong><div class="small text-muted">{{ $maintenance->description ?: 'No description' }}</div>@if($maintenance->document_path)<div class="small mt-1"><i class="bi bi-paperclip me-1"></i>{{ $maintenance->document_name }}</div>@endif</td><td>{{ $maintenance->service_date?->format('M d, Y') }}<div class="small text-muted">Due: {{ $maintenance->next_due_date?->format('M d, Y') ?? 'Not set' }}</div></td><td>{{ $maintenance->vendor ?: '—' }}</td><td>₹{{ number_format((float) $maintenance->cost, 2) }}</td><td>{{ $maintenance->downtime_days }} day(s)</td><td>{{ ucfirst($maintenance->status) }}</td><td class="text-end text-nowrap">@if($maintenance->document_path)<a href="{{ route('vehicles.maintenance.document', [$vehicle, $maintenance]) }}" class="btn crm-secondary-btn btn-sm" target="_blank" title="Open document"><i class="bi bi-file-earmark-text"></i></a>@endif @can('permission', 'vehicles.maintenance')<a href="{{ route('vehicles.show', [$vehicle, 'maintenance_edit' => $maintenance->id]) }}" class="btn crm-secondary-btn btn-sm" title="Edit maintenance"><i class="bi bi-pencil"></i></a><form method="POST" action="{{ route('vehicles.maintenance.destroy', [$vehicle, $maintenance]) }}" class="d-inline" onsubmit="return confirm('Remove this maintenance record?')">@csrf @method('DELETE')<button type="submit" class="btn btn-outline-danger btn-sm" title="Delete maintenance"><i class="bi bi-trash"></i></button></form>@endcan</td></tr>
+                    <tr><td><strong>{{ $maintenance->service_type }}</strong><div class="small text-muted">{{ $maintenance->description ?: 'No description' }}</div>@if($maintenance->document_path)<div class="small mt-1"><i class="bi bi-paperclip me-1"></i>{{ $maintenance->document_name }}</div>@endif</td><td>{{ $crmFormatDate($maintenance->service_date, false, 'M d, Y') }}<div class="small text-muted">Due: {{ $crmFormatDate($maintenance->next_due_date, false, 'M d, Y') ?? 'Not set' }}</div></td><td>{{ $maintenance->vendor ?: '—' }}</td><td>{{ $crmCurrencySymbol }}{{ number_format((float) $maintenance->cost, 2) }}</td><td>{{ $maintenance->downtime_days }} day(s)</td><td>{{ ucfirst($maintenance->status) }}</td><td class="text-end text-nowrap">@if($maintenance->document_path)<a href="{{ route('vehicles.maintenance.document', [$vehicle, $maintenance]) }}" class="btn crm-secondary-btn btn-sm" target="_blank" title="Open document"><i class="bi bi-file-earmark-text"></i></a>@endif @can('permission', 'vehicles.maintenance')<a href="{{ route('vehicles.show', [$vehicle, 'maintenance_edit' => $maintenance->id]) }}" class="btn crm-secondary-btn btn-sm" title="Edit maintenance"><i class="bi bi-pencil"></i></a><form method="POST" action="{{ route('vehicles.maintenance.destroy', [$vehicle, $maintenance]) }}" class="d-inline" onsubmit="return confirm('Remove this maintenance record?')">@csrf @method('DELETE')<button type="submit" class="btn btn-outline-danger btn-sm" title="Delete maintenance"><i class="bi bi-trash"></i></button></form>@endcan</td></tr>
                 @endforeach
             </tbody></table></div>
         @else
@@ -108,9 +108,9 @@
                                     @if(!$document->expiry_date)
                                         No expiry date
                                     @elseif($document->expiry_date->lt(now()->startOfDay()))
-                                        <span class="crm-status-badge crm-status-danger"><span class="crm-status-dot"></span>Expired · {{ $document->expiry_date->format('M d, Y') }}</span>
+                                        <span class="crm-status-badge crm-status-danger"><span class="crm-status-dot"></span>Expired · {{ $crmFormatDate($document->expiry_date, false, 'M d, Y') }}</span>
                                     @else
-                                        {{ $document->expiry_date->format('M d, Y') }}
+                                        {{ $crmFormatDate($document->expiry_date, false, 'M d, Y') }}
                                     @endif
                                 </td>
                                 <td class="text-end"><a href="{{ route('vehicles.documents.show', [$vehicle, $document]) }}" class="btn crm-secondary-btn btn-sm" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>Open</a></td>
@@ -140,7 +140,7 @@
                         <span class="crm-status-dot"></span>{{ ucfirst(str_replace('_', ' ', $vehicle->status)) }}
                     </span>
                 </div>
-                <div class="mb-3"><div class="crm-dashboard-label">Monthly Owner Rent (₹) <span class="crm-hindi-translation">(मालिक को मासिक भुगतान)</span></div><div class="crm-dashboard-value">₹{{ number_format((float) $vehicle->monthly_owner_rent, 2) }}</div></div>
+                <div class="mb-3"><div class="crm-dashboard-label">Monthly Owner Rent ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(मालिक को मासिक भुगतान)</span></div><div class="crm-dashboard-value">{{ $crmCurrencySymbol }}{{ number_format((float) $vehicle->monthly_owner_rent, 2) }}</div></div>
                 <div><div class="crm-dashboard-label">Agreements <span class="crm-hindi-translation">(समझौते)</span></div><div class="crm-dashboard-value">{{ $vehicle->agreements_count }}</div></div>
             </div>
         </div>
@@ -156,7 +156,7 @@
                     <div class="col-md-6"><strong>Color <span class="crm-hindi-translation">(रंग)</span>:</strong> {{ $vehicle->color ?: 'Not set' }}</div>
                     <div class="col-md-6"><strong>Fuel <span class="crm-hindi-translation">(ईंधन)</span>:</strong> {{ $vehicle->fuel_type ?: 'Not set' }}</div>
                     <div class="col-md-6"><strong>Seating <span class="crm-hindi-translation">(सीटें)</span>:</strong> {{ $vehicle->seating_capacity ?: 'Not set' }}</div>
-                    <div class="col-md-6"><strong>Added to Business <span class="crm-hindi-translation">(व्यवसाय में जुड़ने की तारीख)</span>:</strong> {{ $vehicle->attached_at?->format('M d, Y') ?? 'Not set' }}</div>
+                    <div class="col-md-6"><strong>Added to Business <span class="crm-hindi-translation">(व्यवसाय में जुड़ने की तारीख)</span>:</strong> {{ $crmFormatDate($vehicle->attached_at, false, 'M d, Y') ?? 'Not set' }}</div>
                     <div class="col-md-6"><strong>Distance Driven <span class="crm-hindi-translation">(अब तक चली दूरी)</span>:</strong> {{ $vehicle->odometer !== null ? number_format((float) $vehicle->odometer, 1) : 'Not set' }}</div>
                     <div class="col-md-6"><strong>Fuel Level <span class="crm-hindi-translation">(टंकी में ईंधन)</span>:</strong> {{ $vehicle->fuel_level !== null ? $vehicle->fuel_level . '%' : 'Not set' }}</div>
                     <div class="col-md-6"><strong>Current Location <span class="crm-hindi-translation">(गाड़ी अभी कहाँ है)</span>:</strong> {{ $vehicle->location ?: 'Not set' }}</div>
@@ -181,7 +181,7 @@
                 @if($vehicle->rentals->isNotEmpty())
                     <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Booking <span class="crm-hindi-translation">(बुकिंग)</span></th><th>Customer <span class="crm-hindi-translation">(ग्राहक)</span></th><th>Period <span class="crm-hindi-translation">(अवधि)</span></th><th>Status <span class="crm-hindi-translation">(स्थिति)</span></th></tr></thead><tbody>
                         @foreach($vehicle->rentals as $rental)
-                            <tr><td><a href="{{ route('rentals.show', $rental) }}">{{ $rental->rental_number }}</a></td><td>{{ $rental->customer?->name ?? 'Customer unavailable' }}</td><td>{{ $rental->starts_at?->format('d M Y') }} – {{ $rental->expected_return_at?->format('d M Y') }}</td><td>{{ ucfirst(str_replace('_', ' ', $rental->status)) }}</td></tr>
+                            <tr><td><a href="{{ route('rentals.show', $rental) }}">{{ $rental->rental_number }}</a></td><td>{{ $rental->customer?->name ?? 'Customer unavailable' }}</td><td>{{ $crmFormatDate($rental->starts_at, false, 'd M Y') }} – {{ $crmFormatDate($rental->expected_return_at, false, 'd M Y') }}</td><td>{{ ucfirst(str_replace('_', ' ', $rental->status)) }}</td></tr>
                         @endforeach
                     </tbody></table></div>
                 @else

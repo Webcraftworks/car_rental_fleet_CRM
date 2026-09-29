@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\CrmSetting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
@@ -20,13 +21,15 @@ class DashboardAnalyticsTest extends TestCase
         ]);
 
         Gate::before(fn () => true);
+        CrmSetting::updateOrCreate(['key' => 'currency'], ['value' => 'USD', 'type' => 'text']);
 
         $response = $this->actingAs($user)->get('/dashboard');
 
         $response->assertStatus(200);
         $response->assertSee('Dashboard')
             ->assertSee('कुल बेड़ा')
-            ->assertSee("currency: 'INR'", false);
+            ->assertSee('const currencyCode = "USD"', false)
+            ->assertSee('currency: currencyCode', false);
     }
 
     public function test_dashboard_analytics_endpoint_returns_structured_payload(): void

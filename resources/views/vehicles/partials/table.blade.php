@@ -1,4 +1,4 @@
-<div class="table-responsive crm-table-responsive">
+﻿<div class="table-responsive crm-table-responsive">
     <table class="table crm-users-table align-middle mb-0">
         <thead>
             <tr>
@@ -40,7 +40,7 @@
                         <div>{{ $vehicle->year ?: 'Year not set' }}</div>
                         <div class="crm-table-date">{{ $vehicle->fuel_type ?: 'Fuel not set' }}</div>
                     </td>
-                    <td>₹{{ number_format((float) $vehicle->monthly_owner_rent, 2) }}</td>
+                    <td>{{ $crmCurrencySymbol }}{{ number_format((float) $vehicle->monthly_owner_rent, 2) }}</td>
                     <td>
                         <span class="crm-status-badge {{ $statusClass }}">
                             <span class="crm-status-dot"></span>{{ ucfirst(str_replace('_', ' ', $vehicle->status)) }}

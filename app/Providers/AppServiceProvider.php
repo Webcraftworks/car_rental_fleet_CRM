@@ -38,7 +38,15 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('*', function ($view): void {
-            $view->with('crmSettings', app(CrmSettingsService::class)->all());
+            $settings = app(CrmSettingsService::class);
+            $view->with([
+                'crmSettings' => $settings->all(),
+                'crmCurrencySymbol' => $settings->currencySymbol(),
+                'crmHasDateFormatSetting' => $settings->hasConfigured('date_format'),
+                'crmHasTimeFormatSetting' => $settings->hasConfigured('time_format'),
+                'crmFormatDate' => fn ($date, bool $includeTime = false, ?string $fallbackFormat = null) => $settings->formatDate($date, $includeTime, $fallbackFormat),
+                'crmFormatAmount' => fn ($amount) => $settings->formatAmount($amount),
+            ]);
         });
     }
 }

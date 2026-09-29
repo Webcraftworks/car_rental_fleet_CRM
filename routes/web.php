@@ -179,6 +179,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/agreements', [\App\Http\Controllers\AgreementController::class, 'index'])
         ->name('agreements.index');
 
+    Route::get('/agreement-bills', [\App\Http\Controllers\AgreementBillController::class, 'index'])
+        ->name('agreement-bills.index');
+
+    Route::get('/agreement-bills/{agreement}', [\App\Http\Controllers\AgreementBillController::class, 'show'])
+        ->name('agreement-bills.show');
+
     Route::get('/agreements/list', [\App\Http\Controllers\AgreementController::class, 'list'])
         ->name('agreements.list');
 
@@ -187,6 +193,16 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/agreements/{agreement}', [\App\Http\Controllers\AgreementController::class, 'show'])
         ->name('agreements.show');
+
+    Route::get('/agreements/{agreement}/document', [\App\Http\Controllers\AgreementDocumentController::class, 'showLegacy'])
+        ->name('agreements.document');
+
+    Route::get('/agreements/{agreement}/documents/{document}', [\App\Http\Controllers\AgreementDocumentController::class, 'show'])
+        ->name('agreements.documents.show');
+
+    Route::get('/storage/agreements/{agreement}/{filename}', [\App\Http\Controllers\AgreementDocumentController::class, 'showStoragePath'])
+        ->where('filename', '[A-Za-z0-9._-]+')
+        ->name('agreements.documents.storage');
 
     Route::post('/agreements', [\App\Http\Controllers\AgreementController::class, 'store'])
         ->name('agreements.store');

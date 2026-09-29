@@ -1,6 +1,6 @@
-<div class="table-responsive crm-table-responsive">
+﻿<div class="table-responsive crm-table-responsive">
     <table class="table crm-users-table align-middle mb-0">
-        <thead><tr><th>Booking <span class="crm-hindi-translation">(बुकिंग)</span></th><th>Customer <span class="crm-hindi-translation">(ग्राहक)</span></th><th>Vehicle <span class="crm-hindi-translation">(गाड़ी)</span></th><th>Rental Period <span class="crm-hindi-translation">(किराये की अवधि)</span></th><th>Total (₹) <span class="crm-hindi-translation">(कुल)</span></th><th>Status <span class="crm-hindi-translation">(स्थिति)</span></th><th class="text-end">Actions <span class="crm-hindi-translation">(कार्रवाई)</span></th></tr></thead>
+        <thead><tr><th>Booking <span class="crm-hindi-translation">(बुकिंग)</span></th><th>Customer <span class="crm-hindi-translation">(ग्राहक)</span></th><th>Vehicle <span class="crm-hindi-translation">(गाड़ी)</span></th><th>Rental Period <span class="crm-hindi-translation">(किराये की अवधि)</span></th><th>Total ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(कुल)</span></th><th>Status <span class="crm-hindi-translation">(स्थिति)</span></th><th class="text-end">Actions <span class="crm-hindi-translation">(कार्रवाई)</span></th></tr></thead>
         <tbody>
             @forelse($rentals as $rental)
                 @php
@@ -17,8 +17,8 @@
                     <td><div class="crm-table-user-name">{{ $rental->rental_number }}</div><div class="crm-table-user-id">{{ ucfirst(str_replace('_', ' ', $rental->rental_type)) }}</div></td>
                     <td><div class="crm-table-user-name">{{ $rental->customer?->name ?? 'Customer removed' }}</div><div class="crm-table-date">{{ $rental->customer?->phone }}</div></td>
                     <td><div class="crm-table-user-name">{{ $rental->vehicle?->name ?? 'Vehicle removed' }}</div><div class="crm-table-date">{{ $rental->vehicle?->registration_number }}</div></td>
-                    <td><div>{{ $rental->starts_at?->format('d M Y, H:i') }}</div><div class="crm-table-date">to {{ $rental->expected_return_at?->format('d M Y, H:i') }}</div></td>
-                    <td><div>₹{{ number_format((float) $rental->total_amount, 2) }}</div><div class="crm-table-date">Balance ₹{{ number_format((float) $rental->balance_amount, 2) }}</div></td>
+                    <td><div>{{ $crmFormatDate($rental->starts_at, true, 'd M Y, H:i') }}</div><div class="crm-table-date">to {{ $crmFormatDate($rental->expected_return_at, true, 'd M Y, H:i') }}</div></td>
+                    <td><div>{{ $crmCurrencySymbol }}{{ number_format((float) $rental->total_amount, 2) }}</div><div class="crm-table-date">Balance {{ $crmCurrencySymbol }}{{ number_format((float) $rental->balance_amount, 2) }}</div></td>
                     <td><span class="crm-status-badge {{ $statusClass }}"><span class="crm-status-dot"></span>{{ ucfirst(str_replace('_', ' ', $rental->status)) }} <span class="crm-hindi-translation">({{ $statusHindi }})</span></span></td>
                     <td><div class="crm-table-actions justify-content-end">
                         @can('permission', 'rentals.view')<a href="{{ route('rentals.show', $rental) }}" class="crm-table-action edit" title="View booking / बुकिंग देखें" aria-label="View booking" data-bs-toggle="tooltip"><i class="bi bi-eye"></i></a>@endcan

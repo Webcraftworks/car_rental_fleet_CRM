@@ -5,9 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <link rel="icon" type="image/png" href="{{ asset('assets/images/favicon.png') }}">
+    @if(!empty($crmSettings['favicon_path']))
+        <link rel="icon" href="{{ asset('storage/'.$crmSettings['favicon_path']) }}">
+    @else
+        <link rel="icon" type="image/png" href="{{ asset('assets/images/favicon.png') }}">
+    @endif
 
-    <title>Login | Car Rental & Fleet CRM</title>
+    <title>Login | {{ $crmSettings['company_name'] }}</title>
 
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -534,7 +538,7 @@
             <div class="banner-content">
 
                 <div class="brand-logo">
-                    <img src="{{ asset('assets/images/logo.png') }}" alt="Car Rental logo">
+                    <img src="{{ !empty($crmSettings['logo_path']) ? asset('storage/'.$crmSettings['logo_path']) : asset('assets/images/logo.png') }}" alt="{{ $crmSettings['company_name'] }} logo">
                 </div>
 
                 <p>
@@ -583,7 +587,7 @@
                 <!-- Mobile Logo -->
 
                 <div class="mobile-logo">
-                    <img src="{{ asset('assets/images/logo.png') }}" alt="Car Rental logo">
+                    <img src="{{ !empty($crmSettings['logo_path']) ? asset('storage/'.$crmSettings['logo_path']) : asset('assets/images/logo.png') }}" alt="{{ $crmSettings['company_name'] }} logo">
                 </div>
 
 

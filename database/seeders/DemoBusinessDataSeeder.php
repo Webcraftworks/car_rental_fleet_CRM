@@ -33,14 +33,14 @@ use Illuminate\Support\Facades\Storage;
 class DemoBusinessDataSeeder extends Seeder
 {
     private const ROLE_PERMISSIONS = [
-        'fleet-manager' => ['owners.view', 'owners.create', 'owners.edit', 'vehicles.view', 'vehicles.create', 'vehicles.edit', 'agreements.view'],
+        'fleet-manager' => ['owners.view', 'owners.create', 'owners.edit', 'vehicles.view', 'vehicles.create', 'vehicles.edit', 'agreements.view', 'agreement-bills.view'],
         'rental-manager' => ['rentals.view', 'rentals.create', 'rentals.edit', 'rentals.delete', 'rentals.payments', 'customers.view', 'vehicles.view'],
         'rental-agent' => ['rentals.view', 'rentals.create', 'customers.view', 'vehicles.view'],
         'customer-manager' => ['customers.view', 'customers.create', 'customers.edit', 'customers.delete', 'rentals.view'],
-        'accountant' => ['reports.view', 'rentals.view', 'rentals.payments', 'agreements.view'],
+        'accountant' => ['reports.view', 'rentals.view', 'rentals.payments', 'agreements.view', 'agreement-bills.view'],
         'maintenance-manager' => ['vehicles.view', 'vehicles.edit', 'vehicles.maintenance'],
-        'viewer' => ['dashboard.view', 'owners.view', 'vehicles.view', 'agreements.view', 'rentals.view', 'customers.view', 'reports.view'],
-        'operations-manager' => ['dashboard.view', 'owners.view', 'vehicles.view', 'agreements.view', 'rentals.view', 'rentals.create', 'rentals.edit', 'customers.view', 'customers.create', 'reports.view'],
+        'viewer' => ['dashboard.view', 'owners.view', 'vehicles.view', 'agreements.view', 'agreement-bills.view', 'rentals.view', 'customers.view', 'reports.view'],
+        'operations-manager' => ['dashboard.view', 'owners.view', 'vehicles.view', 'agreements.view', 'agreement-bills.view', 'rentals.view', 'rentals.create', 'rentals.edit', 'customers.view', 'customers.create', 'reports.view'],
     ];
 
     public function run(): void
@@ -309,14 +309,55 @@ class DemoBusinessDataSeeder extends Seeder
         }
     }
 
+    public function repairDemoAgreementPdfs(): int
+    {
+        $documents = AgreementDocument::query()
+            ->where('document_name', 'like', 'demo-agreement-%.pdf')
+            ->get();
+
+        foreach ($documents as $document) {
+            if (preg_match('/demo-agreement-(\d+)\.pdf$/', $document->document_name, $matches) !== 1) {
+                continue;
+            }
+
+            $pdf = $this->demoPdf((int) $matches[1]);
+            $this->putPrivateFile($document->document_path, $pdf);
+            $document->update(['file_size' => strlen($pdf)]);
+        }
+
+        return $documents->count();
+    }
+
     private function putPrivateFile(string $path, string $contents): void
     {
         Storage::disk('local')->put($path, $contents);
     }
 
-    private function demoPdf(int $number): string
+    public function demoPdf(int $number): string
     {
-        return "%PDF-1.4\n% Demo CRM document {$number}\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF";
+        $content = "BT /F1 18 Tf 50 780 Td (Demo CRM document {$number}) Tj ET\n";
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /ProcSet [/PDF /Text] /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+            '<< /Length '.strlen($content)." >>\nstream\n{$content}endstream",
+        ];
+
+        $pdf = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";
+        $offsets = [0];
+        foreach ($objects as $index => $object) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($index + 1)." 0 obj\n{$object}\nendobj\n";
+        }
+
+        $xrefOffset = strlen($pdf);
+        $pdf .= "xref\n0 ".(count($objects) + 1)."\n0000000000 65535 f \n";
+        foreach (array_slice($offsets, 1) as $offset) {
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
+        }
+
+        return $pdf."trailer\n<< /Size ".(count($objects) + 1)." /Root 1 0 R >>\nstartxref\n{$xrefOffset}\n%%EOF\n";
     }
 
     private function demoPng(): string

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', $isEdit ? 'Edit Owner' : 'Add Owner')
 
@@ -168,7 +168,7 @@
 
                     <div class="row g-4">
                         <div class="col-md-4">
-                            <label for="monthly_payout" class="form-label crm-form-label">Monthly Payout (₹ INR) <span class="crm-hindi-translation">(मासिक भुगतान, भारतीय रुपये)</span></label>
+                            <label for="monthly_payout" class="form-label crm-form-label">Monthly Payout ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(मासिक भुगतान, भारतीय रुपये)</span></label>
                             <input type="number" id="monthly_payout" name="monthly_payout" step="0.01" min="0" inputmode="decimal" class="form-control crm-form-control @error('monthly_payout') is-invalid @enderror" value="{{ old('monthly_payout', $owner?->monthly_payout) }}" placeholder="e.g. 25000.00">
                             <div class="invalid-feedback d-block" id="error-monthly_payout">@error('monthly_payout') {{ $message }} @enderror</div>
                         </div>

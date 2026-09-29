@@ -39,7 +39,7 @@ class RoleManagementTest extends TestCase
         ])->assertRedirect('/roles');
 
         $this->assertTrue($role->fresh()->permissions()->whereKey($permission->id)->exists());
-        $this->get('/permissions')->assertOk()->assertSee('rentals.view')->assertSee('Rental Clerk')->assertSee('अनुमतियाँ');
+        $this->get('/permissions')->assertOk()->assertSee('rentals.view')->assertSee('agreement-bills.view')->assertSee('Rental Clerk')->assertSee('अनुमतियाँ');
     }
 
     public function test_non_super_admin_cannot_manage_roles_or_assign_a_role_to_a_user(): void

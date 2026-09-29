@@ -1,4 +1,4 @@
-<div class="table-responsive crm-table-responsive">
+﻿<div class="table-responsive crm-table-responsive">
     <table class="table crm-users-table align-middle mb-0">
         <thead>
             <tr>
@@ -42,7 +42,7 @@
                     </td>
 
                     <td>
-                        <div class="crm-table-email">{{ $inspection->happened_at?->format('M d, Y') ?? 'N/A' }}</div>
+                        <div class="crm-table-email">{{ $crmFormatDate($inspection->happened_at, false, 'M d, Y') ?? 'N/A' }}</div>
                         <div class="crm-table-date">{{ $inspection->location ?: 'No location' }}</div>
                     </td>
 

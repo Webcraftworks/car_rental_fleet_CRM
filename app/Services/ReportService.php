@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ReportService
 {
+    public function __construct(private CrmSettingsService $settings) {}
+
     public function build(string $type, ?string $dateFrom, ?string $dateTo, ?string $status = null, ?int $entityId = null): array
     {
         return match ($type) {
@@ -33,12 +35,12 @@ class ReportService
             $rental->rental_number,
             $rental->customer?->name,
             $rental->vehicle?->registration_number,
-            $rental->starts_at?->format('Y-m-d H:i'),
-            $rental->expected_return_at?->format('Y-m-d H:i'),
+            $this->settings->formatDate($rental->starts_at, true, 'Y-m-d H:i'),
+            $this->settings->formatDate($rental->expected_return_at, true, 'Y-m-d H:i'),
             ucfirst($rental->status),
-            number_format((float) $rental->total_amount, 2, '.', ''),
-            number_format((float) $rental->advance_paid, 2, '.', ''),
-            number_format((float) $rental->balance_amount, 2, '.', ''),
+            $this->settings->formatAmount($rental->total_amount),
+            $this->settings->formatAmount($rental->advance_paid),
+            $this->settings->formatAmount($rental->balance_amount),
         ])->all();
         return ['title' => 'Rental Report', 'columns' => ['Rental', 'Customer', 'Vehicle', 'Start', 'Expected Return', 'Status', 'Total', 'Paid', 'Balance'], 'rows' => $rows];
     }
@@ -56,11 +58,11 @@ class ReportService
             $payment->payment_number,
             $payment->rental?->rental_number,
             $payment->rental?->customer?->name,
-            $payment->payment_date?->format('Y-m-d'),
+            $this->settings->formatDate($payment->payment_date, false, 'Y-m-d'),
             ucfirst($payment->transaction_type),
             ucfirst(str_replace('_', ' ', $payment->category)),
             ucfirst($payment->status),
-            number_format((float) $payment->amount, 2, '.', ''),
+            $this->settings->formatAmount($payment->amount),
             ucfirst(str_replace('_', ' ', $payment->payment_method)),
             $payment->reference,
         ])->all();
@@ -79,11 +81,11 @@ class ReportService
         $rows = $query->limit(1000)->get()->map(fn (VehicleMaintenance $maintenance) => [
             $maintenance->vehicle?->registration_number,
             $maintenance->service_type,
-            $maintenance->service_date?->format('Y-m-d'),
-            $maintenance->next_due_date?->format('Y-m-d'),
+            $this->settings->formatDate($maintenance->service_date, false, 'Y-m-d'),
+            $this->settings->formatDate($maintenance->next_due_date, false, 'Y-m-d'),
             $maintenance->vendor,
             ucfirst($maintenance->status),
-            number_format((float) $maintenance->cost, 2, '.', ''),
+            $this->settings->formatAmount($maintenance->cost),
             $maintenance->downtime_days,
         ])->all();
         return ['title' => 'Maintenance Expense Report', 'columns' => ['Vehicle', 'Service', 'Service Date', 'Next Due', 'Vendor', 'Status', 'Cost', 'Downtime Days'], 'rows' => $rows];
@@ -101,9 +103,9 @@ class ReportService
         $rows = $query->limit(1000)->get()->map(fn (AgreementPayment $payment) => [
             $payment->agreement?->agreement_series,
             $payment->agreement?->owner?->name,
-            $payment->payment_date?->format('Y-m-d'),
+            $this->settings->formatDate($payment->payment_date, false, 'Y-m-d'),
             ucfirst($payment->status),
-            number_format((float) $payment->amount, 2, '.', ''),
+            $this->settings->formatAmount($payment->amount),
             $payment->reference,
             $payment->notes,
         ])->all();
@@ -115,4 +117,5 @@ class ReportService
         if ($from) $query->where($column, '>=', $from);
         if ($to) $query->where($column, '<', \Illuminate\Support\Carbon::parse($to)->addDay()->toDateString());
     }
+
 }

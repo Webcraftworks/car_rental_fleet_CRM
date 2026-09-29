@@ -55,5 +55,13 @@ class DatabaseSeederTest extends TestCase
         $this->assertGreaterThanOrEqual(10, DB::table('permission_role')->count());
         $this->assertDatabaseHas('users', ['email' => 'admin@carrentalcrm.com']);
         $this->assertDatabaseHas('roles', ['slug' => 'super-admin']);
+
+        foreach (AgreementDocument::query()->get() as $demoAgreement) {
+            $pdf = Storage::disk('local')->get($demoAgreement->document_path);
+            $this->assertStringStartsWith('%PDF-1.4', $pdf);
+            $this->assertMatchesRegularExpression('/startxref\n\d+\n%%EOF/', $pdf);
+            preg_match('/startxref\n(\d+)\n%%EOF/', $pdf, $xrefMatch);
+            $this->assertSame('xref', substr($pdf, (int) $xrefMatch[1], 4));
+        }
     }
 }

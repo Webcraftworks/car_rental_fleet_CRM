@@ -3,10 +3,15 @@
 namespace App\Services;
 
 use App\Models\CrmSetting;
+use DateTimeInterface;
 use Illuminate\Support\Facades\Schema;
 
 class CrmSettingsService
 {
+    private ?array $loadedSettings = null;
+
+    private array $configuredKeys = [];
+
     public const DEFAULTS = [
         'company_name' => 'Car Rental & Fleet CRM',
         'contact_phone' => '',
@@ -30,8 +35,16 @@ class CrmSettingsService
 
     public function all(): array
     {
-        if (! Schema::hasTable('crm_settings')) return self::DEFAULTS;
-        return array_merge(self::DEFAULTS, CrmSetting::query()->pluck('value', 'key')->all());
+        if ($this->loadedSettings !== null) return $this->loadedSettings;
+        if (! Schema::hasTable('crm_settings')) {
+            $this->configuredKeys = [];
+            return $this->loadedSettings = self::DEFAULTS;
+        }
+
+        $storedSettings = CrmSetting::query()->pluck('value', 'key')->all();
+        $this->configuredKeys = array_keys($storedSettings);
+
+        return $this->loadedSettings = array_merge(self::DEFAULTS, $storedSettings);
     }
 
     public function get(string $key, mixed $default = null): mixed
@@ -44,5 +57,64 @@ class CrmSettingsService
         foreach ($values as $key => $value) {
             CrmSetting::updateOrCreate(['key' => $key], ['value' => (string) $value, 'type' => is_numeric($value) ? 'number' : 'text']);
         }
+
+        $this->loadedSettings = null;
+    }
+
+    public function hasConfigured(string $key): bool
+    {
+        $this->all();
+
+        return in_array($key, $this->configuredKeys, true);
+    }
+
+    public function formatDate(?DateTimeInterface $date, bool $includeTime = false, ?string $fallbackFormat = null): ?string
+    {
+        if (! $date) return null;
+
+        $settings = $this->all();
+        if (! $this->hasConfigured('date_format')) {
+            return $date->format($fallbackFormat ?? ($includeTime ? 'M d, Y H:i' : 'M d, Y'));
+        }
+
+        $dateFormat = $settings['date_format'] ?: self::DEFAULTS['date_format'];
+        $timeFormat = $settings['time_format'] ?: self::DEFAULTS['time_format'];
+
+        return $date->format($dateFormat.($includeTime ? ' '.$timeFormat : ''));
+    }
+
+    public function formatAmount(mixed $amount): string
+    {
+        $formatted = number_format((float) $amount, 2, '.', '');
+        $currency = trim((string) $this->get('currency', ''));
+        $symbols = [
+            'INR' => '₹',
+            'USD' => '$',
+            'EUR' => '€',
+            'GBP' => '£',
+            'JPY' => '¥',
+            'CAD' => 'CA$',
+            'AUD' => 'A$',
+        ];
+
+        return isset($symbols[$currency])
+            ? $symbols[$currency].$formatted
+            : ($currency === '' ? $formatted : $currency.' '.$formatted);
+    }
+
+    public function currencySymbol(): string
+    {
+        $currency = trim((string) $this->get('currency', ''));
+        $symbols = [
+            'INR' => '₹',
+            'USD' => '$',
+            'EUR' => '€',
+            'GBP' => '£',
+            'JPY' => '¥',
+            'CAD' => 'CA$',
+            'AUD' => 'A$',
+        ];
+
+        return $symbols[$currency] ?? $currency;
     }
 }

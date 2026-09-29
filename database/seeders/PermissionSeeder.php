@@ -106,6 +106,11 @@ class PermissionSeeder extends Seeder
                 'module' => 'agreements',
             ],
             [
+                'name' => 'View Owner Agreement Bills',
+                'slug' => 'agreement-bills.view',
+                'module' => 'agreements',
+            ],
+            [
                 'name' => 'Create Agreements',
                 'slug' => 'agreements.create',
                 'module' => 'agreements',

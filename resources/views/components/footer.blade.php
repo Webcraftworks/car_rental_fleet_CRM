@@ -22,8 +22,16 @@
         <div class="crm-footer-center">
 
             <span>
-                © {{ date('Y') }}
+                © {{ date('Y') }} {{ $crmSettings['company_name'] }}
             </span>
+
+            @if($crmSettings['contact_address'] || $crmSettings['contact_phone'] || $crmSettings['contact_email'])
+                <div class="small text-muted mt-1">
+                    {{ $crmSettings['contact_address'] }}
+                    @if($crmSettings['contact_phone']) · {{ $crmSettings['contact_phone'] }} @endif
+                    @if($crmSettings['contact_email']) · {{ $crmSettings['contact_email'] }} @endif
+                </div>
+            @endif
 
         </div>
 

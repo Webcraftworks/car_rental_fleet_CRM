@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Vehicle Rate List | Car Rental & Fleet CRM')
 
@@ -58,7 +58,7 @@
                             <h2>{{ $vehicle->name ?: 'Unnamed vehicle' }}</h2>
                             <p class="crm-rate-card-registration">{{ $vehicle->registration_number ?: 'Registration not set' }}</p>
                         </div>
-                        <div class="crm-rate-card-price">₹{{ number_format((float) $vehicle->daily_rate, 2) }}<small>/day</small></div>
+                        <div class="crm-rate-card-price">{{ $crmCurrencySymbol }}{{ number_format((float) $vehicle->daily_rate, 2) }}<small>/day</small></div>
                     </div>
                     <div class="crm-rate-card-meta">
                         <span><i class="bi bi-fuel-pump"></i>{{ $vehicle->fuel_type ?: 'Fuel not set' }}</span>

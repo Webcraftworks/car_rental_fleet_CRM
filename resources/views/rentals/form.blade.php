@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', $isEdit ? 'Edit Rental' : 'New Rental')
 
@@ -148,40 +148,40 @@
                 </div>
 
                 <div class="crm-form-section">
-                    <div class="crm-form-section-header"><div class="crm-form-section-icon"><i class="bi bi-currency-rupee"></i></div><div><h5>Rental Pricing (₹ INR) <span class="crm-hindi-translation">(किराये की कीमत, भारतीय रुपये)</span></h5><p>Enter rate and adjustments; totals are recalculated on save <span class="crm-hindi-translation">(दर और छूट भरें; सेव करते समय कुल राशि दोबारा जाँची जाएगी)</span>.</p></div></div>
+                    <div class="crm-form-section-header"><div class="crm-form-section-icon"><i class="bi bi-currency-rupee"></i></div><div><h5>Rental Pricing ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(किराये की कीमत, भारतीय रुपये)</span></h5><p>Enter rate and adjustments; totals are recalculated on save <span class="crm-hindi-translation">(दर और छूट भरें; सेव करते समय कुल राशि दोबारा जाँची जाएगी)</span>.</p></div></div>
                     <div class="row g-4">
                         <div class="col-md-4">
-                            <label for="rate" class="form-label crm-form-label"><span data-rental-rate-label>Rate per day</span> (₹ INR) <span class="crm-hindi-translation">(दर)</span> *</label>
+                            <label for="rate" class="form-label crm-form-label"><span data-rental-rate-label>Rate per day</span> ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(दर)</span> *</label>
                             <input type="number" id="rate" name="rate" class="form-control crm-form-control @error('rate') is-invalid @enderror" value="{{ old('rate', $rental?->rate ?? 0) }}" min="0" step="0.01" inputmode="decimal" required>
                             <div class="invalid-feedback d-block">@error('rate') {{ $message }} @enderror</div>
                         </div>
                         <div class="col-md-4">
-                            <label for="discount" class="form-label crm-form-label">Discount (₹) <span class="crm-hindi-translation">(छूट)</span></label>
+                            <label for="discount" class="form-label crm-form-label">Discount ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(छूट)</span></label>
                             <input type="number" id="discount" name="discount" class="form-control crm-form-control @error('discount') is-invalid @enderror" value="{{ old('discount', $rental?->discount ?? 0) }}" min="0" step="0.01" inputmode="decimal">
                             <div class="invalid-feedback d-block">@error('discount') {{ $message }} @enderror</div>
                         </div>
                         <div class="col-md-4">
-                            <label for="additional_charges" class="form-label crm-form-label">Additional Charges (₹) <span class="crm-hindi-translation">(अतिरिक्त शुल्क)</span></label>
+                            <label for="additional_charges" class="form-label crm-form-label">Additional Charges ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(अतिरिक्त शुल्क)</span></label>
                             <input type="number" id="additional_charges" name="additional_charges" class="form-control crm-form-control @error('additional_charges') is-invalid @enderror" value="{{ old('additional_charges', $rental?->additional_charges ?? 0) }}" min="0" step="0.01" inputmode="decimal">
                             <div class="invalid-feedback d-block">@error('additional_charges') {{ $message }} @enderror</div>
                         </div>
                         <div class="col-md-4">
-                            <label for="tax_amount" class="form-label crm-form-label">Tax (₹) <span class="crm-hindi-translation">(कर)</span></label>
+                            <label for="tax_amount" class="form-label crm-form-label">Tax ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(कर)</span></label>
                             <input type="number" id="tax_amount" name="tax_amount" class="form-control crm-form-control @error('tax_amount') is-invalid @enderror" value="{{ old('tax_amount', $rental?->tax_amount ?? 0) }}" min="0" step="0.01" inputmode="decimal">
                             <div class="invalid-feedback d-block">@error('tax_amount') {{ $message }} @enderror</div>
                         </div>
                         <div class="col-md-4">
-                            <label for="security_deposit" class="form-label crm-form-label">Refundable Security Deposit (₹) <span class="crm-hindi-translation">(वापसी योग्य जमानत)</span></label>
+                            <label for="security_deposit" class="form-label crm-form-label">Refundable Security Deposit ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(वापसी योग्य जमानत)</span></label>
                             <input type="number" id="security_deposit" name="security_deposit" class="form-control crm-form-control @error('security_deposit') is-invalid @enderror" value="{{ old('security_deposit', $rental?->security_deposit ?? $crmSettings['default_security_deposit']) }}" min="0" step="0.01" inputmode="decimal">
                             <div class="invalid-feedback d-block">@error('security_deposit') {{ $message }} @enderror</div>
                         </div>
                         <div class="col-md-4">
-                            <label for="late_fee_per_day" class="form-label crm-form-label">Late Return Fee per Day (₹) <span class="crm-hindi-translation">(देरी से वापसी का दैनिक शुल्क)</span></label>
+                            <label for="late_fee_per_day" class="form-label crm-form-label">Late Return Fee per Day ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(देरी से वापसी का दैनिक शुल्क)</span></label>
                             <input type="number" id="late_fee_per_day" name="late_fee_per_day" class="form-control crm-form-control @error('late_fee_per_day') is-invalid @enderror" value="{{ old('late_fee_per_day', $rental?->late_fee_per_day ?? $crmSettings['default_late_fee_per_day']) }}" min="0" step="0.01" inputmode="decimal">
                             <div class="invalid-feedback d-block">@error('late_fee_per_day') {{ $message }} @enderror</div>
                         </div>
                         <div class="col-md-4">
-                            <label for="advance_paid" class="form-label crm-form-label">Advance Received (₹) <span class="crm-hindi-translation">(प्राप्त अग्रिम)</span></label>
+                            <label for="advance_paid" class="form-label crm-form-label">Advance Received ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(प्राप्त अग्रिम)</span></label>
                             <input type="number" id="advance_paid" name="advance_paid" class="form-control crm-form-control @error('advance_paid') is-invalid @enderror" value="{{ old('advance_paid', $rental?->advance_paid ?? 0) }}" min="0" step="0.01" inputmode="decimal" @disabled($isEdit)>
                             <div class="invalid-feedback d-block">@error('advance_paid') {{ $message }} @enderror</div>
                             @if($isEdit)<div class="form-text">Recorded advance is kept in the payment ledger. Use Customer Payments to record further payments.</div>@endif
@@ -211,6 +211,15 @@
 @endsection
 
 @push('scripts')
+@php
+    $customerData = $customers->mapWithKeys(fn ($customer) => [$customer->id => [
+        'name' => $customer->name,
+        'phone' => $customer->phone,
+        'email' => $customer->email,
+        'license_number' => $customer->license_number,
+        'photo_url' => $customer->profile_photo_path ? asset('storage/'.$customer->profile_photo_path) : null,
+    ]])->all();
+@endphp
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const rentalType = document.querySelector('[data-rental-type]');
@@ -231,16 +240,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const ignoreRentalId = @json($isEdit ? $rental->id : null);
     const rate = document.getElementById('rate');
     const fields = ['discount', 'additional_charges', 'tax_amount', 'advance_paid'].map(function (id) { return document.getElementById(id); });
-    const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+    const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: @json($crmSettings['currency'] ?: 'INR'), maximumFractionDigits: 2 });
     let availabilityRequest = 0;
 
-    const customerData = @json($customers->mapWithKeys(fn ($c) => [$c->id => [
-        'name' => $c->name,
-        'phone' => $c->phone,
-        'email' => $c->email,
-        'license_number' => $c->license_number,
-        'photo_url' => $c->profile_photo_path ? asset('storage/'.$c->profile_photo_path) : null,
-    ]])->all());
+    const customerData = @json($customerData);
 
     function updateCustomerDetails() {
         if (!customerDetails) return;

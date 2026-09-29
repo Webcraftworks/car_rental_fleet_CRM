@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Customer Profile | Car Rental & Fleet CRM')
 
@@ -41,7 +41,7 @@
                 </div>
                 <div class="mb-3"><div class="crm-dashboard-label">Phone <span class="crm-hindi-translation">(फ़ोन)</span></div><div>{{ $customer->phone }}</div></div>
                 <div class="mb-3"><div class="crm-dashboard-label">Email <span class="crm-hindi-translation">(ईमेल)</span></div><div>{{ $customer->email ?: 'Not provided' }}</div></div>
-                <div><div class="crm-dashboard-label">Date of Birth <span class="crm-hindi-translation">(जन्म तिथि)</span></div><div>{{ $customer->date_of_birth?->format('M d, Y') ?? 'Not provided' }}</div></div>
+                <div><div class="crm-dashboard-label">Date of Birth <span class="crm-hindi-translation">(जन्म तिथि)</span></div><div>{{ $crmFormatDate($customer->date_of_birth, false, 'M d, Y') ?? 'Not provided' }}</div></div>
             </div>
         </div>
 
@@ -50,8 +50,8 @@
                 <h5 class="fw-bold mb-3">Driving Licence <span class="crm-hindi-translation">(ड्राइविंग लाइसेंस)</span></h5>
                 <div class="row g-3">
                     <div class="col-md-4"><strong>Licence Number <span class="crm-hindi-translation">(लाइसेंस नंबर)</span>:</strong><div>{{ $customer->license_number ?: 'Not provided' }}</div></div>
-                    <div class="col-md-4"><strong>Issued <span class="crm-hindi-translation">(जारी)</span>:</strong><div>{{ $customer->license_issued_at?->format('M d, Y') ?? 'Not provided' }}</div></div>
-                    <div class="col-md-4"><strong>Expires <span class="crm-hindi-translation">(समाप्त)</span>:</strong><div>{{ $customer->license_expires_at?->format('M d, Y') ?? 'Not provided' }}</div></div>
+                    <div class="col-md-4"><strong>Issued <span class="crm-hindi-translation">(जारी)</span>:</strong><div>{{ $crmFormatDate($customer->license_issued_at, false, 'M d, Y') ?? 'Not provided' }}</div></div>
+                    <div class="col-md-4"><strong>Expires <span class="crm-hindi-translation">(समाप्त)</span>:</strong><div>{{ $crmFormatDate($customer->license_expires_at, false, 'M d, Y') ?? 'Not provided' }}</div></div>
                 </div>
             </div>
             <div class="crm-card crm-animate-fade-up p-4">
@@ -116,7 +116,7 @@
         @if($customer->histories->isNotEmpty())
             <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Event <span class="crm-hindi-translation">(गतिविधि)</span></th><th>Change <span class="crm-hindi-translation">(बदलाव)</span></th><th>By <span class="crm-hindi-translation">(किसने)</span></th><th>Date <span class="crm-hindi-translation">(तिथि)</span></th></tr></thead><tbody>
                 @foreach($customer->histories as $history)
-                    <tr><td>{{ ucfirst(str_replace('_', ' ', $history->event_type)) }}</td><td>{{ $history->old_status ? ucfirst($history->old_status).' → ' : '' }}{{ ucfirst((string) $history->new_status) }}@if(data_get($history->metadata, 'restriction_reason'))<div class="small text-muted">{{ data_get($history->metadata, 'restriction_reason') }}</div>@endif</td><td>{{ $history->user?->name ?? 'System' }}</td><td>{{ $history->created_at->format('M d, Y H:i') }}</td></tr>
+                    <tr><td>{{ ucfirst(str_replace('_', ' ', $history->event_type)) }}</td><td>{{ $history->old_status ? ucfirst($history->old_status).' → ' : '' }}{{ ucfirst((string) $history->new_status) }}@if(data_get($history->metadata, 'restriction_reason'))<div class="small text-muted">{{ data_get($history->metadata, 'restriction_reason') }}</div>@endif</td><td>{{ $history->user?->name ?? 'System' }}</td><td>{{ $crmFormatDate($history->created_at, true, 'M d, Y H:i') }}</td></tr>
                 @endforeach
             </tbody></table></div>
         @else
@@ -132,9 +132,9 @@
             @endcan
         </div>
         @if($customer->rentals->isNotEmpty())
-            <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Booking <span class="crm-hindi-translation">(बुकिंग)</span></th><th>Vehicle <span class="crm-hindi-translation">(गाड़ी)</span></th><th>Period <span class="crm-hindi-translation">(अवधि)</span></th><th>Status <span class="crm-hindi-translation">(स्थिति)</span></th><th>Total (₹)</th></tr></thead><tbody>
+            <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Booking <span class="crm-hindi-translation">(बुकिंग)</span></th><th>Vehicle <span class="crm-hindi-translation">(गाड़ी)</span></th><th>Period <span class="crm-hindi-translation">(अवधि)</span></th><th>Status <span class="crm-hindi-translation">(स्थिति)</span></th><th>Total ({{ $crmCurrencySymbol }})</th></tr></thead><tbody>
                 @foreach($customer->rentals as $rental)
-                    <tr><td><a href="{{ route('rentals.show', $rental) }}">{{ $rental->rental_number }}</a></td><td>{{ $rental->vehicle?->name ?? 'Vehicle unavailable' }} · {{ $rental->vehicle?->registration_number }}</td><td>{{ $rental->starts_at?->format('d M Y') }} – {{ $rental->expected_return_at?->format('d M Y') }}</td><td>{{ ucfirst(str_replace('_', ' ', $rental->status)) }}</td><td>₹{{ number_format((float) $rental->total_amount, 2) }}</td></tr>
+                    <tr><td><a href="{{ route('rentals.show', $rental) }}">{{ $rental->rental_number }}</a></td><td>{{ $rental->vehicle?->name ?? 'Vehicle unavailable' }} · {{ $rental->vehicle?->registration_number }}</td><td>{{ $crmFormatDate($rental->starts_at, false, 'd M Y') }} – {{ $crmFormatDate($rental->expected_return_at, false, 'd M Y') }}</td><td>{{ ucfirst(str_replace('_', ' ', $rental->status)) }}</td><td>{{ $crmCurrencySymbol }}{{ number_format((float) $rental->total_amount, 2) }}</td></tr>
                 @endforeach
             </tbody></table></div>
         @else

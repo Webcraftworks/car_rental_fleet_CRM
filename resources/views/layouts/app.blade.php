@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-crm-date-format="{{ $crmHasDateFormatSetting ? $crmSettings['date_format'] : '' }}" data-crm-time-format="{{ $crmHasTimeFormatSetting ? $crmSettings['time_format'] : '' }}">
 
 <head>
 
@@ -15,10 +15,17 @@
         content="{{ csrf_token() }}"
     >
 
-    <link rel="icon" type="image/png" href="{{ asset('assets/images/favicon.png') }}">
+    @php($crmSettings = $crmSettings ?? app(\App\Services\CrmSettingsService::class)->all())
+
+    @if(!empty($crmSettings['favicon_path']))
+        <link rel="icon" href="{{ asset('storage/'.$crmSettings['favicon_path']) }}">
+    @else
+        <link rel="icon" type="image/png" href="{{ asset('assets/images/favicon.png') }}">
+    @endif
 
     <title>
-        @yield('title', 'Car Rental & Fleet CRM')
+        @php($pageTitle = trim($__env->yieldContent('title', $crmSettings['company_name'])))
+        {!! str_replace('Car Rental &amp; Fleet CRM', e($crmSettings['company_name']), $pageTitle) !!}
     </title>
 
 
@@ -67,7 +74,6 @@
 
     @vite('resources/css/app.css')
 
-    @php($crmSettings = $crmSettings ?? app(\App\Services\CrmSettingsService::class)->all())
     <style>:root { --crm-primary: {{ $crmSettings['primary_color'] }}; --crm-primary-dark: {{ $crmSettings['primary_color'] }}; --crm-primary-light: color-mix(in srgb, {{ $crmSettings['primary_color'] }} 10%, white); --crm-secondary: {{ $crmSettings['secondary_color'] }}; }</style>
 
 

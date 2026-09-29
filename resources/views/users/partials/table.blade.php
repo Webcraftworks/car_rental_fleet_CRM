@@ -1,4 +1,4 @@
-<div class="table-responsive crm-table-responsive">
+﻿<div class="table-responsive crm-table-responsive">
     <table class="table crm-users-table align-middle mb-0">
         <thead>
             <tr>
@@ -69,7 +69,7 @@
                     {{-- Created --}}
                     <td>
                         <span class="crm-table-date">
-                            {{ $user->created_at?->format('d M Y') }}
+                            {{ $crmFormatDate($user->created_at, false, 'd M Y') }}
                         </span>
                     </td>
 

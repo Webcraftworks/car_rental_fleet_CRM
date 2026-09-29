@@ -1,4 +1,4 @@
-<div class="table-responsive crm-table-responsive">
+﻿<div class="table-responsive crm-table-responsive">
     <table class="table crm-users-table align-middle mb-0">
         <thead>
             <tr>
@@ -32,7 +32,7 @@
                     <td>
                         <div>{{ $customer->license_number ?: 'Not provided' }}@if(!$customer->license_number) <span class="crm-hindi-translation">(नहीं दिया)</span>@endif</div>
                         @if($customer->license_expires_at)
-                            <div class="crm-table-date">Expires {{ $customer->license_expires_at->format('M d, Y') }}</div>
+                            <div class="crm-table-date">Expires {{ $crmFormatDate($customer->license_expires_at, false, 'M d, Y') }}</div>
                         @endif
                     </td>
                     <td><span class="crm-status-badge crm-status-pending"><span class="crm-status-dot"></span>{{ $customer->documents_count }}</span></td>

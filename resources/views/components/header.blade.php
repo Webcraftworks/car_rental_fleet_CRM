@@ -53,7 +53,7 @@
                 </div>
             @endif
 
-            @if(auth()->check() && (auth()->user()->can('permission', 'owners.view') || auth()->user()->can('permission', 'vehicles.view') || auth()->user()->can('permission', 'agreements.view')))
+            @if(auth()->check() && (auth()->user()->can('permission', 'owners.view') || auth()->user()->can('permission', 'vehicles.view') || auth()->user()->can('permission', 'agreements.view') || auth()->user()->can('permission', 'agreement-bills.view')))
                 <div class="dropdown crm-nav-dropdown">
                     <button
                         type="button"
@@ -73,6 +73,9 @@
                         @endcan
                         @can('permission', 'agreements.view')
                             <li><a class="dropdown-item {{ request()->routeIs('agreements.*') ? 'active' : '' }}" href="{{ route('agreements.index') }}"><i class="bi bi-file-earmark-text"></i>Agreements <span class="crm-hindi-translation">(समझौते)</span></a></li>
+                        @endcan
+                        @can('permission', 'agreement-bills.view')
+                            <li><a class="dropdown-item {{ request()->routeIs('agreement-bills.*') ? 'active' : '' }}" href="{{ route('agreement-bills.index') }}"><i class="bi bi-receipt"></i>Agreement Bills <span class="crm-hindi-translation">(समझौता बिल)</span></a></li>
                         @endcan
                         @can('permission', 'agreements.view')
                             <li><a class="dropdown-item {{ request()->routeIs('vehicle-inspections.*') ? 'active' : '' }}" href="{{ route('vehicle-inspections.index') }}"><i class="bi bi-clipboard-check"></i>Car Inspection <span class="crm-hindi-translation">(गाड़ी जाँच)</span></a></li>

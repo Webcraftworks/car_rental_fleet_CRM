@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Car Inspection | Car Rental & Fleet CRM')
 
@@ -362,13 +362,13 @@
                     <span class="crm-hindi-translation">(सहेजी हुई जाँच)</span>
                 </h5>
                 <span class="text-muted small">
-                    Recorded: {{ $inspection->created_at?->format('M d, Y H:i') }}
+                    Recorded: {{ $crmFormatDate($inspection->created_at, true, 'M d, Y H:i') }}
                 </span>
             </div>
             <div class="row g-3 mb-3">
                 <div class="col-md-3">
                     <strong>Date & Time:</strong>
-                    <div>{{ $inspection->happened_at?->format('M d, Y H:i') }}</div>
+                    <div>{{ $crmFormatDate($inspection->happened_at, true, 'M d, Y H:i') }}</div>
                 </div>
                 <div class="col-md-3">
                     <strong>Odometer:</strong>

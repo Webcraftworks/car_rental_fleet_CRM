@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Owner Profile | Car Rental & Fleet CRM')
 
@@ -73,7 +73,7 @@
 
                 <div class="mb-3">
                     <div class="crm-dashboard-label">Monthly Payout <span class="crm-hindi-translation">(मासिक भुगतान)</span></div>
-                    <div class="crm-dashboard-value" style="font-size: 24px;">₹{{ number_format((float) $owner->monthly_payout, 2) }}</div>
+                    <div class="crm-dashboard-value" style="font-size: 24px;">{{ $crmCurrencySymbol }}{{ number_format((float) $owner->monthly_payout, 2) }}</div>
                 </div>
             </div>
         </div>
@@ -102,11 +102,11 @@
         $ownerStatementPending = $owner->agreements->flatMap->payments->whereIn('status', ['pending', 'overdue'])->sum('amount');
     @endphp
     <div class="crm-card crm-animate-fade-up p-4 mt-4">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><h5 class="fw-bold mb-0">Payout Statement <span class="crm-hindi-translation">(मालिक भुगतान विवरण)</span></h5><div class="d-flex gap-3"><div><div class="crm-dashboard-label">Paid</div><strong>₹{{ number_format((float) $ownerStatementPaid, 2) }}</strong></div><div><div class="crm-dashboard-label">Pending</div><strong>₹{{ number_format((float) $ownerStatementPending, 2) }}</strong></div></div></div>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><h5 class="fw-bold mb-0">Payout Statement <span class="crm-hindi-translation">(मालिक भुगतान विवरण)</span></h5><div class="d-flex gap-3"><div><div class="crm-dashboard-label">Paid</div><strong>{{ $crmCurrencySymbol }}{{ number_format((float) $ownerStatementPaid, 2) }}</strong></div><div><div class="crm-dashboard-label">Pending</div><strong>{{ $crmCurrencySymbol }}{{ number_format((float) $ownerStatementPending, 2) }}</strong></div></div></div>
         @if($owner->agreements->isNotEmpty())
             <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Agreement</th><th>Vehicle</th><th>Monthly Rent</th><th>Paid</th><th>Pending</th><th>Status</th></tr></thead><tbody>
                 @foreach($owner->agreements as $agreement)
-                    <tr><td><a href="{{ route('agreements.show', $agreement) }}">{{ $agreement->agreement_series ?: 'Agreement #'.$agreement->id }}</a></td><td>{{ $agreement->vehicle_reference ?: 'Not assigned' }}</td><td>₹{{ number_format((float) $agreement->monthly_rent, 2) }}</td><td>₹{{ number_format((float) $agreement->payments->where('status', 'paid')->sum('amount'), 2) }}</td><td>₹{{ number_format((float) $agreement->payments->whereIn('status', ['pending', 'overdue'])->sum('amount'), 2) }}</td><td>{{ ucfirst(str_replace('_', ' ', $agreement->status)) }}</td></tr>
+                    <tr><td><a href="{{ route('agreements.show', $agreement) }}">{{ $agreement->agreement_series ?: 'Agreement #'.$agreement->id }}</a></td><td>{{ $agreement->vehicle_reference ?: 'Not assigned' }}</td><td>{{ $crmCurrencySymbol }}{{ number_format((float) $agreement->monthly_rent, 2) }}</td><td>{{ $crmCurrencySymbol }}{{ number_format((float) $agreement->payments->where('status', 'paid')->sum('amount'), 2) }}</td><td>{{ $crmCurrencySymbol }}{{ number_format((float) $agreement->payments->whereIn('status', ['pending', 'overdue'])->sum('amount'), 2) }}</td><td>{{ ucfirst(str_replace('_', ' ', $agreement->status)) }}</td></tr>
                 @endforeach
             </tbody></table></div>
         @else

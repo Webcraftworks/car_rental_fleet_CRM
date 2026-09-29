@@ -1,4 +1,4 @@
-<div class="table-responsive crm-table-responsive">
+﻿<div class="table-responsive crm-table-responsive">
     <table class="table crm-users-table align-middle mb-0">
         <thead>
             <tr>
@@ -36,12 +36,12 @@
                     </td>
 
                     <td>
-                        <div class="crm-table-email">{{ $agreement->start_date?->format('M d, Y') ?? 'N/A' }}</div>
-                        <div class="crm-table-date">{{ $agreement->end_date?->format('M d, Y') ?? 'N/A' }}</div>
+                        <div class="crm-table-email">{{ $crmFormatDate($agreement->start_date, false, 'M d, Y') ?? 'N/A' }}</div>
+                        <div class="crm-table-date">{{ $crmFormatDate($agreement->end_date, false, 'M d, Y') ?? 'N/A' }}</div>
                     </td>
 
                     <td>
-                        <span class="crm-table-date">₹{{ number_format((float) $agreement->monthly_rent, 2) }}</span>
+                        <span class="crm-table-date">{{ $crmCurrencySymbol }}{{ number_format((float) $agreement->monthly_rent, 2) }}</span>
                     </td>
 
                     <td>

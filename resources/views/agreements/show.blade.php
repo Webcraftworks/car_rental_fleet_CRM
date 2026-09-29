@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Agreement Details | Car Rental & Fleet CRM')
 
@@ -55,12 +55,12 @@
 
                 <div class="mb-3">
                     <div class="crm-dashboard-label">Monthly Owner Rent <span class="crm-hindi-translation">(मालिक को मासिक किराया)</span></div>
-                    <div class="crm-dashboard-value" style="font-size: 24px;">₹{{ number_format((float) $agreement->monthly_rent, 2) }}</div>
+                    <div class="crm-dashboard-value" style="font-size: 24px;">{{ $crmCurrencySymbol }}{{ number_format((float) $agreement->monthly_rent, 2) }}</div>
                 </div>
 
                 <div class="mb-3">
                     <div class="crm-dashboard-label">Security / Advance <span class="crm-hindi-translation">(जमानत / अग्रिम)</span></div>
-                    <div class="crm-dashboard-value">₹{{ number_format((float) $agreement->security_deposit, 2) }}</div>
+                    <div class="crm-dashboard-value">{{ $crmCurrencySymbol }}{{ number_format((float) $agreement->security_deposit, 2) }}</div>
                 </div>
             </div>
         </div>
@@ -71,12 +71,12 @@
                 <div class="row g-3">
                     <div class="col-md-6"><strong>Owner <span class="crm-hindi-translation">(मालिक)</span>:</strong> {{ $agreement->owner?->name ?? 'N/A' }}</div>
                     <div class="col-md-6"><strong>Vehicle <span class="crm-hindi-translation">(गाड़ी)</span>:</strong> {{ $agreement->vehicle_reference ?: 'Not assigned' }}</div>
-                    <div class="col-md-6"><strong>Start Date <span class="crm-hindi-translation">(शुरू होने की तारीख)</span>:</strong> {{ $agreement->start_date?->format('M d, Y') ?? 'N/A' }}</div>
-                    <div class="col-md-6"><strong>End Date <span class="crm-hindi-translation">(समाप्ति की तारीख)</span>:</strong> {{ $agreement->end_date?->format('M d, Y') ?? 'N/A' }}</div>
+                    <div class="col-md-6"><strong>Start Date <span class="crm-hindi-translation">(शुरू होने की तारीख)</span>:</strong> {{ $crmFormatDate($agreement->start_date, false, 'M d, Y') ?? 'N/A' }}</div>
+                    <div class="col-md-6"><strong>End Date <span class="crm-hindi-translation">(समाप्ति की तारीख)</span>:</strong> {{ $crmFormatDate($agreement->end_date, false, 'M d, Y') ?? 'N/A' }}</div>
                     <div class="col-md-6"><strong>Duration <span class="crm-hindi-translation">(अवधि)</span>:</strong> {{ $agreement->duration_days ?? 0 }} days</div>
                     <div class="col-md-6"><strong>Payment Due Day <span class="crm-hindi-translation">(भुगतान की तारीख)</span>:</strong> {{ $agreement->payment_due_day ?? 'N/A' }}</div>
                     <div class="col-md-6"><strong>Renewal Option <span class="crm-hindi-translation">(नवीनीकरण विकल्प)</span>:</strong> {{ ucfirst(str_replace('_', ' ', $agreement->renewal_option ?? 'none')) }}</div>
-                    <div class="col-md-6"><strong>Expiry <span class="crm-hindi-translation">(समाप्ति)</span>:</strong> {{ $agreement->expiry_date?->format('M d, Y') ?? 'Not set' }}</div>
+                    <div class="col-md-6"><strong>Expiry <span class="crm-hindi-translation">(समाप्ति)</span>:</strong> {{ $crmFormatDate($agreement->expiry_date, false, 'M d, Y') ?? 'Not set' }}</div>
                 </div>
             </div>
         </div>
@@ -106,7 +106,7 @@
                     <strong>Document <span class="crm-hindi-translation">(दस्तावेज़)</span>:</strong>
                     @if($agreement->document_path)
                         <div class="mt-2">
-                            <a href="{{ asset('storage/' . $agreement->document_path) }}" target="_blank" class="btn crm-secondary-btn btn-sm">
+                            <a href="{{ route('agreements.document', $agreement) }}" target="_blank" class="btn crm-secondary-btn btn-sm">
                                 <i class="bi bi-download me-1"></i>
                                 {{ $agreement->document_name ?? 'Download agreement document' }}
                             </a>
@@ -115,11 +115,11 @@
                     @foreach($agreement->documents as $document)
                         <div class="agreement-saved-document mt-2">
                             @if(str_starts_with((string) $document->mime_type, 'image/'))
-                                <a href="{{ asset('storage/' . $document->document_path) }}" target="_blank" rel="noopener">
-                                    <img src="{{ asset('storage/' . $document->document_path) }}" alt="{{ $document->document_name }}" class="agreement-document-image">
+                                <a href="{{ route('agreements.documents.show', [$agreement, $document]) }}" target="_blank" rel="noopener">
+                                    <img src="{{ route('agreements.documents.show', [$agreement, $document]) }}" alt="{{ $document->document_name }}" class="agreement-document-image">
                                 </a>
                             @endif
-                            <a href="{{ asset('storage/' . $document->document_path) }}" target="_blank" rel="noopener" class="btn crm-secondary-btn btn-sm">
+                            <a href="{{ route('agreements.documents.show', [$agreement, $document]) }}" target="_blank" rel="noopener" class="btn crm-secondary-btn btn-sm">
                                 <i class="bi bi-download me-1"></i>{{ $document->document_name }}
                             </a>
                         </div>
@@ -139,12 +139,12 @@
                     $ownerPaid = (float) $agreement->payments->where('status', 'paid')->sum('amount');
                     $ownerPending = (float) $agreement->payments->whereIn('status', ['pending', 'overdue'])->sum('amount');
                 @endphp
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><h5 class="fw-bold mb-0">Owner Payouts <span class="crm-hindi-translation">(मालिक भुगतान)</span></h5><div class="text-end"><div class="crm-dashboard-label">Paid / Pending</div><strong>₹{{ number_format($ownerPaid, 2) }} / ₹{{ number_format($ownerPending, 2) }}</strong></div></div>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3"><h5 class="fw-bold mb-0">Owner Payouts <span class="crm-hindi-translation">(मालिक भुगतान)</span></h5><div class="text-end"><div class="crm-dashboard-label">Paid / Pending</div><strong>{{ $crmCurrencySymbol }}{{ number_format($ownerPaid, 2) }} / {{ $crmCurrencySymbol }}{{ number_format($ownerPending, 2) }}</strong></div></div>
                 @can('permission', 'agreements.edit')
                     <form method="POST" action="{{ route('agreements.payments.store', $agreement) }}" data-owner-payout-form class="border rounded p-3 mb-4">
                         @csrf
                         <div class="row g-3 align-items-end">
-                            <div class="col-12 col-md-4"><label class="form-label crm-form-label" for="payout_amount">Amount (₹) <span class="crm-hindi-translation">(राशि)</span></label><input id="payout_amount" type="number" name="amount" class="form-control crm-form-control" min="0.01" step="0.01" required></div>
+                            <div class="col-12 col-md-4"><label class="form-label crm-form-label" for="payout_amount">Amount ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(राशि)</span></label><input id="payout_amount" type="number" name="amount" class="form-control crm-form-control" min="0.01" step="0.01" required></div>
                             <div class="col-12 col-md-4"><label class="form-label crm-form-label" for="payout_date">Payment Date <span class="crm-hindi-translation">(भुगतान तारीख़)</span></label><input id="payout_date" type="date" name="payment_date" class="form-control crm-form-control" value="{{ now()->format('Y-m-d') }}" required></div>
                             <div class="col-12 col-md-4"><label class="form-label crm-form-label" for="payout_status">Status <span class="crm-hindi-translation">(स्थिति)</span></label><select id="payout_status" name="status" class="form-select crm-form-control" required><option value="paid">Paid (भुगतान किया)</option><option value="pending">Pending (बाकी)</option></select></div>
                             <div class="col-12 col-md-8"><label class="form-label crm-form-label" for="payout_reference">Reference <span class="crm-hindi-translation">(संदर्भ)</span></label><input id="payout_reference" type="text" name="reference" class="form-control crm-form-control" maxlength="120"></div>
@@ -160,7 +160,7 @@
                             <thead>
                                 <tr>
                                     <th>Date</th>
-                                    <th>Amount (₹) <span class="crm-hindi-translation">(राशि)</span></th>
+                                    <th>Amount ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(राशि)</span></th>
                                     <th>Status</th>
                                     <th>Reference</th>
                                 </tr>
@@ -168,8 +168,8 @@
                             <tbody>
                                 @foreach($agreement->payments as $payment)
                                     <tr>
-                                        <td>{{ $payment->payment_date?->format('M d, Y') }}</td>
-                                        <td>₹{{ number_format((float) $payment->amount, 2) }}</td>
+                                        <td>{{ $crmFormatDate($payment->payment_date, false, 'M d, Y') }}</td>
+                                        <td>{{ $crmCurrencySymbol }}{{ number_format((float) $payment->amount, 2) }}</td>
                                         <td>{{ ucfirst($payment->status) }}</td>
                                         <td>{{ $payment->reference ?: '—' }}</td>
                                     </tr>
@@ -201,7 +201,7 @@
                                 </div>
                                 <div>
                                     <div class="fw-semibold">{{ $history->event_type }}</div>
-                                    <div class="small text-muted">{{ $history->created_at?->format('M d, Y H:i') }}</div>
+                                    <div class="small text-muted">{{ $crmFormatDate($history->created_at, true, 'M d, Y H:i') }}</div>
                                     <div class="mt-1">{{ $history->message }}</div>
                                 </div>
                             </div>

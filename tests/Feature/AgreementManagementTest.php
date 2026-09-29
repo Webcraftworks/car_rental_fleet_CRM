@@ -3,8 +3,15 @@
 namespace Tests\Feature;
 
 use App\Models\Agreement;
+use App\Models\AgreementDocument;
+use App\Models\AgreementPayment;
 use App\Models\Owner;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
+use App\Models\Vehicle;
+use App\Models\VehicleImage;
+use App\Models\OwnerImage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
@@ -37,6 +44,138 @@ class AgreementManagementTest extends TestCase
             ->assertSee('Delete Agreement? / समझौता हटाएँ?', false)
             ->assertDontSee('deleteAgreementModal', false);
         $response->assertSee($owner->name.' ('.$owner->owner_series.')');
+        $response->assertSee(route('agreement-bills.index'), false)
+            ->assertSee('Agreement Bills');
+    }
+
+    public function test_owner_agreement_bill_shows_terms_payment_proof_and_print_action(): void
+    {
+        $user = User::factory()->create(['status' => 'active']);
+        $owner = Owner::factory()->create([
+            'name' => 'Monthly Vehicle Owner',
+            'phone' => '5550101',
+            'email' => 'owner@example.test',
+        ]);
+        $vehicle = Vehicle::create([
+            'owner_id' => $owner->id,
+            'name' => 'Bill Test Sedan',
+            'registration_number' => 'BILL-001',
+            'make' => 'Acme',
+            'model' => 'Executive',
+            'year' => 2024,
+            'color' => 'Black',
+            'status' => 'available',
+        ]);
+        OwnerImage::create(['owner_id' => $owner->id, 'path' => 'owners/'.$owner->id.'/owner.jpg', 'original_name' => 'owner.jpg']);
+        VehicleImage::create(['vehicle_id' => $vehicle->id, 'path' => 'vehicles/'.$vehicle->id.'/vehicle.jpg', 'original_name' => 'vehicle.jpg']);
+        $agreement = Agreement::create([
+            'owner_id' => $owner->id,
+            'vehicle_id' => $vehicle->id,
+            'vehicle_reference' => 'FLEET-BILL-001',
+            'agreement_series' => 'AGR-BILL-001',
+            'start_date' => '2026-09-01',
+            'end_date' => '2027-08-31',
+            'monthly_rent' => 25000,
+            'payment_due_day' => 5,
+            'security_deposit' => 10000,
+            'status' => 'active',
+            'terms' => 'Monthly owner payment terms.',
+        ]);
+        AgreementPayment::create([
+            'agreement_id' => $agreement->id,
+            'payment_date' => '2026-09-05',
+            'amount' => 25000,
+            'status' => 'paid',
+            'reference' => 'BANK-OWNER-001',
+            'notes' => 'September vehicle rent',
+        ]);
+        Gate::before(fn () => true);
+
+        $this->actingAs($user)->get('/agreement-bills')
+            ->assertOk()
+            ->assertSee('AGR-BILL-001')
+            ->assertSee(route('agreement-bills.show', $agreement), false);
+
+        $this->get('/agreement-bills/'.$agreement->id)
+            ->assertOk()
+            ->assertSee('Monthly Vehicle Owner')
+            ->assertSee('FLEET-BILL-001')
+            ->assertSee('₹25,000.00')
+            ->assertSee('Total Signed Agreement Value')
+            ->assertSee('₹300,000.00')
+            ->assertSee('storage/owners/'.$owner->id.'/owner.jpg')
+            ->assertSee('storage/vehicles/'.$vehicle->id.'/vehicle.jpg')
+            ->assertSee('Acme Executive')
+            ->assertDontSee('Monthly Payment Record')
+            ->assertDontSee('BANK-OWNER-001')
+            ->assertSee('Print / Save PDF')
+            ->assertSee('window.print()', false);
+    }
+
+    public function test_agreement_bill_access_uses_its_own_role_permission(): void
+    {
+        $role = Role::create(['name' => 'Bill Viewer', 'slug' => 'bill-viewer', 'status' => 'active']);
+        $permission = Permission::query()->where('slug', 'agreement-bills.view')->firstOrFail();
+        $role->permissions()->attach($permission);
+        $user = User::factory()->create(['status' => 'active']);
+        $user->roles()->attach($role);
+
+        $response = $this->actingAs($user)->get('/agreement-bills');
+
+        $response->assertOk()
+            ->assertSee(route('agreement-bills.index'), false)
+            ->assertDontSee('href="'.route('agreements.index').'"', false);
+        $this->get('/agreements')->assertForbidden();
+
+        $userWithoutAccess = User::factory()->create(['status' => 'active']);
+        $this->actingAs($userWithoutAccess)->get('/agreement-bills')->assertForbidden();
+    }
+
+    public function test_private_agreement_pdf_is_streamed_only_to_authorized_users(): void
+    {
+        Storage::fake('local');
+        $owner = Owner::factory()->create();
+        $agreement = Agreement::create([
+            'owner_id' => $owner->id,
+            'agreement_series' => 'AGR-PRIVATE-PDF',
+            'status' => 'active',
+        ]);
+        $document = AgreementDocument::create([
+            'agreement_id' => $agreement->id,
+            'document_path' => 'agreements/'.$agreement->id.'/agreement.pdf',
+            'document_name' => 'agreement.pdf',
+            'mime_type' => 'application/pdf',
+            'file_size' => 8,
+        ]);
+        Storage::disk('local')->put($document->document_path, '%PDF-1.4');
+
+        $role = Role::create(['name' => 'Agreement Reader', 'slug' => 'agreement-reader', 'status' => 'active']);
+        $viewPermission = Permission::create(['name' => 'View Agreements', 'slug' => 'agreements.view', 'module' => 'agreements', 'status' => 'active']);
+        $role->permissions()->attach($viewPermission);
+        $authorizedUser = User::factory()->create(['status' => 'active']);
+        $authorizedUser->roles()->attach($role);
+
+        $this->actingAs($authorizedUser)
+            ->get(route('agreements.documents.show', [$agreement, $document]))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf')
+            ->assertHeader('content-disposition', 'inline; filename="agreement.pdf"');
+
+        $this->get('/storage/agreements/'.$agreement->id.'/agreement.pdf')
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $otherAgreement = Agreement::create([
+            'owner_id' => $owner->id,
+            'agreement_series' => 'AGR-OTHER-PDF',
+            'status' => 'active',
+        ]);
+        $this->get(route('agreements.documents.show', [$otherAgreement, $document]))->assertNotFound();
+
+        $unauthorizedUser = User::factory()->create(['status' => 'active']);
+        $this->actingAs($unauthorizedUser)
+            ->get(route('agreements.documents.show', [$agreement, $document]))
+            ->assertForbidden();
     }
 
     public function test_agreement_form_previews_the_next_series_and_custom_document_picker(): void

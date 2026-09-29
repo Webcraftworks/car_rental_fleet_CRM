@@ -5,7 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Reset Password | Car Rental & Fleet CRM</title>
+    @if(!empty($crmSettings['favicon_path']))
+        <link rel="icon" href="{{ asset('storage/'.$crmSettings['favicon_path']) }}">
+    @else
+        <link rel="icon" type="image/png" href="{{ asset('assets/images/favicon.png') }}">
+    @endif
+
+    <title>Reset Password | {{ $crmSettings['company_name'] }}</title>
 
     <!-- Bootstrap 5 -->
     <link

@@ -1,4 +1,4 @@
-<div class="table-responsive crm-table-responsive">
+﻿<div class="table-responsive crm-table-responsive">
     <table class="table crm-users-table align-middle mb-0">
         <thead>
             <tr>
@@ -50,7 +50,7 @@
 
                     <td>
                         <span class="crm-table-date">
-                            ₹{{ number_format((float) $owner->monthly_payout, 2) }}
+                            {{ $crmCurrencySymbol }}{{ number_format((float) $owner->monthly_payout, 2) }}
                         </span>
                     </td>
 
