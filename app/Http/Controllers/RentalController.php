@@ -94,7 +94,7 @@ class RentalController extends Controller
 
         return view('rentals.form', [
             'rental' => null,
-            'customers' => Customer::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'phone']),
+            'customers' => Customer::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'phone', 'email', 'license_number', 'profile_photo_path']),
             'vehicles' => Vehicle::query()->whereNotIn('status', ['maintenance', 'damaged', 'inactive'])->orderBy('name')->get(['id', 'name', 'registration_number', 'status']),
             'isEdit' => false,
         ]);
@@ -196,9 +196,9 @@ class RentalController extends Controller
         abort_unless($request->user()->can('permission', 'rentals.edit'), 403);
         abort_unless($rental->status !== 'completed', 404);
 
-        $customers = Customer::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'phone']);
+        $customers = Customer::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'phone', 'email', 'license_number', 'profile_photo_path']);
         if (! $customers->contains('id', $rental->customer_id)) {
-            $customers->push($rental->customer()->first(['id', 'name', 'phone']));
+            $customers->push($rental->customer()->first(['id', 'name', 'phone', 'email', 'license_number', 'profile_photo_path']));
         }
 
         $vehicles = Vehicle::query()
@@ -471,6 +471,21 @@ class RentalController extends Controller
             $inspectionPhoto->original_name,
             ['Content-Type' => $inspectionPhoto->mime_type ?? 'application/octet-stream']
         );
+    }
+
+    public function destroyInspectionPhoto(Request $request, Rental $rental, RentalInspectionPhoto $inspectionPhoto): JsonResponse
+    {
+        abort_unless($request->user()->can('permission', 'rentals.edit'), 403);
+        abort_unless($inspectionPhoto->inspection()->where('rental_id', $rental->id)->exists(), 404);
+        abort_unless((float) $rental->total_amount <= 0 || (float) $rental->balance_amount > 0, 422, 'Cannot delete inspection photos after the rental has been fully paid.');
+
+        DB::transaction(function () use ($inspectionPhoto) {
+            $path = $inspectionPhoto->path;
+            $inspectionPhoto->delete();
+            Storage::disk('local')->delete($path);
+        });
+
+        return response()->json(['success' => true, 'message' => 'Inspection photo deleted successfully.']);
     }
 
     public function destroy(Request $request, Rental $rental): JsonResponse

@@ -84,6 +84,11 @@ class Agreement extends Model
         return $this->hasMany(self::class, 'parent_agreement_id');
     }
 
+    public function vehicleInspections(): HasMany
+    {
+        return $this->hasMany(VehicleInspection::class)->latest();
+    }
+
     public function getStatusBadgeClass(): string
     {
         return match ($this->status) {

@@ -74,4 +74,9 @@ class Vehicle extends Model
     {
         return $this->hasMany(VehicleMaintenance::class)->latest('service_date');
     }
+
+    public function inspections(): HasMany
+    {
+        return $this->hasMany(VehicleInspection::class)->latest();
+    }
 }

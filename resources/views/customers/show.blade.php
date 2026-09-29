@@ -28,7 +28,11 @@
         <div class="col-12 col-xl-4">
             <div class="crm-card crm-animate-fade-up p-4 h-100">
                 <div class="crm-user-table-profile mb-4">
-                    <div class="crm-table-avatar" style="width:56px;height:56px;font-size:22px">{{ strtoupper(substr($customer->name, 0, 1)) }}</div>
+                    @if($customer->profile_photo_path)
+                        <img src="{{ asset('storage/'.$customer->profile_photo_path) }}" alt="{{ $customer->name }} profile photo" class="crm-table-avatar" style="width:56px;height:56px;object-fit:cover;border-radius:50%">
+                    @else
+                        <div class="crm-table-avatar" style="width:56px;height:56px;font-size:22px">{{ strtoupper(substr($customer->name, 0, 1)) }}</div>
+                    @endif
                     <div><div class="crm-table-user-name">{{ $customer->name }}</div><div class="crm-table-user-id">Customer #{{ $customer->id }} <span class="crm-hindi-translation">(ग्राहक क्रमांक)</span></div></div>
                 </div>
                 <div class="mb-3">

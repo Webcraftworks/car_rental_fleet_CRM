@@ -120,6 +120,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/rentals/{rental}/inspections/{phase}', [RentalController::class, 'recordInspection'])->whereIn('phase', ['pickup', 'return'])->name('rentals.inspections.store');
     Route::post('/rentals/{rental}/payments', [RentalPaymentController::class, 'store'])->name('rentals.payments.store');
     Route::get('/rentals/{rental}/inspection-photos/{inspectionPhoto}', [RentalController::class, 'showInspectionPhoto'])->name('rentals.inspection-photos.show');
+    Route::delete('/rentals/{rental}/inspection-photos/{inspectionPhoto}', [RentalController::class, 'destroyInspectionPhoto'])->name('rentals.inspection-photos.destroy');
     Route::delete('/rentals/{rental}', [RentalController::class, 'destroy'])->name('rentals.destroy');
     Route::get('/rentals/{rental}', [RentalController::class, 'show'])->name('rentals.show');
 
@@ -237,5 +238,26 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/owners/{owner}/status', [\App\Http\Controllers\OwnerController::class, 'status'])
         ->name('owners.status');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Vehicle Inspections (Owner Onboarding / Offboarding)
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/vehicle-inspections', [\App\Http\Controllers\AgreementController::class, 'inspectionsIndex'])
+        ->name('vehicle-inspections.index');
+    Route::get('/vehicle-inspections/list', [\App\Http\Controllers\AgreementController::class, 'inspectionsList'])
+        ->name('vehicle-inspections.list');
+    Route::get('/vehicle-inspections/{vehicle}/{phase?}', [\App\Http\Controllers\AgreementController::class, 'showInspection'])
+        ->whereIn('phase', ['onboarding', 'offboarding'])
+        ->name('vehicle-inspections.show');
+    Route::post('/vehicle-inspections/{vehicle}/{phase}', [\App\Http\Controllers\AgreementController::class, 'storeInspection'])
+        ->whereIn('phase', ['onboarding', 'offboarding'])
+        ->name('vehicle-inspections.store');
+    Route::get('/vehicle-inspections/{vehicle}/photos/{inspectionPhoto}', [\App\Http\Controllers\AgreementController::class, 'showInspectionPhoto'])
+        ->name('vehicle-inspections.photos.show');
+    Route::delete('/vehicle-inspections/{vehicle}/photos/{inspectionPhoto}', [\App\Http\Controllers\AgreementController::class, 'destroyInspectionPhoto'])
+        ->name('vehicle-inspections.photos.destroy');
 
 });

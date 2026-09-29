@@ -35,6 +35,7 @@ class StoreCustomerRequest extends FormRequest
             'document_type' => ['nullable', Rule::in(['driving_license', 'identity_kyc', 'other'])],
             'documents' => ['nullable', 'array', 'max:10'],
             'documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
     }
 }

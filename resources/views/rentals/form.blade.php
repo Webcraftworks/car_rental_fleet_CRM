@@ -68,6 +68,24 @@
                             </div>
                             <div class="invalid-feedback d-block">@error('customer_id') {{ $message }} @enderror</div>
                             @if($customers->isEmpty())<div class="form-text">No active customers. <a href="{{ route('customers.create') }}">Add customer</a> <span class="crm-hindi-translation">(सक्रिय ग्राहक नहीं हैं। ग्राहक जोड़ें।)</span></div>@endif
+                            <div class="card mt-3 crm-form-card d-none" data-customer-details>
+                                <div class="card-body p-3">
+                                    <div class="crm-user-table-profile">
+                                        <img data-customer-photo src="" alt="" class="crm-table-avatar" style="width:48px;height:48px;object-fit:cover;display:none">
+                                        <div data-customer-no-photo class="crm-table-avatar" style="width:48px;height:48px;background:#e9ecef;color:#6c757d;display:none">
+                                            <i class="bi bi-person-fill" style="font-size:22px"></i>
+                                        </div>
+                                        <div>
+                                            <div class="crm-table-user-name" data-customer-name>—</div>
+                                            <div class="crm-table-user-id">
+                                                <span data-customer-phone>—</span>
+                                                <span data-customer-email class="d-block small text-muted"></span>
+                                                <span data-customer-license class="d-block small text-muted"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="col-md-6">
                             <label for="vehicle_id" class="form-label crm-form-label">Vehicle <span class="crm-hindi-translation">(गाड़ी)</span> *</label>
@@ -200,6 +218,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const startsAt = document.getElementById('starts_at');
     const returnAt = document.getElementById('expected_return_at');
     const vehicleSelect = document.getElementById('vehicle_id');
+    const customerSelect = document.getElementById('customer_id');
+    const customerDetails = document.querySelector('[data-customer-details]');
+    const customerPhoto = customerDetails ? customerDetails.querySelector('[data-customer-photo]') : null;
+    const customerNoPhoto = customerDetails ? customerDetails.querySelector('[data-customer-no-photo]') : null;
+    const customerName = customerDetails ? customerDetails.querySelector('[data-customer-name]') : null;
+    const customerPhone = customerDetails ? customerDetails.querySelector('[data-customer-phone]') : null;
+    const customerEmail = customerDetails ? customerDetails.querySelector('[data-customer-email]') : null;
+    const customerLicense = customerDetails ? customerDetails.querySelector('[data-customer-license]') : null;
     const availabilityMessage = document.querySelector('[data-vehicle-availability]');
     const availabilityUrl = @json(route('rentals.available-vehicles'));
     const ignoreRentalId = @json($isEdit ? $rental->id : null);
@@ -207,6 +233,38 @@ document.addEventListener('DOMContentLoaded', function () {
     const fields = ['discount', 'additional_charges', 'tax_amount', 'advance_paid'].map(function (id) { return document.getElementById(id); });
     const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
     let availabilityRequest = 0;
+
+    const customerData = @json($customers->mapWithKeys(fn ($c) => [$c->id => [
+        'name' => $c->name,
+        'phone' => $c->phone,
+        'email' => $c->email,
+        'license_number' => $c->license_number,
+        'photo_url' => $c->profile_photo_path ? asset('storage/'.$c->profile_photo_path) : null,
+    ]])->all());
+
+    function updateCustomerDetails() {
+        if (!customerDetails) return;
+        const id = customerSelect.value;
+        if (!id || !customerData[id]) {
+            customerDetails.classList.add('d-none');
+            return;
+        }
+        const c = customerData[id];
+        customerDetails.classList.remove('d-none');
+        customerName.textContent = c.name;
+        customerPhone.textContent = c.phone;
+        customerEmail.textContent = c.email ? '· ' + c.email : '';
+        customerLicense.textContent = c.license_number ? 'DL: ' + c.license_number : '';
+        if (c.photo_url) {
+            customerPhoto.src = c.photo_url;
+            customerPhoto.alt = c.name;
+            customerPhoto.style.display = 'block';
+            customerNoPhoto.style.display = 'none';
+        } else {
+            customerPhoto.style.display = 'none';
+            customerNoPhoto.style.display = 'flex';
+        }
+    }
 
     function updateRateLabel() {
         const labels = { daily: 'Rate per day', weekly: 'Rate per week', monthly: 'Rate per month', custom: 'Rate per day', long_term: 'Rate per month' };
@@ -305,6 +363,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     rentalType.addEventListener('change', function () { updateRateLabel(); updatePreview(); });
+    customerSelect.addEventListener('change', updateCustomerDetails);
     [startsAt, returnAt].forEach(function (field) {
         field.addEventListener('change', function () {
             updateDateLimits();
@@ -321,6 +380,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     updateDateLimits();
     updateRateLabel();
+    updateCustomerDetails();
     updatePreview();
     updateVehicleAvailability();
 });

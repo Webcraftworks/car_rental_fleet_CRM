@@ -81,9 +81,10 @@ class CustomerController extends Controller
         $validated = $request->validated();
         $documents = $validated['documents'] ?? [];
         $documentType = $validated['document_type'] ?? 'identity_kyc';
-        unset($validated['documents'], $validated['document_type']);
+        $profilePhoto = $validated['profile_photo'] ?? null;
+        unset($validated['documents'], $validated['document_type'], $validated['profile_photo']);
 
-        $customer = DB::transaction(function () use ($validated, $documents, $documentType, $request) {
+        $customer = DB::transaction(function () use ($validated, $documents, $documentType, $profilePhoto, $request) {
             $customer = Customer::create(array_merge($validated, [
                 'status' => $validated['status'] ?? 'active',
             ]));
@@ -95,6 +96,7 @@ class CustomerController extends Controller
                 'message' => 'Customer profile created.',
             ]);
             $this->storeDocuments($customer, $documents, $documentType);
+            $this->storeProfilePhoto($customer, $profilePhoto);
 
             return $customer;
         });
@@ -139,12 +141,14 @@ class CustomerController extends Controller
         $documents = $validated['documents'] ?? [];
         $documentType = $validated['document_type'] ?? 'identity_kyc';
         $deleteDocumentIds = $validated['delete_documents'] ?? [];
+        $profilePhoto = $validated['profile_photo'] ?? null;
+        $deleteProfilePhoto = $validated['delete_profile_photo'] ?? false;
         $oldStatus = $customer->status;
         $oldRestrictionReason = $customer->restriction_reason;
         $userId = $request->user()->id;
-        unset($validated['documents'], $validated['document_type'], $validated['delete_documents']);
+        unset($validated['documents'], $validated['document_type'], $validated['delete_documents'], $validated['profile_photo'], $validated['delete_profile_photo']);
 
-        DB::transaction(function () use ($customer, $validated, $documents, $documentType, $deleteDocumentIds, $oldStatus, $oldRestrictionReason, $userId) {
+        DB::transaction(function () use ($customer, $validated, $documents, $documentType, $deleteDocumentIds, $profilePhoto, $deleteProfilePhoto, $oldStatus, $oldRestrictionReason, $userId) {
             $customer->update($validated);
             if ($customer->status !== $oldStatus || $customer->restriction_reason !== $oldRestrictionReason) {
                 $customer->histories()->create([
@@ -158,6 +162,10 @@ class CustomerController extends Controller
             }
             $this->deleteDocuments($customer, $deleteDocumentIds);
             $this->storeDocuments($customer, $documents, $documentType);
+            if ($deleteProfilePhoto) {
+                $this->deleteProfilePhoto($customer);
+            }
+            $this->storeProfilePhoto($customer, $profilePhoto);
         });
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -263,5 +271,37 @@ class CustomerController extends Controller
         $customer->documents()->whereKey($documentIds)->delete();
 
         DB::afterCommit(fn () => Storage::disk('local')->delete($paths));
+    }
+
+    private function storeProfilePhoto(Customer $customer, ?UploadedFile $photo): void
+    {
+        if (! $photo instanceof UploadedFile) {
+            return;
+        }
+
+        $oldPath = $customer->profile_photo_path;
+        $path = $photo->store('customers/'.$customer->id.'/profile', 'public');
+
+        if ($path === false) {
+            throw new \RuntimeException('Unable to store customer profile photo.');
+        }
+
+        $customer->update(['profile_photo_path' => $path]);
+
+        if ($oldPath && $oldPath !== $path) {
+            DB::afterCommit(fn () => Storage::disk('public')->delete($oldPath));
+        }
+    }
+
+    private function deleteProfilePhoto(Customer $customer): void
+    {
+        if (! $customer->profile_photo_path) {
+            return;
+        }
+
+        $path = $customer->profile_photo_path;
+        $customer->update(['profile_photo_path' => null]);
+
+        DB::afterCommit(fn () => Storage::disk('public')->delete($path));
     }
 }

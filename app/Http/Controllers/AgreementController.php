@@ -4,15 +4,23 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Agreement\StoreAgreementRequest;
 use App\Http\Requests\Agreement\UpdateAgreementRequest;
+use App\Http\Requests\Vehicle\StoreVehicleInspectionRequest;
 use App\Models\Agreement;
 use App\Models\Owner;
+use App\Models\Vehicle;
+use App\Models\VehicleInspection;
+use App\Models\VehicleInspectionPhoto;
 use App\Services\AgreementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class AgreementController extends Controller
 {
@@ -363,5 +371,218 @@ class AgreementController extends Controller
                 'file_size' => $file->getSize(),
             ]);
         }
+    }
+
+    public function inspectionsIndex(Request $request): View
+    {
+        abort_unless(
+            $request->user()->can('permission', 'agreements.view'),
+            403
+        );
+
+        $vehicles = Vehicle::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'registration_number']);
+
+        $owners = Owner::query()
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        return view('vehicle-inspections.index', compact('vehicles', 'owners'));
+    }
+
+    public function inspectionsList(Request $request): JsonResponse
+    {
+        abort_unless(
+            $request->user()->can('permission', 'agreements.view'),
+            403
+        );
+
+        $query = VehicleInspection::query()
+            ->with(['vehicle:id,name,registration_number', 'owner:id,name', 'agreement:id,agreement_series']);
+
+        $search = trim((string) $request->input('search', ''));
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('vehicle', function ($vq) use ($search) {
+                    $vq->where('registration_number', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%");
+                })->orWhereHas('owner', function ($oq) use ($search) {
+                    $oq->where('name', 'like', "%{$search}%");
+                })->orWhereHas('agreement', function ($aq) use ($search) {
+                    $aq->where('agreement_series', 'like', "%{$search}%");
+                });
+            });
+        }
+
+        $vehicleId = $request->input('vehicle_id');
+        if ($vehicleId !== null && $vehicleId !== '') {
+            $query->where('vehicle_id', $vehicleId);
+        }
+
+        $ownerId = $request->input('owner_id');
+        if ($ownerId !== null && $ownerId !== '') {
+            $query->where('owner_id', $ownerId);
+        }
+
+        $phase = $request->input('phase');
+        if (in_array($phase, ['onboarding', 'offboarding'], true)) {
+            $query->where('phase', $phase);
+        }
+
+        $perPage = (int) $request->input('per_page', 10);
+        if (! in_array($perPage, [10, 25, 50], true)) {
+            $perPage = 10;
+        }
+
+        $inspections = $query
+            ->latest('id')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        return response()->json([
+            'success' => true,
+            'html' => view('vehicle-inspections.partials.table', compact('inspections'))->render(),
+            'pagination' => view('vehicle-inspections.partials.pagination', compact('inspections'))->render(),
+            'meta' => [
+                'current_page' => $inspections->currentPage(),
+                'last_page' => $inspections->lastPage(),
+                'total' => $inspections->total(),
+            ],
+        ]);
+    }
+
+    public function showInspection(Request $request, Vehicle $vehicle, string $phase = 'onboarding'): View
+    {
+        abort_unless(
+            $request->user()->can('permission', 'agreements.view'),
+            403
+        );
+
+        if (! in_array($phase, ['onboarding', 'offboarding'], true)) {
+            abort(404);
+        }
+
+        $vehicle->load(['owner', 'images']);
+
+        $inspection = $vehicle->inspections()->where('phase', $phase)->first();
+
+        $agreements = Agreement::query()
+            ->where('vehicle_id', $vehicle->id)
+            ->orWhereNull('vehicle_id')
+            ->with('owner:id,name')
+            ->latest('id')
+            ->get(['id', 'agreement_series', 'owner_id', 'vehicle_id']);
+
+        return view('vehicle-inspections.show', compact('vehicle', 'inspection', 'phase', 'agreements'));
+    }
+
+    public function storeInspection(StoreVehicleInspectionRequest $request, Vehicle $vehicle, string $phase): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validated();
+
+        $uploadedPaths = [];
+        try {
+            DB::transaction(function () use ($request, $vehicle, $phase, $validated, &$uploadedPaths) {
+                $happenedAt = \Illuminate\Support\Carbon::parse($validated['happened_at']);
+
+                $inspection = $vehicle->inspections()->updateOrCreate(
+                    ['phase' => $phase],
+                    [
+                        'agreement_id' => $validated['agreement_id'] ?? null,
+                        'owner_id' => $validated['owner_id'] ?? $vehicle->owner_id,
+                        'happened_at' => $happenedAt,
+                        'location' => $validated['location'] ?? null,
+                        'odometer' => $validated['odometer'] ?? null,
+                        'fuel_level' => $validated['fuel_level'] ?? null,
+                        'exterior_condition' => $validated['exterior_condition'] ?? null,
+                        'interior_condition' => $validated['interior_condition'] ?? null,
+                        'engine_condition' => $validated['engine_condition'] ?? null,
+                        'damage_notes' => $validated['damage_notes'] ?? null,
+                        'accessories' => $validated['accessories'] ?? [],
+                        'owner_acknowledged' => $validated['owner_acknowledged'] ?? false,
+                        'owner_signature_name' => $validated['owner_signature_name'] ?? null,
+                    ]
+                );
+
+                foreach ($request->file('photos', []) as $photo) {
+                    if (! $photo instanceof UploadedFile) {
+                        continue;
+                    }
+
+                    $path = $photo->store('vehicles/'.$vehicle->id.'/inspections/'.$phase, 'local');
+                    if ($path === false) {
+                        throw new \RuntimeException('Unable to store inspection photo.');
+                    }
+                    $uploadedPaths[] = $path;
+                    $inspection->photos()->create([
+                        'path' => $path,
+                        'original_name' => $photo->getClientOriginalName(),
+                        'mime_type' => $photo->getMimeType(),
+                        'file_size' => $photo->getSize(),
+                    ]);
+                }
+
+                $vehicleUpdates = array_filter([
+                    'odometer' => $validated['odometer'] ?? null,
+                    'fuel_level' => $validated['fuel_level'] ?? null,
+                    'location' => $validated['location'] ?? null,
+                ], fn ($value) => $value !== null);
+                if ($vehicleUpdates !== []) {
+                    $vehicle->update($vehicleUpdates);
+                }
+
+                if ($phase === 'onboarding' && $vehicle->status === 'inactive') {
+                    $vehicle->update(['status' => 'available']);
+                }
+                if ($phase === 'offboarding') {
+                    $vehicle->update(['status' => 'inactive']);
+                }
+            });
+        } catch (Throwable $exception) {
+            Storage::disk('local')->delete($uploadedPaths);
+            throw $exception;
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => ucfirst($phase).' vehicle inspection recorded successfully.',
+            ]);
+        }
+
+        return redirect()->route('vehicle-inspections.show', [$vehicle, $phase])
+            ->with('success', ucfirst($phase).' vehicle inspection recorded successfully.');
+    }
+
+    public function showInspectionPhoto(Request $request, Vehicle $vehicle, VehicleInspectionPhoto $inspectionPhoto): StreamedResponse
+    {
+        abort_unless($request->user()->can('permission', 'agreements.view'), 403);
+        abort_unless($inspectionPhoto->inspection()->where('vehicle_id', $vehicle->id)->exists(), 404);
+        abort_unless(Storage::disk('local')->exists($inspectionPhoto->path), 404);
+
+        return Storage::disk('local')->response(
+            $inspectionPhoto->path,
+            $inspectionPhoto->original_name,
+            ['Content-Type' => $inspectionPhoto->mime_type ?? 'application/octet-stream']
+        );
+    }
+
+    public function destroyInspectionPhoto(Request $request, Vehicle $vehicle, VehicleInspectionPhoto $inspectionPhoto): JsonResponse
+    {
+        abort_unless($request->user()->can('permission', 'agreements.edit'), 403);
+        abort_unless($inspectionPhoto->inspection()->where('vehicle_id', $vehicle->id)->exists(), 404);
+
+        DB::transaction(function () use ($inspectionPhoto) {
+            $path = $inspectionPhoto->path;
+            $inspectionPhoto->delete();
+            Storage::disk('local')->delete($path);
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Inspection photo deleted successfully.',
+        ]);
     }
 }

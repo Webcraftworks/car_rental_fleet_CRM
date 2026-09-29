@@ -23,6 +23,19 @@ class StoreRentalInspectionRequest extends FormRequest
         if ($phase === 'return' && ! $this->filled('actual_return_at') && $this->filled('happened_at')) {
             $this->merge(['actual_return_at' => $this->input('happened_at')]);
         }
+
+        if ($phase === 'return' && is_array($this->input('charges'))) {
+            $filteredCharges = collect($this->input('charges'))
+                ->filter(function ($charge) {
+                    $type = trim((string) ($charge['charge_type'] ?? ''));
+                    $description = trim((string) ($charge['description'] ?? ''));
+                    $amount = trim((string) ($charge['amount'] ?? ''));
+                    return $type !== '' || $description !== '' || $amount !== '';
+                })
+                ->values()
+                ->all();
+            $this->merge(['charges' => $filteredCharges]);
+        }
     }
 
     public function rules(): array

@@ -74,6 +74,9 @@
                         @can('permission', 'agreements.view')
                             <li><a class="dropdown-item {{ request()->routeIs('agreements.*') ? 'active' : '' }}" href="{{ route('agreements.index') }}"><i class="bi bi-file-earmark-text"></i>Agreements <span class="crm-hindi-translation">(समझौते)</span></a></li>
                         @endcan
+                        @can('permission', 'agreements.view')
+                            <li><a class="dropdown-item {{ request()->routeIs('vehicle-inspections.*') ? 'active' : '' }}" href="{{ route('vehicle-inspections.index') }}"><i class="bi bi-clipboard-check"></i>Car Inspection <span class="crm-hindi-translation">(गाड़ी जाँच)</span></a></li>
+                        @endcan
                     </ul>
                 </div>
             @endif
@@ -330,6 +333,9 @@
                         @endcan
                         @can('permission', 'agreements.view')
                             <a class="dropdown-item {{ request()->routeIs('agreements.*') ? 'active' : '' }}" href="{{ route('agreements.index') }}"><i class="bi bi-file-earmark-text"></i>Agreements <span class="crm-hindi-translation">(समझौते)</span></a>
+                        @endcan
+                        @can('permission', 'agreements.view')
+                            <a class="dropdown-item {{ request()->routeIs('vehicle-inspections.*') ? 'active' : '' }}" href="{{ route('vehicle-inspections.index') }}"><i class="bi bi-clipboard-check"></i>Car Inspection <span class="crm-hindi-translation">(गाड़ी जाँच)</span></a>
                         @endcan
                     </div>
                 </div>

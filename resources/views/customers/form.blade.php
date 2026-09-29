@@ -33,6 +33,40 @@
 
                 <div class="crm-form-section">
                     <div class="crm-form-section-header">
+                        <div class="crm-form-section-icon"><i class="bi bi-person-circle"></i></div>
+                        <div><h5>Profile Photo <span class="crm-hindi-translation">(प्रोफ़ाइल फ़ोटो)</span></h5><p>Upload a JPG, PNG, or WebP image, up to 5 MB. <span class="crm-hindi-translation">(JPG, PNG, या WebP तस्वीर अपलोड करें; अधिकतम 5 MB।)</span></p></div>
+                    </div>
+                    <div class="agreement-document-picker" data-image-picker tabindex="0" role="button" aria-describedby="customerProfilePhotoHelp">
+                        <input type="file" id="profile_photo" name="profile_photo" class="visually-hidden" data-image-input accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                        <div class="agreement-document-picker-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                        <div class="agreement-document-picker-copy">
+                            <strong data-image-name>Drop photo here or browse <span class="crm-hindi-translation">(फ़ोटो यहाँ डालें या चुनें)</span></strong>
+                            <span id="customerProfilePhotoHelp">JPG, PNG or WebP; 5 MB max <span class="crm-hindi-translation">(JPG, PNG या WebP; अधिकतम 5 MB)</span></span>
+                        </div>
+                        <button type="button" class="btn crm-secondary-btn btn-sm" data-image-browse>
+                            <i class="bi bi-folder2-open me-1"></i>Browse <span class="crm-hindi-translation">(फ़ोटो चुनें)</span>
+                        </button>
+                    </div>
+                    @if($errors->has('profile_photo'))
+                        <div class="invalid-feedback d-block mt-2" id="error-profile_photo">{{ $errors->first('profile_photo') }}</div>
+                    @endif
+                    <div class="small text-danger mt-2 d-none" data-image-error role="alert"></div>
+                    <div class="agreement-document-preview agreement-document-preview-grid mt-3 d-none" data-image-preview aria-live="polite"></div>
+                    @if($isEdit && $customer?->profile_photo_path)
+                        <div class="row g-3 mt-1">
+                            <div class="col-6 col-md-4 col-xl-3">
+                                <img src="{{ asset('storage/'.$customer->profile_photo_path) }}" alt="{{ $customer->name }} profile photo" class="crm-full-image crm-full-image--compact">
+                                <label class="form-check mt-2">
+                                    <input type="checkbox" name="delete_profile_photo" value="1" class="form-check-input" {{ old('delete_profile_photo') ? 'checked' : '' }}>
+                                    <span class="form-check-label">Remove on save <span class="crm-hindi-translation">(सेव करने पर हटाएँ)</span></span>
+                                </label>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="crm-form-section">
+                    <div class="crm-form-section-header">
                         <div class="crm-form-section-icon"><i class="bi bi-person-vcard"></i></div>
                         <div><h5>Customer Details <span class="crm-hindi-translation">(ग्राहक की जानकारी)</span></h5><p>Contact details and account status <span class="crm-hindi-translation">(संपर्क जानकारी और खाते की स्थिति)</span>.</p></div>
                     </div>

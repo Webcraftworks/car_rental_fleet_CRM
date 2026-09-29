@@ -8,8 +8,28 @@
     $statusHindi = ['draft' => 'मसौदा', 'confirmed' => 'पुष्ट', 'ongoing' => 'जारी', 'extended' => 'बढ़ाया गया', 'completed' => 'पूरा', 'cancelled' => 'रद्द', 'overdue' => 'अतिदेय'];
     $pickupInspection = $rental->inspections->firstWhere('phase', 'pickup');
     $returnInspection = $rental->inspections->firstWhere('phase', 'return');
-    $inspectionAccessories = ['keys' => 'Keys', 'spare_tire' => 'Spare tire', 'jack' => 'Jack', 'tool_kit' => 'Tool kit', 'first_aid' => 'First-aid kit'];
-    $vehicleImage = $rental->vehicle?->images?->first();
+    $inspectionAccessories = [
+        'keys' => 'Keys',
+        'spare_tire' => 'Spare tire',
+        'jack' => 'Jack',
+        'tool_kit' => 'Tool kit',
+        'first_aid' => 'First-aid kit',
+        'bonnet_interior_check' => 'Bonnet Interior Check',
+        'run_test_500m' => '500 m Run Test',
+        'windshield' => 'Car Windshield',
+    ];
+    $inspectionAccessoriesHindi = [
+        'keys' => 'चाबियाँ',
+        'spare_tire' => 'अतिरिक्त टायर',
+        'jack' => 'जैक',
+        'tool_kit' => 'टूल किट',
+        'first_aid' => 'प्राथमिक उपचार किट',
+        'bonnet_interior_check' => 'बोनट अंदर की जाँच',
+        'run_test_500m' => '500 मीटर रन टेस्ट',
+        'windshield' => 'कार विंडशील्ड',
+    ];
+    $vehicleImages = $rental->vehicle?->images ?? collect();
+    $customerPhoto = $rental->customer?->profile_photo_path ? asset('storage/'.$rental->customer->profile_photo_path) : null;
     $editingPickup = request('edit') === 'pickup' && $pickupInspection;
     $editingReturn = request('edit') === 'return' && $returnInspection;
     $rentalPaid = $rental->payments->whereIn('category', ['rental', 'additional_charge'])->sum(fn ($payment) => $payment->transaction_type === 'refund' ? -(float) $payment->amount : (float) $payment->amount);
@@ -57,13 +77,49 @@
             </div>
             <div class="crm-card crm-animate-fade-up p-4">
                 <h5 class="fw-bold mb-3">Customer & Vehicle <span class="crm-hindi-translation">(ग्राहक और गाड़ी)</span></h5>
-                <div class="row g-3">
-                    <div class="col-md-6"><strong>Customer <span class="crm-hindi-translation">(ग्राहक)</span>:</strong><div><a href="{{ route('customers.show', $rental->customer) }}">{{ $rental->customer?->name }}</a></div><div>{{ $rental->customer?->phone }}</div></div>
-                    <div class="col-md-6"><strong>Vehicle <span class="crm-hindi-translation">(गाड़ी)</span>:</strong><div><a href="{{ route('vehicles.show', $rental->vehicle) }}">{{ $rental->vehicle?->name }}</a></div><div>{{ $rental->vehicle?->registration_number }}</div>
-                        @if($vehicleImage)
-                            <a href="{{ asset('storage/'.$vehicleImage->path) }}" target="_blank" rel="noopener" class="d-block mt-3" aria-label="Open {{ $vehicleImage->original_name }}"><img src="{{ asset('storage/'.$vehicleImage->path) }}" alt="{{ $vehicleImage->original_name }}" class="crm-full-image crm-full-image--compact"></a>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="mb-2"><strong>Customer <span class="crm-hindi-translation">(ग्राहक)</span>:</strong></div>
+                        <div class="d-flex align-items-start gap-3">
+                            @if($customerPhoto)
+                                <a href="{{ $customerPhoto }}" target="_blank" rel="noopener"><img src="{{ $customerPhoto }}" alt="{{ $rental->customer?->name }}" class="crm-table-avatar" style="width:80px;height:80px;object-fit:cover"></a>
+                            @else
+                                <div class="crm-table-avatar" style="width:80px;height:80px;background:#e9ecef;color:#6c757d;display:flex;align-items:center;justify-content:center"><i class="bi bi-person-fill" style="font-size:36px"></i></div>
+                            @endif
+                            <div class="flex-grow-1">
+                                <div class="crm-table-user-name"><a href="{{ route('customers.show', $rental->customer) }}">{{ $rental->customer?->name }}</a></div>
+                                <div class="crm-table-user-id">
+                                    <div>{{ $rental->customer?->phone }}</div>
+                                    @if($rental->customer?->email)<div class="small text-muted">{{ $rental->customer->email }}</div>@endif
+                                    @if($rental->customer?->license_number)<div class="small text-muted">DL: {{ $rental->customer->license_number }}</div>@endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-2"><strong>Vehicle <span class="crm-hindi-translation">(गाड़ी)</span>:</strong></div>
+                        <div class="mb-2"><a href="{{ route('vehicles.show', $rental->vehicle) }}">{{ $rental->vehicle?->name }}</a> · {{ $rental->vehicle?->registration_number }}</div>
+                        @if($vehicleImages->count() > 1)
+                            <div id="rentalVehicleImages{{ $rental->vehicle_id }}" class="carousel slide crm-rate-card-media" style="height:200px;border-radius:8px;overflow:hidden" data-bs-ride="carousel" data-bs-interval="3500" data-bs-pause="hover">
+                                <div class="carousel-indicators">
+                                    @foreach($vehicleImages as $imageIndex => $image)
+                                        <button type="button" data-bs-target="#rentalVehicleImages{{ $rental->vehicle_id }}" data-bs-slide-to="{{ $imageIndex }}" class="{{ $imageIndex === 0 ? 'active' : '' }}" aria-current="{{ $imageIndex === 0 ? 'true' : 'false' }}" aria-label="Vehicle image {{ $imageIndex + 1 }}"></button>
+                                    @endforeach
+                                </div>
+                                <div class="carousel-inner h-100">
+                                    @foreach($vehicleImages as $imageIndex => $image)
+                                        <div class="carousel-item h-100 {{ $imageIndex === 0 ? 'active' : '' }}">
+                                            <a href="{{ asset('storage/'.$image->path) }}" target="_blank" rel="noopener"><img src="{{ asset('storage/'.$image->path) }}" alt="{{ $rental->vehicle?->name }} image {{ $imageIndex + 1 }}" style="width:100%;height:100%;object-fit:cover"></a>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <button class="carousel-control-prev" type="button" data-bs-target="#rentalVehicleImages{{ $rental->vehicle_id }}" data-bs-slide="prev" aria-label="Previous vehicle image"><span class="carousel-control-prev-icon"></span></button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#rentalVehicleImages{{ $rental->vehicle_id }}" data-bs-slide="next" aria-label="Next vehicle image"><span class="carousel-control-next-icon"></span></button>
+                            </div>
+                        @elseif($vehicleImages->count() === 1)
+                            <a href="{{ asset('storage/'.$vehicleImages->first()->path) }}" target="_blank" rel="noopener"><img src="{{ asset('storage/'.$vehicleImages->first()->path) }}" alt="{{ $vehicleImages->first()->original_name }}" class="crm-full-image crm-full-image--compact"></a>
                         @else
-                            <div class="small text-muted mt-3"><i class="bi bi-image me-1"></i>No vehicle photo uploaded.</div>
+                            <div class="crm-rate-card-no-image" style="height:200px;border-radius:8px"><i class="bi bi-car-front-fill"></i><span>No vehicle photo uploaded.</span></div>
                         @endif
                     </div>
                 </div>
@@ -88,12 +144,15 @@
                     <div class="col-md-6"><label class="form-label crm-form-label" for="pickup_location_check">Pickup Location <span class="crm-hindi-translation">(पिकअप स्थान)</span></label><input id="pickup_location_check" type="text" name="location" class="form-control crm-form-control" value="{{ $pickupInspection?->location ?? $rental->pickup_location }}" maxlength="255"></div>
                     <div class="col-md-4"><label class="form-label crm-form-label" for="pickup_odometer">Odometer (km) <span class="crm-hindi-translation">(ओडोमीटर)</span></label><input id="pickup_odometer" type="number" name="odometer" class="form-control crm-form-control" min="0" step="0.1" inputmode="decimal" value="{{ $pickupInspection?->odometer }}"></div>
                     <div class="col-md-4"><label class="form-label crm-form-label" for="pickup_fuel">Fuel Level (%) <span class="crm-hindi-translation">(ईंधन स्तर)</span></label><input id="pickup_fuel" type="number" name="fuel_level" class="form-control crm-form-control" min="0" max="100" value="{{ $pickupInspection?->fuel_level }}"></div>
-                    <div class="col-md-4"><label class="form-label crm-form-label" for="pickup_exterior">Exterior Condition <span class="crm-hindi-translation">(बाहरी स्थिति)</span></label><select id="pickup_exterior" name="exterior_condition" class="form-select crm-form-control"><option value="good">Good (अच्छी)</option><option value="fair">Fair (ठीक)</option><option value="poor">Needs attention (ध्यान दें)</option></select></div>
-                    <div class="col-md-6"><label class="form-label crm-form-label" for="pickup_interior">Interior Condition <span class="crm-hindi-translation">(अंदरूनी स्थिति)</span></label><select id="pickup_interior" name="interior_condition" class="form-select crm-form-control"><option value="good">Good (अच्छी)</option><option value="fair">Fair (ठीक)</option><option value="poor">Needs attention (ध्यान दें)</option></select></div>
+                    <div class="col-md-4"><label class="form-label crm-form-label" for="pickup_exterior">Exterior Condition <span class="crm-hindi-translation">(बाहरी स्थिति)</span></label><select id="pickup_exterior" name="exterior_condition" class="form-select crm-form-control"><option value="good" @selected(($pickupInspection?->exterior_condition ?? 'good') === 'good')>Good (अच्छी)</option><option value="fair" @selected($pickupInspection?->exterior_condition === 'fair')>Fair (ठीक)</option><option value="poor" @selected($pickupInspection?->exterior_condition === 'poor')>Needs attention (ध्यान दें)</option></select></div>
+                    <div class="col-md-6"><label class="form-label crm-form-label" for="pickup_interior">Interior Condition <span class="crm-hindi-translation">(अंदरूनी स्थिति)</span></label><select id="pickup_interior" name="interior_condition" class="form-select crm-form-control"><option value="good" @selected(($pickupInspection?->interior_condition ?? 'good') === 'good')>Good (अच्छी)</option><option value="fair" @selected($pickupInspection?->interior_condition === 'fair')>Fair (ठीक)</option><option value="poor" @selected($pickupInspection?->interior_condition === 'poor')>Needs attention (ध्यान दें)</option></select></div>
                     <div class="col-md-6"><label class="form-label crm-form-label" for="pickup_damage">Existing Scratches / Damage <span class="crm-hindi-translation">(पहले से मौजूद खरोंच / नुकसान)</span></label><input id="pickup_damage" type="text" name="damage_notes" class="form-control crm-form-control" value="{{ $pickupInspection?->damage_notes }}" maxlength="4000"></div>
-                    <div class="col-12"><div class="form-label crm-form-label">Accessories <span class="crm-hindi-translation">(सामान)</span></div><div class="d-flex flex-wrap gap-3">@foreach($inspectionAccessories as $key => $label)<label class="form-check"><input class="form-check-input" type="checkbox" name="accessories[]" value="{{ $key }}"><span class="form-check-label">{{ $label }} <span class="crm-hindi-translation">({{ ['keys' => 'चाबियाँ', 'spare_tire' => 'अतिरिक्त टायर', 'jack' => 'जैक', 'tool_kit' => 'टूल किट', 'first_aid' => 'प्राथमिक उपचार किट'][$key] }})</span></span></label>@endforeach</div></div>
+                    <div class="col-12"><div class="form-label crm-form-label">Accessories <span class="crm-hindi-translation">(सामान)</span></div><div class="d-flex flex-wrap gap-3">@foreach($inspectionAccessories as $key => $label)<label class="form-check"><input class="form-check-input" type="checkbox" name="accessories[]" value="{{ $key }}" @checked($editingPickup && is_array($pickupInspection?->accessories) && in_array($key, $pickupInspection?->accessories))><span class="form-check-label">{{ $label }} <span class="crm-hindi-translation">({{ $inspectionAccessoriesHindi[$key] }})</span></span></label>@endforeach</div></div>
                     <div class="col-12">
                         <label class="form-label crm-form-label">Pickup Photos <span class="crm-hindi-translation">(पिकअप की तस्वीरें)</span></label>
+                        @if($editingPickup && $pickupInspection->photos->isNotEmpty())
+                            <div class="mb-3"><div class="small text-muted mb-2">Saved photos (click 🗑 to remove)</div><div class="row g-3" data-existing-inspection-photos>@foreach($pickupInspection->photos as $photo)<div class="col-6 col-md-3 position-relative" data-inspection-photo data-photo-id="{{ $photo->id }}"><a href="{{ route('rentals.inspection-photos.show', [$rental, $photo]) }}" target="_blank" rel="noopener"><img src="{{ route('rentals.inspection-photos.show', [$rental, $photo]) }}" alt="{{ $photo->original_name }}" class="crm-full-image crm-full-image--compact"></a><button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 mt-1 me-1" data-delete-inspection-photo data-url="{{ route('rentals.inspection-photos.destroy', [$rental, $photo]) }}" aria-label="Delete photo"><i class="bi bi-trash"></i></button></div>@endforeach</div></div>
+                        @endif
                         <div class="agreement-document-picker" data-image-picker tabindex="0" role="button" aria-describedby="pickupPhotosHelp">
                             <input type="file" name="photos[]" class="visually-hidden" data-image-input accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
                             <div class="agreement-document-picker-icon"><i class="bi bi-camera"></i></div><div class="agreement-document-picker-copy"><strong data-image-name>Drop photos here or browse <span class="crm-hindi-translation">(तस्वीरें यहाँ छोड़ें या चुनें)</span></strong><span id="pickupPhotosHelp">Up to 10 photos; 5 MB each <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें; हर एक 5 MB तक)</span></span></div>
@@ -101,10 +160,10 @@
                         </div>
                         <div class="small text-danger mt-2 d-none" data-image-error role="alert"></div><div class="agreement-document-preview agreement-document-preview-grid mt-3 d-none" data-image-preview aria-live="polite"></div>
                     </div>
-                    <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="customer_acknowledged" value="1"><span class="form-check-label">Customer confirmed vehicle condition <span class="crm-hindi-translation">(ग्राहक ने गाड़ी की स्थिति की पुष्टि की)</span></span></label></div>
-                    <div class="col-md-6"><label class="form-label crm-form-label" for="pickup_signature">Acknowledgement Name <span class="crm-hindi-translation">(पुष्टि करने वाले का नाम)</span></label><input id="pickup_signature" type="text" name="customer_signature_name" class="form-control crm-form-control" maxlength="255"></div>
+                    <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="customer_acknowledged" value="1" @checked((bool) $pickupInspection?->customer_acknowledged)><span class="form-check-label">Customer confirmed vehicle condition <span class="crm-hindi-translation">(ग्राहक ने गाड़ी की स्थिति की पुष्टि की)</span></span></label></div>
+                    <div class="col-md-6"><label class="form-label crm-form-label" for="pickup_signature">Acknowledgement Name <span class="crm-hindi-translation">(पुष्टि करने वाले का नाम)</span></label><input id="pickup_signature" type="text" name="customer_signature_name" class="form-control crm-form-control" maxlength="255" value="{{ $pickupInspection?->customer_signature_name }}"></div>
                 </div>
-                <div class="crm-form-actions mt-4"><button type="submit" class="btn crm-primary-btn"><i class="bi bi-check2-circle me-1"></i>Confirm Pickup & Start Rental <span class="crm-hindi-translation">(पिकअप पुष्टि करें और किराया शुरू करें)</span></button></div>
+                <div class="crm-form-actions mt-4"><button type="submit" class="btn crm-primary-btn"><i class="bi bi-check2-circle me-1"></i>{{ $editingPickup ? 'Update Pickup Inspection' : 'Confirm Pickup & Start Rental' }} <span class="crm-hindi-translation">({{ $editingPickup ? 'पिकअप जाँच अपडेट करें' : 'पिकअप पुष्टि करें और किराया शुरू करें' }})</span></button></div>
             </form>
         </div>
     @endif
@@ -122,11 +181,14 @@
                     <div class="col-md-4"><label class="form-label crm-form-label" for="return_exterior">Exterior Condition <span class="crm-hindi-translation">(बाहरी स्थिति)</span></label><select id="return_exterior" name="exterior_condition" class="form-select crm-form-control"><option value="good" @selected(($returnInspection?->exterior_condition ?? 'good') === 'good')>Good (अच्छी)</option><option value="fair" @selected($returnInspection?->exterior_condition === 'fair')>Fair (ठीक)</option><option value="poor" @selected($returnInspection?->exterior_condition === 'poor')>Needs attention (ध्यान दें)</option></select></div>
                     <div class="col-md-6"><label class="form-label crm-form-label" for="return_interior">Interior Condition <span class="crm-hindi-translation">(अंदरूनी स्थिति)</span></label><select id="return_interior" name="interior_condition" class="form-select crm-form-control"><option value="good" @selected(($returnInspection?->interior_condition ?? 'good') === 'good')>Good (अच्छी)</option><option value="fair" @selected($returnInspection?->interior_condition === 'fair')>Fair (ठीक)</option><option value="poor" @selected($returnInspection?->interior_condition === 'poor')>Needs attention (ध्यान दें)</option></select></div>
                     <div class="col-md-6"><label class="form-label crm-form-label" for="return_damage">New Damage / Fuel / Cleaning Notes <span class="crm-hindi-translation">(नया नुकसान / ईंधन / सफ़ाई विवरण)</span></label><input id="return_damage" type="text" name="damage_notes" class="form-control crm-form-control" value="{{ $returnInspection?->damage_notes }}" maxlength="4000"></div>
-                    <div class="col-12"><div class="form-label crm-form-label">Returned Accessories <span class="crm-hindi-translation">(वापस मिला सामान)</span></div><div class="d-flex flex-wrap gap-3">@foreach($inspectionAccessories as $key => $label)<label class="form-check"><input class="form-check-input" type="checkbox" name="accessories[]" value="{{ $key }}"><span class="form-check-label">{{ $label }}</span></label>@endforeach</div></div>
-                    <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="customer_acknowledged" value="1"><span class="form-check-label">Customer confirmed return condition <span class="crm-hindi-translation">(ग्राहक ने वापसी की स्थिति की पुष्टि की)</span></span></label></div>
+                    <div class="col-12"><div class="form-label crm-form-label">Returned Accessories <span class="crm-hindi-translation">(वापस मिला सामान)</span></div><div class="d-flex flex-wrap gap-3">@foreach($inspectionAccessories as $key => $label)<label class="form-check"><input class="form-check-input" type="checkbox" name="accessories[]" value="{{ $key }}" @checked(($editingReturn && is_array($returnInspection?->accessories) && in_array($key, $returnInspection?->accessories)) || (!$editingReturn && is_array($pickupInspection?->accessories) && in_array($key, $pickupInspection?->accessories)))><span class="form-check-label">{{ $label }} <span class="crm-hindi-translation">({{ $inspectionAccessoriesHindi[$key] }})</span></span></label>@endforeach</div></div>
+                    <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="customer_acknowledged" value="1" @checked((bool) $returnInspection?->customer_acknowledged)><span class="form-check-label">Customer confirmed return condition <span class="crm-hindi-translation">(ग्राहक ने वापसी की स्थिति की पुष्टि की)</span></span></label></div>
                     <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="vehicle_damaged" value="1" @checked($returnInspection?->vehicle_damaged)><span class="form-check-label">Keep vehicle blocked for damage <span class="crm-hindi-translation">(नुकसान के कारण गाड़ी रोकें)</span></span></label></div>
                     <div class="col-12">
                         <label class="form-label crm-form-label">Return Photos <span class="crm-hindi-translation">(वापसी की तस्वीरें)</span></label>
+                        @if($editingReturn && $returnInspection->photos->isNotEmpty())
+                            <div class="mb-3"><div class="small text-muted mb-2">Saved photos (click 🗑 to remove)</div><div class="row g-3" data-existing-inspection-photos>@foreach($returnInspection->photos as $photo)<div class="col-6 col-md-3 position-relative" data-inspection-photo data-photo-id="{{ $photo->id }}"><a href="{{ route('rentals.inspection-photos.show', [$rental, $photo]) }}" target="_blank" rel="noopener"><img src="{{ route('rentals.inspection-photos.show', [$rental, $photo]) }}" alt="{{ $photo->original_name }}" class="crm-full-image crm-full-image--compact"></a><button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 mt-1 me-1" data-delete-inspection-photo data-url="{{ route('rentals.inspection-photos.destroy', [$rental, $photo]) }}" aria-label="Delete photo"><i class="bi bi-trash"></i></button></div>@endforeach</div></div>
+                        @endif
                         <div class="agreement-document-picker" data-image-picker tabindex="0" role="button" aria-describedby="returnPhotosHelp">
                             <input type="file" name="photos[]" class="visually-hidden" data-image-input accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
                             <div class="agreement-document-picker-icon"><i class="bi bi-camera"></i></div><div class="agreement-document-picker-copy"><strong data-image-name>Drop photos here or browse <span class="crm-hindi-translation">(तस्वीरें यहाँ छोड़ें या चुनें)</span></strong><span id="returnPhotosHelp">Up to 10 photos; 5 MB each <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें; हर एक 5 MB तक)</span></span></div>
@@ -141,19 +203,19 @@
                                 <div class="col-12 col-md-3"><label class="form-label crm-form-label">Type <span class="crm-hindi-translation">(प्रकार)</span></label><select name="charges[0][charge_type]" class="form-select crm-form-control"><option value="" selected disabled>Select type (प्रकार चुनें)</option><option value="damage">Damage (नुकसान)</option><option value="fuel">Fuel (ईंधन)</option><option value="cleaning">Cleaning (सफ़ाई)</option><option value="traffic_fine">Traffic fine (जुर्माना)</option><option value="other">Other (अन्य)</option></select></div>
                                 <div class="col-12 col-md-6"><label class="form-label crm-form-label">Description <span class="crm-hindi-translation">(विवरण)</span></label><input type="text" name="charges[0][description]" class="form-control crm-form-control" maxlength="255"></div>
                                 <div class="col-8 col-md-2"><label class="form-label crm-form-label">Amount (₹) <span class="crm-hindi-translation">(राशि)</span></label><input type="number" name="charges[0][amount]" class="form-control crm-form-control" min="0.01" step="0.01"></div>
-                                <div class="col-4 col-md-1"><button type="button" class="btn btn-outline-danger" data-remove-rental-charge aria-label="Remove charge / शुल्क हटाएँ" title="Remove charge"><i class="bi bi-trash" aria-hidden="true"></i></button></div>
+                                <div class="col-4 col-md-1"><label class="form-label crm-form-label">&nbsp;</label><button type="button" class="btn btn-outline-danger" data-remove-rental-charge aria-label="Remove charge / शुल्क हटाएँ" title="Remove charge"><i class="bi bi-trash" aria-hidden="true"></i></button></div>
                             </div>
                         </div>
                         <template data-rental-charge-template><div class="row g-2 align-items-end mb-2 rental-charge-row">
                             <div class="col-12 col-md-3"><label class="form-label crm-form-label">Type <span class="crm-hindi-translation">(प्रकार)</span></label><select name="charges[__INDEX__][charge_type]" class="form-select crm-form-control"><option value="" selected disabled>Select type (प्रकार चुनें)</option><option value="damage">Damage (नुकसान)</option><option value="fuel">Fuel (ईंधन)</option><option value="cleaning">Cleaning (सफ़ाई)</option><option value="traffic_fine">Traffic fine (जुर्माना)</option><option value="other">Other (अन्य)</option></select></div>
                             <div class="col-12 col-md-6"><label class="form-label crm-form-label">Description <span class="crm-hindi-translation">(विवरण)</span></label><input type="text" name="charges[__INDEX__][description]" class="form-control crm-form-control" maxlength="255"></div>
                             <div class="col-8 col-md-2"><label class="form-label crm-form-label">Amount (₹) <span class="crm-hindi-translation">(राशि)</span></label><input type="number" name="charges[__INDEX__][amount]" class="form-control crm-form-control" min="0.01" step="0.01"></div>
-                            <div class="col-4 col-md-1"><button type="button" class="btn btn-outline-danger" data-remove-rental-charge aria-label="Remove charge / शुल्क हटाएँ" title="Remove charge"><i class="bi bi-trash" aria-hidden="true"></i></button></div>
+                            <div class="col-4 col-md-1"><label class="form-label crm-form-label">&nbsp;</label><button type="button" class="btn btn-outline-danger" data-remove-rental-charge aria-label="Remove charge / शुल्क हटाएँ" title="Remove charge"><i class="bi bi-trash" aria-hidden="true"></i></button></div>
                         </div></template>
                         <div class="small text-muted mt-2">Estimated late fee: <strong data-late-fee-preview>₹0.00</strong></div>
                     </div>
                 </div>
-                <div class="crm-form-actions mt-4"><button type="submit" class="btn crm-primary-btn"><i class="bi bi-check2-circle me-1"></i>Complete Return & Settle <span class="crm-hindi-translation">(वापसी पूरी करें और हिसाब निपटाएँ)</span></button></div>
+                <div class="crm-form-actions mt-4"><button type="submit" class="btn crm-primary-btn"><i class="bi bi-check2-circle me-1"></i>{{ $editingReturn ? 'Update Return Inspection' : 'Complete Return & Settle' }} <span class="crm-hindi-translation">({{ $editingReturn ? 'वापसी जाँच अपडेट करें' : 'वापसी पूरी करें और हिसाब निपटाएँ' }})</span></button></div>
             </form>
         </div>
     @endif
@@ -169,13 +231,13 @@
                 @if($inspection->phase === 'return' && $travelledDistance !== null)<div class="col-md-3"><strong>Travelled Distance <span class="crm-hindi-translation">(चली दूरी)</span>:</strong><div>{{ number_format($travelledDistance, 1) }} km</div></div>@endif
                 <div class="col-md-6"><strong>Exterior / Interior <span class="crm-hindi-translation">(बाहरी / अंदरूनी स्थिति)</span>:</strong><div>{{ $inspection->exterior_condition ?: '—' }} / {{ $inspection->interior_condition ?: '—' }}</div></div>
                 <div class="col-md-6"><strong>Damage Notes <span class="crm-hindi-translation">(नुकसान का विवरण)</span>:</strong><div>{{ $inspection->damage_notes ?: '—' }}</div></div>
-                <div class="col-12"><strong>Accessories <span class="crm-hindi-translation">(सामान)</span>:</strong><div>{{ $inspection->accessories ? implode(', ', $inspection->accessories) : '—' }}</div></div>
+                <div class="col-12"><strong>Accessories <span class="crm-hindi-translation">(सामान)</span>:</strong><div>{{ $inspection->accessories ? implode(', ', array_map(fn ($key) => $inspectionAccessories[$key] ?? $key, $inspection->accessories)) : '—' }}</div></div>
             </div>
             @if($inspection->photos->isNotEmpty())
                 <div class="row g-3">@foreach($inspection->photos as $photo)<div class="col-6 col-md-3"><a href="{{ route('rentals.inspection-photos.show', [$rental, $photo]) }}" target="_blank" rel="noopener"><img src="{{ route('rentals.inspection-photos.show', [$rental, $photo]) }}" alt="{{ $photo->original_name }}" class="crm-full-image crm-full-image--compact"></a></div>@endforeach</div>
             @endif
             @if($inspection->charges->isNotEmpty())
-                <div class="table-responsive mt-3"><table class="table table-sm mb-0"><thead><tr><th>Charge <span class="crm-hindi-translation">(शुल्क)</span></th><th>Description <span class="crm-hindi-translation">(विवरण)</span></th><th class="text-end">Amount (₹)</th></tr></thead><tbody>@foreach($inspection->charges as $charge)<tr><td>{{ ucfirst(str_replace('_', ' ', $charge->charge_type)) }}</td><td>{{ $charge->description }}</td><td class="text-end">₹{{ number_format((float) $charge->amount, 2) }}</td></tr>@endforeach</tbody></table></div>
+                <div class="mt-3"><div class="small fw-semibold mb-2">Additional Charges <span class="crm-hindi-translation">(अतिरिक्त शुल्क)</span></div><div class="table-responsive"><table class="table table-sm table-bordered align-middle mb-0"><thead class="table-light"><tr><th>Charge <span class="crm-hindi-translation">(शुल्क)</span></th><th>Description <span class="crm-hindi-translation">(विवरण)</span></th><th class="text-end">Amount (₹)</th></tr></thead><tbody>@foreach($inspection->charges as $charge)<tr><td>{{ ucfirst(str_replace('_', ' ', $charge->charge_type)) }}</td><td>{{ $charge->description ?: '—' }}</td><td class="text-end">₹{{ number_format((float) $charge->amount, 2) }}</td></tr>@endforeach</tbody></table></div></div>
             @endif
         </div>
     @endforeach
@@ -251,6 +313,18 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || @json(csrf_token());
+
+    function cleanupEditParams(url) {
+        try {
+            const u = new URL(url, window.location.origin);
+            ['edit'].forEach(function (p) { u.searchParams.delete(p); });
+            return u.toString();
+        } catch (_) {
+            return url;
+        }
+    }
+
     const inspectionForms = document.querySelectorAll('[data-inspection-form]');
 
     inspectionForms.forEach(function (form) {
@@ -263,12 +337,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 const response = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: new FormData(form) });
                 const data = await response.json();
                 if (!response.ok) throw new Error(Object.values(data.errors || {}).flat()[0] || data.message || 'Unable to save inspection.');
-                const refreshed = await fetch(window.location.href, { headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' } });
+                const cleanHref = cleanupEditParams(window.location.href);
+                const refreshed = await fetch(cleanHref, { headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' } });
                 const html = await refreshed.text();
                 const parsed = new DOMParser().parseFromString(html, 'text/html');
                 const updatedMain = parsed.querySelector('.crm-main');
                 const currentMain = document.querySelector('.crm-main');
                 if (updatedMain && currentMain) currentMain.replaceWith(updatedMain);
+                if (history.replaceState && cleanHref !== window.location.href) {
+                    history.replaceState(null, '', cleanHref);
+                }
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } catch (error) {
                 let notice = form.querySelector('[data-inspection-error]');
@@ -278,6 +356,32 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (submitButton) { submitButton.disabled = false; submitButton.innerHTML = originalLabel; }
             }
         });
+    });
+
+    document.addEventListener('click', async function (event) {
+        const deleteBtn = event.target.closest('[data-delete-inspection-photo]');
+        if (!deleteBtn) return;
+        event.preventDefault();
+        const url = deleteBtn.dataset.url;
+        if (!url) return;
+        if (!confirm('Delete this inspection photo? This cannot be undone.')) return;
+        const wrapper = deleteBtn.closest('[data-inspection-photo]');
+        const originalHTML = deleteBtn.innerHTML;
+        deleteBtn.disabled = true;
+        deleteBtn.innerHTML = '<i class="bi bi-hourglass-split"></i>';
+        try {
+            const response = await fetch(url, {
+                method: 'DELETE',
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrfToken, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ _token: csrfToken })
+            });
+            if (!response.ok) throw new Error('Failed to delete photo.');
+            if (wrapper) wrapper.remove();
+        } catch (error) {
+            alert(error.message);
+            deleteBtn.disabled = false;
+            deleteBtn.innerHTML = originalHTML;
+        }
     });
 
     const paymentForm = document.querySelector('[data-rental-payment-form]');

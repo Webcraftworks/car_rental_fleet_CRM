@@ -15,7 +15,13 @@
                 <tr>
                     <td>
                         <div class="crm-user-table-profile">
-                            <div class="crm-table-avatar">{{ strtoupper(substr($customer->name, 0, 1)) }}</div>
+                            @if($customer->profile_photo_path)
+                                <img src="{{ asset('storage/'.$customer->profile_photo_path) }}" alt="{{ $customer->name }}" class="crm-table-avatar" style="object-fit:cover">
+                            @else
+                                <div class="crm-table-avatar" style="background:#e9ecef;color:#6c757d">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                            @endif
                             <div>
                                 <div class="crm-table-user-name">{{ $customer->name }}</div>
                                 <div class="crm-table-user-id">#{{ $customer->id }} · {{ $customer->city ?: 'Location not set' }}@if(!$customer->city) <span class="crm-hindi-translation">(स्थान नहीं दिया)</span>@endif</div>

@@ -13,6 +13,7 @@ class Customer extends Model
 
     protected $fillable = [
         'name',
+        'profile_photo_path',
         'email',
         'phone',
         'date_of_birth',
@@ -36,6 +37,13 @@ class Customer extends Model
         'license_issued_at' => 'date',
         'license_expires_at' => 'date',
     ];
+
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        return $this->profile_photo_path
+            ? asset('storage/'.$this->profile_photo_path)
+            : null;
+    }
 
     public function documents(): HasMany
     {

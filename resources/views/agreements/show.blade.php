@@ -12,13 +12,21 @@
             </p>
         </div>
 
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 flex-wrap">
             @can('permission', 'agreements.edit')
                 <a href="{{ route('agreements.edit', $agreement) }}" class="btn crm-secondary-btn">
                     <i class="bi bi-pencil me-1"></i>
                     Edit <span class="crm-hindi-translation">(बदलें)</span>
                 </a>
             @endcan
+            @if($agreement->vehicle_id)
+                @can('permission', 'agreements.view')
+                    <a href="{{ route('vehicle-inspections.show', [$agreement->vehicle_id, 'onboarding']) }}" class="btn crm-secondary-btn">
+                        <i class="bi bi-clipboard-check me-1"></i>
+                        Car Inspection <span class="crm-hindi-translation">(गाड़ी जाँच)</span>
+                    </a>
+                @endcan
+            @endif
             <a href="{{ route('agreements.index') }}" class="btn crm-primary-btn">
                 <i class="bi bi-arrow-left me-1"></i>
                 Back <span class="crm-hindi-translation">(वापस)</span>

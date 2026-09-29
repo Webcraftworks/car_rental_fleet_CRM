@@ -41,6 +41,8 @@ class UpdateCustomerRequest extends FormRequest
             'documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
             'delete_documents' => ['nullable', 'array', 'max:100'],
             'delete_documents.*' => ['integer', 'distinct', Rule::exists('customer_documents', 'id')->where('customer_id', $customerId)],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'delete_profile_photo' => ['nullable', 'boolean'],
         ];
     }
 }
