@@ -57,7 +57,7 @@
                 <div class="dropdown crm-nav-dropdown">
                     <button
                         type="button"
-                        class="crm-nav-link dropdown-toggle {{ request()->routeIs('owners.*', 'vehicles.*', 'agreements.*') ? 'active' : '' }}"
+                        class="crm-nav-link dropdown-toggle {{ request()->routeIs('owners.*', 'vehicles.*', 'agreements.*', 'agreement-bills.*') ? 'active' : '' }}"
                         data-bs-toggle="dropdown"
                         aria-expanded="false"
                     >
@@ -316,11 +316,11 @@
                 </div>
             @endif
 
-            @if(auth()->check() && (auth()->user()->can('permission', 'owners.view') || auth()->user()->can('permission', 'vehicles.view') || auth()->user()->can('permission', 'agreements.view')))
+            @if(auth()->check() && (auth()->user()->can('permission', 'owners.view') || auth()->user()->can('permission', 'vehicles.view') || auth()->user()->can('permission', 'agreements.view') || auth()->user()->can('permission', 'agreement-bills.view')))
                 <div class="dropdown crm-mobile-nav-group">
                     <button
                         type="button"
-                        class="crm-mobile-nav-link dropdown-toggle {{ request()->routeIs('owners.*', 'vehicles.*', 'agreements.*') ? 'active' : '' }}"
+                        class="crm-mobile-nav-link dropdown-toggle {{ request()->routeIs('owners.*', 'vehicles.*', 'agreements.*', 'agreement-bills.*') ? 'active' : '' }}"
                         data-bs-toggle="dropdown"
                         aria-expanded="false"
                     >
@@ -336,6 +336,9 @@
                         @endcan
                         @can('permission', 'agreements.view')
                             <a class="dropdown-item {{ request()->routeIs('agreements.*') ? 'active' : '' }}" href="{{ route('agreements.index') }}"><i class="bi bi-file-earmark-text"></i>Agreements <span class="crm-hindi-translation">(समझौते)</span></a>
+                        @endcan
+                        @can('permission', 'agreement-bills.view')
+                            <a class="dropdown-item {{ request()->routeIs('agreement-bills.*') ? 'active' : '' }}" href="{{ route('agreement-bills.index') }}"><i class="bi bi-receipt"></i>Agreement Bills <span class="crm-hindi-translation">(समझौता बिल)</span></a>
                         @endcan
                         @can('permission', 'agreements.view')
                             <a class="dropdown-item {{ request()->routeIs('vehicle-inspections.*') ? 'active' : '' }}" href="{{ route('vehicle-inspections.index') }}"><i class="bi bi-clipboard-check"></i>Car Inspection <span class="crm-hindi-translation">(गाड़ी जाँच)</span></a>

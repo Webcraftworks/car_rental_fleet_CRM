@@ -51,7 +51,11 @@ class AgreementController extends Controller
         );
 
         $query = Agreement::query()
-            ->with(['owner:id,name']);
+            ->select([
+                'id', 'agreement_series', 'owner_id', 'vehicle_reference', 'vehicle_id',
+                'start_date', 'end_date', 'monthly_rent', 'status',
+            ])
+            ->with(['owner:id,name,email']);
 
         $search = trim((string) $request->input('search', ''));
         if ($search !== '') {
@@ -77,12 +81,12 @@ class AgreementController extends Controller
 
         $dateFrom = $request->input('date_from');
         if ($dateFrom !== null && $dateFrom !== '') {
-            $query->whereDate('start_date', '>=', $dateFrom);
+            $query->where('start_date', '>=', $dateFrom);
         }
 
         $dateTo = $request->input('date_to');
         if ($dateTo !== null && $dateTo !== '') {
-            $query->whereDate('end_date', '<=', $dateTo);
+            $query->where('end_date', '<=', $dateTo);
         }
 
         $perPage = (int) $request->input('per_page', 10);

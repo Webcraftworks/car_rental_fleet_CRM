@@ -33,7 +33,12 @@ class OwnerController extends Controller
             403
         );
 
-        $query = Owner::query()->withCount('vehicles');
+        $query = Owner::query()
+            ->select([
+                'id', 'name', 'owner_series', 'email', 'phone', 'agreement_state',
+                'monthly_payout', 'status',
+            ])
+            ->withCount('vehicles');
 
         $search = trim((string) $request->input('search', ''));
 

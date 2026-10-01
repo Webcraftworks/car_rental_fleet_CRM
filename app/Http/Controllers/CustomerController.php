@@ -29,7 +29,12 @@ class CustomerController extends Controller
     {
         abort_unless($request->user()->can('permission', 'customers.view'), 403);
 
-        $query = Customer::query()->withCount('documents');
+        $query = Customer::query()
+            ->select([
+                'id', 'name', 'city', 'profile_photo_path', 'phone', 'email',
+                'license_number', 'license_expires_at', 'status',
+            ])
+            ->withCount('documents');
         $search = trim((string) $request->input('search', ''));
 
         if ($search !== '') {

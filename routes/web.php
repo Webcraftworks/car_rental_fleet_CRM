@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\WebsiteController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\RentalController;
 use App\Http\Controllers\RentalPaymentController;
@@ -13,9 +14,11 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\PermissionController;
 
-Route::get('/', function () {
-    return redirect()->route(auth()->check() ? 'dashboard' : 'login');
-});
+Route::get('/', [WebsiteController::class, 'index'])->name('website.home');
+Route::get('/cars', [WebsiteController::class, 'cars'])->name('website.cars');
+Route::get('/about-us', [WebsiteController::class, 'about'])->name('website.about');
+Route::get('/terms-and-conditions', [WebsiteController::class, 'terms'])->name('website.terms');
+Route::get('/privacy-policy', [WebsiteController::class, 'privacy'])->name('website.privacy');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])

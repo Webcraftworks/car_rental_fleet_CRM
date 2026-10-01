@@ -56,7 +56,12 @@ class VehicleController extends Controller
     {
         abort_unless($request->user()->can('permission', 'vehicles.view'), 403);
 
-        $query = Vehicle::query()->with('owner:id,name');
+        $query = Vehicle::query()
+            ->select([
+                'id', 'owner_id', 'name', 'variant', 'category', 'registration_number',
+                'make', 'model', 'year', 'fuel_type', 'monthly_owner_rent', 'status',
+            ])
+            ->with('owner:id,name');
         $search = trim((string) $request->input('search', ''));
 
         if ($search !== '') {

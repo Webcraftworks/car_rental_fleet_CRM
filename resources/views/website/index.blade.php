@@ -9,7 +9,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
-  <link href="assets/css/style.css" rel="stylesheet">
+  <link href="{{ asset('website/assets/css/style.css') }}" rel="stylesheet">
 </head>
 <body>
 
@@ -45,7 +45,7 @@
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
           <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="#cars">Our Cars</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ route('website.cars') }}">Our Cars</a></li>
           <li class="nav-item"><a class="nav-link" href="#why-us">Why Us</a></li>
           <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
           <li class="nav-item"><a class="nav-link" href="#reviews">Reviews</a></li>
@@ -70,8 +70,8 @@
   <!-- Hero -->
   <section class="hero-section">
     <picture>
-      <source media="(max-width: 767px)" srcset="assets/banner-mobile.png">
-      <img class="hero-banner" src="assets/banner-desktop.png" alt="Smart Car Rental">
+      <source media="(max-width: 767px)" srcset="{{ asset('website/assets/banner-mobile.png') }}">
+      <img class="hero-banner" src="{{ asset('website/assets/banner-desktop.png') }}" alt="Smart Car Rental">
     </picture>
     <div class="hero-overlay"></div>
     <div class="hero-content container-fluid">
@@ -96,91 +96,38 @@
     <div class="hero-scroll"><span>SCROLL</span><i class="bi bi-mouse"></i></div>
   </section>
 
-  <!-- Cars -->
+  <!-- Latest available cars -->
   <section class="cars-section section-pad" id="cars">
     <div class="container-fluid px-lg-5">
       <div class="section-heading" data-aos="fade-up">
         <div>
           <div class="mini-label">CHOOSE YOUR RIDE</div>
           <h2>Our <span>Cars &amp; Pricing</span></h2>
-          <p>Choose from our wide range of well-maintained cars for your self-drive journey.</p>
+          <p>Latest available vehicles from our live fleet.</p>
         </div>
-        <div class="pricing-note"><i class="bi bi-car-front-fill"></i> All cars are self-drive &nbsp; | &nbsp; Daily rental &nbsp; | &nbsp; Price on WhatsApp</div>
+        <a class="pricing-note" href="{{ route('website.cars') }}"><i class="bi bi-car-front-fill"></i> View all available cars <i class="bi bi-arrow-up-right"></i></a>
       </div>
 
-      <div class="row g-3 car-grid">
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="zoom-in" data-aos-delay="50">
-          <article class="car-card">
-            <div class="car-image"><img src="assets/banner-desktop.png" alt="Swift"></div>
-            <h3>Swift</h3><div class="price-hidden"><i class="bi bi-eye-slash"></i> Price on WhatsApp</div>
-            <div class="specs"><span><i class="bi bi-people"></i> 5 Seats</span><span><i class="bi bi-fuel-pump"></i> Petrol</span><span><i class="bi bi-gear"></i> Manual</span></div>
-            <button type="button" class="btn btn-card btn-check-price" data-car="Swift"><i class="bi bi-whatsapp me-1"></i> Check Price</button>
-          </article>
+      <div class="public-cars-grid home-featured-cars">
+        @forelse($featuredCars as $vehicle)
+          @include('website.partials.vehicle-card', ['vehicle' => $vehicle])
+        @empty
+          <div class="public-cars-empty">
+            <span><i class="bi bi-car-front"></i></span>
+            <h2>No cars available right now</h2>
+            <p>Check back soon or message us to ask about upcoming availability.</p>
+            <a class="btn btn-maroon" href="#contact">Contact us</a>
+          </div>
+        @endforelse
+      </div>
+
+      <div class="home-cars-cta" data-aos="fade-up">
+        <span class="home-cars-icon"><i class="bi bi-car-front-fill"></i></span>
+        <div>
+          <h3>Explore the full fleet</h3>
+          <p>Browse every available car, daily rate, specification, and photo.</p>
         </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="zoom-in" data-aos-delay="100">
-          <article class="car-card">
-            <div class="car-image"><img src="assets/banner-desktop.png" alt="Baleno"></div>
-            <h3>Baleno</h3><div class="price-hidden"><i class="bi bi-eye-slash"></i> Price on WhatsApp</div>
-            <div class="specs"><span><i class="bi bi-people"></i> 5 Seats</span><span><i class="bi bi-fuel-pump"></i> Petrol</span><span><i class="bi bi-gear"></i> Manual</span></div>
-            <button type="button" class="btn btn-card btn-check-price" data-car="Baleno"><i class="bi bi-whatsapp me-1"></i> Check Price</button>
-          </article>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="zoom-in" data-aos-delay="150">
-          <article class="car-card">
-            <div class="car-image"><img src="assets/banner-desktop.png" alt="Punch"></div>
-            <h3>Punch</h3><div class="price-hidden"><i class="bi bi-eye-slash"></i> Price on WhatsApp</div>
-            <div class="specs"><span><i class="bi bi-people"></i> 5 Seats</span><span><i class="bi bi-fuel-pump"></i> Petrol</span><span><i class="bi bi-gear"></i> Manual</span></div>
-            <button type="button" class="btn btn-card btn-check-price" data-car="Punch"><i class="bi bi-whatsapp me-1"></i> Check Price</button>
-          </article>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="zoom-in" data-aos-delay="200">
-          <article class="car-card">
-            <div class="car-image"><img src="assets/banner-desktop.png" alt="Brezza"></div>
-            <h3>Brezza</h3><div class="price-hidden"><i class="bi bi-eye-slash"></i> Price on WhatsApp</div>
-            <div class="specs"><span><i class="bi bi-people"></i> 5 Seats</span><span><i class="bi bi-fuel-pump"></i> Petrol</span><span><i class="bi bi-gear"></i> Manual</span></div>
-            <button type="button" class="btn btn-card btn-check-price" data-car="Brezza"><i class="bi bi-whatsapp me-1"></i> Check Price</button>
-          </article>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="zoom-in" data-aos-delay="250">
-          <article class="car-card">
-            <div class="car-image"><img src="assets/banner-desktop.png" alt="Venue"></div>
-            <h3>Venue</h3><div class="price-hidden"><i class="bi bi-eye-slash"></i> Price on WhatsApp</div>
-            <div class="specs"><span><i class="bi bi-people"></i> 5 Seats</span><span><i class="bi bi-fuel-pump"></i> Petrol</span><span><i class="bi bi-gear"></i> Manual</span></div>
-            <button type="button" class="btn btn-card btn-check-price" data-car="Venue"><i class="bi bi-whatsapp me-1"></i> Check Price</button>
-          </article>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="zoom-in" data-aos-delay="300">
-          <article class="car-card">
-            <div class="car-image"><img src="assets/banner-desktop.png" alt="Ertiga"></div>
-            <h3>Ertiga</h3><div class="price-hidden"><i class="bi bi-eye-slash"></i> Price on WhatsApp</div>
-            <div class="specs"><span><i class="bi bi-people"></i> 7 Seats</span><span><i class="bi bi-fuel-pump"></i> Petrol</span><span><i class="bi bi-gear"></i> Manual</span></div>
-            <button type="button" class="btn btn-card btn-check-price" data-car="Ertiga"><i class="bi bi-whatsapp me-1"></i> Check Price</button>
-          </article>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="zoom-in" data-aos-delay="350">
-          <article class="car-card">
-            <div class="car-image"><img src="assets/banner-desktop.png" alt="Thar Roxx"></div>
-            <h3>Thar Roxx</h3><div class="price-hidden"><i class="bi bi-eye-slash"></i> Price on WhatsApp</div>
-            <div class="specs"><span><i class="bi bi-people"></i> 5 Seats</span><span><i class="bi bi-fuel-pump"></i> Diesel</span><span><i class="bi bi-gear"></i> Manual</span></div>
-            <button type="button" class="btn btn-card btn-check-price" data-car="Thar Roxx"><i class="bi bi-whatsapp me-1"></i> Check Price</button>
-          </article>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="zoom-in" data-aos-delay="400">
-          <article class="car-card">
-            <div class="car-image"><img src="assets/banner-desktop.png" alt="Scorpio N"></div>
-            <h3>Scorpio N</h3><div class="price-hidden"><i class="bi bi-eye-slash"></i> Price on WhatsApp</div>
-            <div class="specs"><span><i class="bi bi-people"></i> 7 Seats</span><span><i class="bi bi-fuel-pump"></i> Diesel</span><span><i class="bi bi-gear"></i> Manual</span></div>
-            <button type="button" class="btn btn-card btn-check-price" data-car="Scorpio N"><i class="bi bi-whatsapp me-1"></i> Check Price</button>
-          </article>
-        </div>
-        <div class="col-6 col-md-4 col-lg-3 col-xl-2" data-aos="zoom-in" data-aos-delay="450">
-          <article class="car-card">
-            <div class="car-image"><img src="assets/banner-desktop.png" alt="Tiago"></div>
-            <h3>Tiago</h3><div class="price-hidden"><i class="bi bi-eye-slash"></i> Price on WhatsApp</div>
-            <div class="specs"><span><i class="bi bi-people"></i> 5 Seats</span><span><i class="bi bi-fuel-pump"></i> Petrol</span><span><i class="bi bi-gear"></i> Manual</span></div>
-            <button type="button" class="btn btn-card btn-check-price" data-car="Tiago"><i class="bi bi-whatsapp me-1"></i> Check Price</button>
-          </article>
-        </div>
+        <a href="{{ route('website.cars') }}" class="btn btn-maroon">View all cars <i class="bi bi-arrow-right ms-1"></i></a>
       </div>
     </div>
   </section>
@@ -326,11 +273,11 @@
         <a class="brand footer-brand" href="#home"><span class="brand-icon"><i class="bi bi-car-front-fill"></i></span><span><b>SMART</b><small>CAR RENTAL</small></span></a>
         <p class="footer-copy">Self Drive. More Freedom.<br>Premium cars, flexible plans and dependable support.</p>
       </div>
-      <div class="col-6 col-lg-2"><h5>Quick Links</h5><a href="#home">Home</a><a href="#cars">Our Cars</a><a href="#why-us">Why Us</a><a href="#how-it-works">How It Works</a></div>
-      <div class="col-6 col-lg-3"><h5>Contact Us</h5><a href="tel:++91 78276 212249"><i class="bi bi-telephone"></i> +91 78276 212249</a><a href="mailto:info@smartcarrental.in"><i class="bi bi-envelope"></i> info@smartcarrental.in</a><span><i class="bi bi-geo-alt"></i> Delhi, India</span></div>
-      <div class="col-lg-3"><h5>Follow Us</h5><div class="socials"><a href="#"><i class="bi bi-instagram"></i></a><a href="#"><i class="bi bi-facebook"></i></a><a href="#"><i class="bi bi-youtube"></i></a><a href="#"><i class="bi bi-linkedin"></i></a></div></div>
+      <div class="col-6 col-lg-2"><h5>Explore</h5><a href="{{ route('website.home') }}">Home</a><a href="{{ route('website.cars') }}">Our Cars</a><a href="#how-it-works">How It Works</a><a href="#faqs">FAQs</a></div>
+      <div class="col-6 col-lg-2"><h5>Information</h5><a href="{{ route('website.about') }}">About Us</a><a href="{{ route('website.terms') }}">Terms &amp; Conditions</a><a href="{{ route('website.privacy') }}">Privacy Policy</a><a href="#contact">Contact Us</a></div>
+      <div class="col-12 col-lg-4"><h5>Contact Us</h5><a href="tel:+9178276212249"><i class="bi bi-telephone"></i> +91 78276 212249</a><a href="mailto:info@smartcarrental.in"><i class="bi bi-envelope"></i> info@smartcarrental.in</a><span><i class="bi bi-geo-alt"></i> Delhi, India</span></div>
     </div>
-    <div class="footer-bottom"><span>© 2026 Smart Car Rental. All Rights Reserved.</span><span>Self Drive. More Freedom.</span></div>
+    <div class="footer-bottom"><span>© {{ date('Y') }} Smart Car Rental. All Rights Reserved.</span><span>Self Drive. More Freedom.</span></div>
   </div>
 </footer>
 
@@ -345,6 +292,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
-<script src="assets/js/main.js"></script>
+<script src="{{ asset('website/assets/js/main.js') }}"></script>
 </body>
 </html>

@@ -39,7 +39,12 @@ class RentalController extends Controller
     {
         abort_unless($request->user()->can('permission', 'rentals.view'), 403);
 
-        $query = Rental::query()->with(['customer:id,name,phone', 'vehicle:id,name,registration_number']);
+        $query = Rental::query()
+            ->select([
+                'id', 'rental_number', 'rental_type', 'customer_id', 'vehicle_id',
+                'starts_at', 'expected_return_at', 'total_amount', 'balance_amount', 'status',
+            ])
+            ->with(['customer:id,name,phone', 'vehicle:id,name,registration_number']);
         $search = trim((string) $request->input('search', ''));
 
         if ($search !== '') {
@@ -59,14 +64,19 @@ class RentalController extends Controller
         }
 
         $schedule = $request->input('schedule');
+        $todayStart = today();
+        $tomorrowStart = $todayStart->copy()->addDay();
+
         if ($schedule === 'active') {
             $query->whereIn('status', ['ongoing', 'extended', 'overdue']);
         } elseif ($schedule === 'today_pickup') {
             $query->whereIn('status', ['confirmed', 'ongoing'])
-                ->whereDate('starts_at', today());
+                ->where('starts_at', '>=', $todayStart)
+                ->where('starts_at', '<', $tomorrowStart);
         } elseif ($schedule === 'today_return') {
             $query->whereIn('status', ['ongoing', 'extended', 'overdue'])
-                ->whereDate('expected_return_at', today());
+                ->where('expected_return_at', '>=', $todayStart)
+                ->where('expected_return_at', '<', $tomorrowStart);
         }
 
         $perPage = (int) $request->input('per_page', 10);
