@@ -169,16 +169,16 @@
                                 <div class="agreement-document-picker-icon"><i class="bi bi-cloud-arrow-up"></i></div>
                                 <div class="agreement-document-picker-copy">
                                     <strong data-agreement-document-name>Drop files here or browse <span class="crm-hindi-translation">(फाइलें यहाँ डालें या चुनें)</span></strong>
-                                    <span id="agreementDocumentHelp">Up to 10 files; PDF, DOC, DOCX, JPG or PNG; 10 MB each <span class="crm-hindi-translation">(10 फाइलें तक, हर फाइल अधिकतम 10 MB)</span></span>
+                                    <small id="agreementDocumentHelp">Up to 10 files; images up to 1 MB, other files up to 5 MB <span class="crm-hindi-translation">(अधिकतम 10 फ़ाइलें; तस्वीर 1 MB, अन्य फ़ाइल 5 MB तक)</span></small>
                                 </div>
                                 <button type="button" class="btn crm-secondary-btn btn-sm" data-agreement-document-browse>
                                     <i class="bi bi-folder2-open me-1"></i>Browse <span class="crm-hindi-translation">(फाइल चुनें)</span>
                                 </button>
                             </div>
-                            @if($errors->has('documents') || $errors->has('documents.0'))
-                                <div class="invalid-feedback d-block" id="error-documents">{{ $errors->first('documents') ?: $errors->first('documents.0') }}</div>
+                            @if($errors->has('documents') || $errors->has('documents.*'))
+                                <small class="invalid-feedback d-block" id="error-documents">{{ $errors->first('documents') ?: $errors->first('documents.*') }}</small>
                             @endif
-                            <div class="small text-danger mt-2 d-none" data-agreement-document-error role="alert"></div>
+                            <small class="small text-danger mt-2 d-none" data-agreement-document-error role="alert"></small>
                             <div class="agreement-document-preview mt-3 d-none" data-agreement-document-preview aria-live="polite"></div>
                             @if($agreement?->document_path || $agreement?->documents?->isNotEmpty())
                                 <div class="mt-3" data-agreement-existing-document>

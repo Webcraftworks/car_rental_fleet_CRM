@@ -313,13 +313,16 @@
                         <div class="agreement-document-picker-icon"><i class="bi bi-camera"></i></div>
                         <div class="agreement-document-picker-copy">
                             <strong data-image-name>Drop photos here or browse <span class="crm-hindi-translation">(तस्वीरें यहाँ छोड़ें या चुनें)</span></strong>
-                            <span id="viPhotosHelp">Up to 10 photos; 5 MB each <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें; हर एक 5 MB तक)</span></span>
+                            <small id="viPhotosHelp">Up to 10 photos; 1 MB each <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें; हर एक 1 MB तक)</span></small>
                         </div>
                         <button type="button" class="btn crm-secondary-btn btn-sm" data-image-browse>
                             <i class="bi bi-folder2-open me-1"></i>Browse <span class="crm-hindi-translation">(चुनें)</span>
                         </button>
                     </div>
-                    <div class="small text-danger mt-2 d-none" data-image-error role="alert"></div>
+                    @if($errors->has('photos.*'))
+                        <small class="invalid-feedback d-block mt-2">{{ $errors->first('photos.*') }}</small>
+                    @endif
+                    <small class="small text-danger mt-2 d-none" data-image-error role="alert"></small>
                     <div class="agreement-document-preview agreement-document-preview-grid mt-3 d-none" data-image-preview aria-live="polite"></div>
                 </div>
 

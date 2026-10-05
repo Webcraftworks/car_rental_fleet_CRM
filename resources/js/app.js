@@ -163,7 +163,7 @@
                     const allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
                     const invalidFile = files.find(function (file) {
                         const extension = file.name.split('.').pop().toLowerCase();
-                        return !allowedExtensions.includes(extension) || file.size > 5 * 1024 * 1024;
+                        return !allowedExtensions.includes(extension) || file.size > 1 * 1024 * 1024;
                     });
 
                     if (files.length > 10 || invalidFile) {
@@ -172,7 +172,7 @@
                             ? 'Choose up to 10 images.'
                             : !allowedExtensions.includes(extension)
                                 ? 'Choose JPG, PNG, or WebP images only.'
-                                : 'Each image must be 5 MB or smaller.';
+                                : 'Each image must be 1 MB or smaller.';
                         error.classList.remove('d-none');
                         input.value = '';
                         fileName.textContent = 'Drop images here or browse';
@@ -313,10 +313,12 @@
                     }
 
                     const extension = file.name.split('.').pop().toLowerCase();
-                    if (!['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(extension) || file.size > 10 * 1024 * 1024) {
+                    const isImage = ['jpg', 'jpeg', 'png', 'webp'].includes(extension);
+                    const maxBytes = (isImage ? 1 : 5) * 1024 * 1024;
+                    if (!['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(extension) || file.size > maxBytes) {
                         error.textContent = !['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(extension)
                             ? 'Choose a PDF or image file.'
-                            : 'The file must be 10 MB or smaller.';
+                            : isImage ? 'Images must be 1 MB or smaller.' : 'Files must be 5 MB or smaller.';
                         error.classList.remove('d-none');
                         input.value = '';
                         fileName.textContent = 'Drop file here or browse';
@@ -533,14 +535,17 @@
 
                     const invalidFile = files.find(function (file) {
                         const extension = file.name.split('.').pop().toLowerCase();
-                        return !allowedExtensions.includes(extension) || file.size > 10 * 1024 * 1024;
+                        const isImage = ['jpg', 'jpeg', 'png'].includes(extension);
+                        return !allowedExtensions.includes(extension) || file.size > (isImage ? 1 : 5) * 1024 * 1024;
                     });
 
                     if (invalidFile) {
                         const extension = invalidFile.name.split('.').pop().toLowerCase();
                         error.textContent = !allowedExtensions.includes(extension)
                             ? 'Choose PDF, DOC, DOCX, JPG, or PNG files only.'
-                            : 'Each selected file must be 10 MB or smaller.';
+                            : ['jpg', 'jpeg', 'png'].includes(extension)
+                                ? 'Images must be 1 MB or smaller.'
+                                : 'Files must be 5 MB or smaller.';
                         error.classList.remove('d-none');
                         input.value = '';
                         return;

@@ -75,7 +75,7 @@
                         <div class="crm-form-section-icon"><i class="bi bi-images"></i></div>
                         <div>
                             <h5>Owner Photos <span class="crm-hindi-translation">(मालिक की तस्वीरें)</span></h5>
-                            <p>Upload up to 10 JPG, PNG, or WebP photos, up to 5 MB each. <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें अपलोड करें; हर तस्वीर 5 MB तक हो सकती है।)</span></p>
+                            <p>Upload up to 10 JPG, PNG, or WebP photos, up to 1 MB each. <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें अपलोड करें; हर तस्वीर 1 MB तक हो सकती है।)</span></p>
                         </div>
                     </div>
 
@@ -84,16 +84,16 @@
                         <div class="agreement-document-picker-icon"><i class="bi bi-cloud-arrow-up"></i></div>
                         <div class="agreement-document-picker-copy">
                             <strong data-image-name>Drop photos here or browse <span class="crm-hindi-translation">(तस्वीरें यहाँ डालें या चुनें)</span></strong>
-                            <span id="ownerImageHelp">Up to 10 photos; JPG, PNG or WebP; 5 MB each <span class="crm-hindi-translation">(10 तस्वीरें तक, हर तस्वीर अधिकतम 5 MB)</span></span>
+                            <small id="ownerImageHelp">Up to 10 photos; JPG, PNG or WebP; 1 MB each <span class="crm-hindi-translation">(10 तस्वीरें तक, हर तस्वीर अधिकतम 1 MB)</span></small>
                         </div>
                         <button type="button" class="btn crm-secondary-btn btn-sm" data-image-browse>
                             <i class="bi bi-folder2-open me-1"></i>Browse <span class="crm-hindi-translation">(तस्वीरें चुनें)</span>
                         </button>
                     </div>
-                    @if($errors->has('images') || $errors->has('images.0'))
-                        <div class="invalid-feedback d-block mt-2">{{ $errors->first('images') ?: $errors->first('images.0') }}</div>
+                    @if($errors->has('images') || $errors->has('images.*'))
+                        <small class="invalid-feedback d-block mt-2">{{ $errors->first('images') ?: $errors->first('images.*') }}</small>
                     @endif
-                    <div class="small text-danger mt-2 d-none" data-image-error role="alert"></div>
+                    <small class="small text-danger mt-2 d-none" data-image-error role="alert"></small>
                     <div class="agreement-document-preview agreement-document-preview-grid mt-3 d-none" data-image-preview aria-live="polite"></div>
 
                     @if($isEdit && $owner->images->isNotEmpty())

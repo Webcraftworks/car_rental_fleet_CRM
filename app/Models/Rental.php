@@ -12,6 +12,17 @@ class Rental extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public function getTotalIncludedKmAttribute(): ?float
+    {
+        if ($this->km_limit_per_day === null || ! $this->starts_at || ! $this->expected_return_at) {
+            return null;
+        }
+
+        $rentalDays = max(1, (int) ceil($this->starts_at->diffInSeconds($this->expected_return_at) / 86400));
+
+        return round((float) $this->km_limit_per_day * $rentalDays, 2);
+    }
+
     protected $fillable = [
         'rental_number',
         'invoice_number',
@@ -32,11 +43,15 @@ class Rental extends Model
         'tax_amount',
         'security_deposit',
         'late_fee_per_day',
+        'km_limit_per_day',
         'advance_paid',
         'total_amount',
         'balance_amount',
         'status',
         'terms',
+        'terms_document_path',
+        'terms_document_name',
+        'terms_document_mime',
         'notes',
     ];
 
@@ -52,6 +67,7 @@ class Rental extends Model
         'tax_amount' => 'decimal:2',
         'security_deposit' => 'decimal:2',
         'late_fee_per_day' => 'decimal:2',
+        'km_limit_per_day' => 'decimal:2',
         'advance_paid' => 'decimal:2',
         'total_amount' => 'decimal:2',
         'balance_amount' => 'decimal:2',

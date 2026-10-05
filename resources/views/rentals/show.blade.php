@@ -71,6 +71,10 @@
                     <div class="col-md-6"><strong>Expected Return <span class="crm-hindi-translation">(अपेक्षित वापसी)</span>:</strong><div>{{ $crmFormatDate($rental->expected_return_at, true, 'M d, Y H:i') }}</div></div>
                     <div class="col-md-6"><strong>Actual Return <span class="crm-hindi-translation">(वास्तविक वापसी)</span>:</strong><div>{{ $crmFormatDate($rental->actual_return_at, true, 'M d, Y H:i') ?? 'Not returned yet' }}</div></div>
                     <div class="col-md-6"><strong>Billable Units <span class="crm-hindi-translation">(किराये की इकाइयाँ)</span>:</strong><div>{{ $rental->billable_units }}</div></div>
+                    @if($rental->km_limit_per_day !== null)
+                        <div class="col-md-6"><strong>Included KM per Day:</strong><div>{{ number_format((float) $rental->km_limit_per_day, 2) }} km</div></div>
+                        <div class="col-md-6"><strong>Total Included KM:</strong><div>{{ number_format((float) $rental->total_included_km, 2) }} km for {{ max(1, (int) ceil($rental->starts_at->diffInSeconds($rental->expected_return_at) / 86400)) }} days</div></div>
+                    @endif
                     <div class="col-md-6"><strong>Pickup Location <span class="crm-hindi-translation">(पिकअप स्थान)</span>:</strong><div>{{ $rental->pickup_location ?: 'Not set' }}</div></div>
                     <div class="col-md-6"><strong>Return Location <span class="crm-hindi-translation">(वापसी स्थान)</span>:</strong><div>{{ $rental->dropoff_location ?: 'Not set' }}</div></div>
                 </div>
@@ -127,6 +131,18 @@
         </div>
     </div>
 
+    @if($rental->terms || $rental->terms_document_path)
+        <div class="crm-card crm-animate-fade-up p-4 mt-4">
+            <h5 class="fw-bold mb-3">Terms & Conditions</h5>
+            @if($rental->terms)<p class="mb-3">{{ $rental->terms }}</p>@endif
+            @if($rental->terms_document_path)
+                <a href="{{ route('rentals.terms-document', $rental) }}" target="_blank" rel="noopener" class="btn crm-secondary-btn">
+                    <i class="bi bi-file-earmark-text me-1"></i>{{ $rental->terms_document_name ?: 'Open terms document' }}
+                </a>
+            @endif
+        </div>
+    @endif
+
     @if($errors->any())
         <div class="alert alert-danger crm-alert mt-4" role="alert">
             <strong>Please fix the inspection details:</strong> <span class="crm-hindi-translation">(कृपया जाँच की जानकारी ठीक करें:)</span>
@@ -155,10 +171,11 @@
                         @endif
                         <div class="agreement-document-picker" data-image-picker tabindex="0" role="button" aria-describedby="pickupPhotosHelp">
                             <input type="file" name="photos[]" class="visually-hidden" data-image-input accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
-                            <div class="agreement-document-picker-icon"><i class="bi bi-camera"></i></div><div class="agreement-document-picker-copy"><strong data-image-name>Drop photos here or browse <span class="crm-hindi-translation">(तस्वीरें यहाँ छोड़ें या चुनें)</span></strong><span id="pickupPhotosHelp">Up to 10 photos; 5 MB each <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें; हर एक 5 MB तक)</span></span></div>
+                            <div class="agreement-document-picker-icon"><i class="bi bi-camera"></i></div><div class="agreement-document-picker-copy"><strong data-image-name>Drop photos here or browse <span class="crm-hindi-translation">(तस्वीरें यहाँ छोड़ें या चुनें)</span></strong><small id="pickupPhotosHelp">Up to 10 photos; 1 MB each <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें; हर एक 1 MB तक)</span></small></div>
                             <button type="button" class="btn crm-secondary-btn btn-sm" data-image-browse><i class="bi bi-folder2-open me-1"></i>Browse <span class="crm-hindi-translation">(चुनें)</span></button>
                         </div>
-                        <div class="small text-danger mt-2 d-none" data-image-error role="alert"></div><div class="agreement-document-preview agreement-document-preview-grid mt-3 d-none" data-image-preview aria-live="polite"></div>
+                        @if($errors->has('photos.*'))<small class="invalid-feedback d-block mt-2">{{ $errors->first('photos.*') }}</small>@endif
+                        <small class="small text-danger mt-2 d-none" data-image-error role="alert"></small><div class="agreement-document-preview agreement-document-preview-grid mt-3 d-none" data-image-preview aria-live="polite"></div>
                     </div>
                     <div class="col-md-6"><label class="form-check"><input class="form-check-input" type="checkbox" name="customer_acknowledged" value="1" @checked((bool) $pickupInspection?->customer_acknowledged)><span class="form-check-label">Customer confirmed vehicle condition <span class="crm-hindi-translation">(ग्राहक ने गाड़ी की स्थिति की पुष्टि की)</span></span></label></div>
                     <div class="col-md-6"><label class="form-label crm-form-label" for="pickup_signature">Acknowledgement Name <span class="crm-hindi-translation">(पुष्टि करने वाले का नाम)</span></label><input id="pickup_signature" type="text" name="customer_signature_name" class="form-control crm-form-control" maxlength="255" value="{{ $pickupInspection?->customer_signature_name }}"></div>
@@ -191,10 +208,11 @@
                         @endif
                         <div class="agreement-document-picker" data-image-picker tabindex="0" role="button" aria-describedby="returnPhotosHelp">
                             <input type="file" name="photos[]" class="visually-hidden" data-image-input accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
-                            <div class="agreement-document-picker-icon"><i class="bi bi-camera"></i></div><div class="agreement-document-picker-copy"><strong data-image-name>Drop photos here or browse <span class="crm-hindi-translation">(तस्वीरें यहाँ छोड़ें या चुनें)</span></strong><span id="returnPhotosHelp">Up to 10 photos; 5 MB each <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें; हर एक 5 MB तक)</span></span></div>
+                            <div class="agreement-document-picker-icon"><i class="bi bi-camera"></i></div><div class="agreement-document-picker-copy"><strong data-image-name>Drop photos here or browse <span class="crm-hindi-translation">(तस्वीरें यहाँ छोड़ें या चुनें)</span></strong><small id="returnPhotosHelp">Up to 10 photos; 1 MB each <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें; हर एक 1 MB तक)</span></small></div>
                             <button type="button" class="btn crm-secondary-btn btn-sm" data-image-browse><i class="bi bi-folder2-open me-1"></i>Browse <span class="crm-hindi-translation">(चुनें)</span></button>
                         </div>
-                        <div class="small text-danger mt-2 d-none" data-image-error role="alert"></div><div class="agreement-document-preview agreement-document-preview-grid mt-3 d-none" data-image-preview aria-live="polite"></div>
+                        @if($errors->has('photos.*'))<small class="invalid-feedback d-block mt-2">{{ $errors->first('photos.*') }}</small>@endif
+                        <small class="small text-danger mt-2 d-none" data-image-error role="alert"></small><div class="agreement-document-preview agreement-document-preview-grid mt-3 d-none" data-image-preview aria-live="polite"></div>
                     </div>
                     <div class="col-12">
                         <div class="d-flex align-items-center justify-content-between gap-2 mb-2"><div><strong>Additional Charges ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(अतिरिक्त शुल्क)</span></strong><div class="small text-muted">Late fee is added automatically from the saved daily rate. <span class="crm-hindi-translation">(देरी का शुल्क तय दैनिक दर से अपने-आप जुड़ेगा।)</span></div></div><button type="button" class="btn crm-secondary-btn vehicle-document-add-button" data-add-rental-charge aria-label="Add charge / शुल्क जोड़ें" title="Add charge"><i class="bi bi-plus-lg" aria-hidden="true"></i></button></div>

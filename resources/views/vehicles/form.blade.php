@@ -42,23 +42,23 @@
                 <div class="crm-form-section">
                     <div class="crm-form-section-header">
                         <div class="crm-form-section-icon"><i class="bi bi-images"></i></div>
-                        <div><h5>Vehicle Photos <span class="crm-hindi-translation">(गाड़ी की तस्वीरें)</span></h5><p>Upload up to 10 JPG, PNG, or WebP images, up to 5 MB each. <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें अपलोड करें; हर तस्वीर 5 MB तक हो सकती है।)</span></p></div>
+                        <div><h5>Vehicle Photos <span class="crm-hindi-translation">(गाड़ी की तस्वीरें)</span></h5><p>Upload up to 10 JPG, PNG, or WebP images, up to 1 MB each. <span class="crm-hindi-translation">(अधिकतम 10 तस्वीरें अपलोड करें; हर तस्वीर 1 MB तक हो सकती है।)</span></p></div>
                     </div>
                     <div class="agreement-document-picker" data-image-picker tabindex="0" role="button" aria-describedby="vehicleImageHelp">
                         <input type="file" id="images" name="images[]" class="visually-hidden" data-image-input accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple>
                         <div class="agreement-document-picker-icon"><i class="bi bi-cloud-arrow-up"></i></div>
                         <div class="agreement-document-picker-copy">
                             <strong data-image-name>Drop images here or browse <span class="crm-hindi-translation">(तस्वीरें यहाँ डालें या चुनें)</span></strong>
-                            <span id="vehicleImageHelp">Up to 10 images; JPG, PNG or WebP; 5 MB each <span class="crm-hindi-translation">(10 तस्वीरें तक, हर तस्वीर अधिकतम 5 MB)</span></span>
+                            <small id="vehicleImageHelp">Up to 10 images; JPG, PNG or WebP; 1 MB each <span class="crm-hindi-translation">(10 तस्वीरें तक, हर तस्वीर अधिकतम 1 MB)</span></small>
                         </div>
                         <button type="button" class="btn crm-secondary-btn btn-sm" data-image-browse>
                             <i class="bi bi-folder2-open me-1"></i>Browse <span class="crm-hindi-translation">(तस्वीरें चुनें)</span>
                         </button>
                     </div>
-                    @if($errors->has('images') || $errors->has('images.0'))
-                        <div class="invalid-feedback d-block mt-2" id="error-images">{{ $errors->first('images') ?: $errors->first('images.0') }}</div>
+                    @if($errors->has('images') || $errors->has('images.*'))
+                        <small class="invalid-feedback d-block mt-2" id="error-images">{{ $errors->first('images') ?: $errors->first('images.*') }}</small>
                     @endif
-                    <div class="small text-danger mt-2 d-none" data-image-error role="alert"></div>
+                    <small class="small text-danger mt-2 d-none" data-image-error role="alert"></small>
                     <div class="agreement-document-preview agreement-document-preview-grid mt-3 d-none" data-image-preview aria-live="polite"></div>
                     @if($isEdit && $vehicle->images->isNotEmpty())
                         <div class="row g-3 mt-1">
@@ -111,14 +111,14 @@
                                         <div class="agreement-document-picker-icon"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i></div>
                                         <div class="agreement-document-picker-copy">
                                             <strong data-vehicle-document-name>Drop file here or browse</strong>
-                                            <span>PDF or image, up to 10 MB <span class="crm-hindi-translation">(PDF या तस्वीर, अधिकतम 10 MB)</span></span>
+                                            <small>Images up to 1 MB; other files up to 5 MB <span class="crm-hindi-translation">(तस्वीर 1 MB, अन्य फ़ाइल 5 MB तक)</span></small>
                                         </div>
                                         <button type="button" class="btn crm-secondary-btn btn-sm" data-vehicle-document-browse><i class="bi bi-folder2-open me-1"></i>Browse</button>
                                     </div>
-                                    <div class="small text-danger mt-1 d-none" data-vehicle-document-error role="alert"></div>
+                                    <small class="small text-danger mt-1 d-none" data-vehicle-document-error role="alert"></small>
                                     <div class="vehicle-document-preview mt-2 d-none" data-vehicle-document-preview aria-live="polite"></div>
                                     @error('documents.'.$documentIndex.'.file')
-                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        <small class="invalid-feedback d-block">{{ $message }}</small>
                                     @enderror
                                 </div>
                                 <div class="col-12 col-md-1 d-flex justify-content-end">
@@ -153,11 +153,11 @@
                                     <div class="agreement-document-picker-icon"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i></div>
                                     <div class="agreement-document-picker-copy">
                                         <strong data-vehicle-document-name>Drop file here or browse</strong>
-                                        <span>PDF or image, up to 10 MB <span class="crm-hindi-translation">(PDF या तस्वीर, अधिकतम 10 MB)</span></span>
+                                        <small>Images up to 1 MB; other files up to 5 MB <span class="crm-hindi-translation">(तस्वीर 1 MB, अन्य फ़ाइल 5 MB तक)</span></small>
                                     </div>
                                     <button type="button" class="btn crm-secondary-btn btn-sm" data-vehicle-document-browse><i class="bi bi-folder2-open me-1"></i>Browse</button>
                                 </div>
-                                <div class="small text-danger mt-1 d-none" data-vehicle-document-error role="alert"></div>
+                                <small class="small text-danger mt-1 d-none" data-vehicle-document-error role="alert"></small>
                                 <div class="vehicle-document-preview mt-2 d-none" data-vehicle-document-preview aria-live="polite"></div>
                             </div>
                             <div class="col-12 col-md-1 d-flex justify-content-end">

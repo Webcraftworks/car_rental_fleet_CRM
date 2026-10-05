@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Vehicle;
 
+use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\ValidationException;
 
@@ -50,7 +51,7 @@ class StoreVehicleInspectionRequest extends FormRequest
             'owner_acknowledged' => ['nullable', 'boolean'],
             'owner_signature_name' => ['nullable', 'string', 'max:255'],
             'photos' => ['nullable', 'array', 'max:10'],
-            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', new UploadSizeLimit],
         ];
     }
 }

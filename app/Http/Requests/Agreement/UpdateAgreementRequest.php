@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Agreement;
 
+use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateAgreementRequest extends FormRequest
@@ -25,9 +26,9 @@ class UpdateAgreementRequest extends FormRequest
             'status' => ['nullable', 'in:draft,active,expiring_soon,expired,terminated'],
             'renewal_option' => ['nullable', 'in:none,auto_renewal,manual_review'],
             'terms' => ['nullable', 'string', 'max:20000'],
-            'document' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+            'document' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', new UploadSizeLimit],
             'documents' => ['nullable', 'array', 'max:10'],
-            'documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+            'documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', new UploadSizeLimit],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }

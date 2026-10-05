@@ -139,47 +139,60 @@ class RentalController extends Controller
     public function store(StoreRentalRequest $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validated();
+        $termsDocument = $validated['terms_document'] ?? null;
+        unset($validated['terms_document']);
         $status = $validated['status'] ?? 'draft';
         $vehicle = Vehicle::query()->findOrFail($validated['vehicle_id']);
+        $storedTermsDocumentPath = null;
 
-        $rental = DB::transaction(function () use ($request, $validated, $status, $vehicle) {
-            if ($this->bookingService->reservesVehicle($status)) {
-                $this->bookingService->assertVehicleAvailable($vehicle, $validated['starts_at'], $validated['expected_return_at']);
-            } else {
-                $this->bookingService->assertVehicleOperational($vehicle);
-            }
+        try {
+            $rental = DB::transaction(function () use ($request, $validated, $status, $vehicle, $termsDocument, &$storedTermsDocumentPath) {
+                if ($this->bookingService->reservesVehicle($status)) {
+                    $this->bookingService->assertVehicleAvailable($vehicle, $validated['starts_at'], $validated['expected_return_at']);
+                } else {
+                    $this->bookingService->assertVehicleOperational($vehicle);
+                }
 
-            $amounts = $this->bookingService->calculateAmounts($validated);
-            $rental = Rental::create(array_merge($validated, $amounts, [
-                'rental_number' => null,
-                'status' => $status,
-            ]));
-            $rental->update(['rental_number' => $this->rentalNumberForId($rental->id)]);
-            if ((float) $rental->advance_paid > 0) {
-                $advancePayment = $rental->payments()->create([
+                $amounts = $this->bookingService->calculateAmounts($validated);
+                $rental = Rental::create(array_merge($validated, $amounts, [
+                    'rental_number' => null,
+                    'status' => $status,
+                ]));
+                $rental->update(['rental_number' => $this->rentalNumberForId($rental->id)]);
+                if ($termsDocument instanceof UploadedFile) {
+                    $storedTermsDocumentPath = $this->storeTermsDocument($rental, $termsDocument);
+                }
+                if ((float) $rental->advance_paid > 0) {
+                    $advancePayment = $rental->payments()->create([
+                        'user_id' => $request->user()->id,
+                        'payment_number' => 'TMP-'.Str::uuid(),
+                        'transaction_type' => 'payment',
+                        'category' => 'rental',
+                        'payment_date' => now(),
+                        'amount' => $rental->advance_paid,
+                        'payment_method' => 'other',
+                        'reference' => 'Booking advance',
+                        'notes' => 'Advance recorded during booking creation.',
+                        'status' => 'posted',
+                    ]);
+                    $advancePayment->update(['payment_number' => $this->paymentNumberForId($advancePayment->id)]);
+                }
+                $rental->histories()->create([
                     'user_id' => $request->user()->id,
-                    'payment_number' => 'TMP-'.Str::uuid(),
-                    'transaction_type' => 'payment',
-                    'category' => 'rental',
-                    'payment_date' => now(),
-                    'amount' => $rental->advance_paid,
-                    'payment_method' => 'other',
-                    'reference' => 'Booking advance',
-                    'notes' => 'Advance recorded during booking creation.',
-                    'status' => 'posted',
+                    'event_type' => 'created',
+                    'new_status' => $rental->status,
+                    'message' => 'Rental booking created.',
                 ]);
-                $advancePayment->update(['payment_number' => $this->paymentNumberForId($advancePayment->id)]);
-            }
-            $rental->histories()->create([
-                'user_id' => $request->user()->id,
-                'event_type' => 'created',
-                'new_status' => $rental->status,
-                'message' => 'Rental booking created.',
-            ]);
 
-            $this->bookingService->syncVehicleStatus($vehicle);
-            return $rental;
-        });
+                $this->bookingService->syncVehicleStatus($vehicle);
+                return $rental;
+            });
+        } catch (Throwable $exception) {
+            if ($storedTermsDocumentPath) {
+                Storage::disk('local')->delete($storedTermsDocumentPath);
+            }
+            throw $exception;
+        }
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
@@ -219,13 +232,29 @@ class RentalController extends Controller
         return view('rentals.form', compact('rental', 'customers', 'vehicles') + ['isEdit' => true]);
     }
 
+    public function showTermsDocument(Request $request, Rental $rental): StreamedResponse
+    {
+        abort_unless($request->user()->can('permission', 'rentals.view'), 403);
+        abort_unless($rental->terms_document_path && Storage::disk('local')->exists($rental->terms_document_path), 404);
+
+        return Storage::disk('local')->response(
+            $rental->terms_document_path,
+            $rental->terms_document_name,
+            ['Content-Type' => $rental->terms_document_mime ?? 'application/octet-stream']
+        );
+    }
+
     public function update(UpdateRentalRequest $request, Rental $rental): JsonResponse|RedirectResponse
     {
         $validated = $request->validated();
+        $termsDocument = $validated['terms_document'] ?? null;
+        $deleteTermsDocument = (bool) ($validated['delete_terms_document'] ?? false);
+        unset($validated['terms_document'], $validated['delete_terms_document']);
         $oldStatus = $rental->status;
         $oldVehicle = $rental->vehicle()->firstOrFail();
         $vehicle = Vehicle::query()->findOrFail($validated['vehicle_id']);
         $nextStatus = $validated['status'];
+        $storedTermsDocumentPath = null;
 
         $this->bookingService->assertStatusTransition($oldStatus, $nextStatus);
         if ($oldStatus === 'confirmed' && $nextStatus === 'ongoing') {
@@ -233,44 +262,56 @@ class RentalController extends Controller
                 'status' => 'Start this rental by submitting its pickup inspection.',
             ]);
         }
-        DB::transaction(function () use ($request, $rental, &$validated, $vehicle, $oldVehicle, $oldStatus, $nextStatus) {
-            $lockedRental = Rental::query()->lockForUpdate()->findOrFail($rental->id);
-            $depositHeld = (float) $lockedRental->payments()
-                ->reorder()
-                ->where('category', 'security_deposit')
-                ->where('status', 'posted')
-                ->selectRaw("COALESCE(SUM(CASE WHEN transaction_type = 'payment' THEN amount ELSE -amount END), 0) AS net_amount")
-                ->value('net_amount');
+        try {
+            DB::transaction(function () use ($request, $rental, &$validated, $vehicle, $oldVehicle, $oldStatus, $nextStatus, $termsDocument, $deleteTermsDocument, &$storedTermsDocumentPath) {
+                $lockedRental = Rental::query()->lockForUpdate()->findOrFail($rental->id);
+                $depositHeld = (float) $lockedRental->payments()
+                    ->reorder()
+                    ->where('category', 'security_deposit')
+                    ->where('status', 'posted')
+                    ->selectRaw("COALESCE(SUM(CASE WHEN transaction_type = 'payment' THEN amount ELSE -amount END), 0) AS net_amount")
+                    ->value('net_amount');
 
-            if ((float) ($validated['security_deposit'] ?? 0) < $depositHeld) {
-                throw ValidationException::withMessages([
-                    'security_deposit' => 'Security deposit cannot be lower than the amount currently held from the customer.',
+                if ((float) ($validated['security_deposit'] ?? 0) < $depositHeld) {
+                    throw ValidationException::withMessages([
+                        'security_deposit' => 'Security deposit cannot be lower than the amount currently held from the customer.',
+                    ]);
+                }
+                $validated['advance_paid'] = (float) $lockedRental->advance_paid;
+                if ($termsDocument instanceof UploadedFile) {
+                    $storedTermsDocumentPath = $this->storeTermsDocument($lockedRental, $termsDocument);
+                } elseif ($deleteTermsDocument) {
+                    $this->deleteTermsDocument($lockedRental);
+                }
+
+                if ($this->bookingService->reservesVehicle($nextStatus)) {
+                    $this->bookingService->assertVehicleAvailable($vehicle, $validated['starts_at'], $validated['expected_return_at'], $rental->id);
+                } elseif ($vehicle->id !== $oldVehicle->id) {
+                    $this->bookingService->assertVehicleOperational($vehicle);
+                }
+
+                $amounts = $this->bookingService->calculateAmounts($validated);
+                $lockedRental->update(array_merge($validated, $amounts));
+
+                $lockedRental->histories()->create([
+                    'user_id' => $request->user()->id,
+                    'event_type' => $oldStatus === $nextStatus ? 'updated' : 'status_changed',
+                    'old_status' => $oldStatus,
+                    'new_status' => $nextStatus,
+                    'message' => $oldStatus === $nextStatus ? 'Rental booking updated.' : 'Rental status changed.',
                 ]);
+
+                $this->bookingService->syncVehicleStatus($oldVehicle);
+                if ($vehicle->id !== $oldVehicle->id) {
+                    $this->bookingService->syncVehicleStatus($vehicle);
+                }
+            });
+        } catch (Throwable $exception) {
+            if ($storedTermsDocumentPath) {
+                Storage::disk('local')->delete($storedTermsDocumentPath);
             }
-            $validated['advance_paid'] = (float) $lockedRental->advance_paid;
-
-            if ($this->bookingService->reservesVehicle($nextStatus)) {
-                $this->bookingService->assertVehicleAvailable($vehicle, $validated['starts_at'], $validated['expected_return_at'], $rental->id);
-            } elseif ($vehicle->id !== $oldVehicle->id) {
-                $this->bookingService->assertVehicleOperational($vehicle);
-            }
-
-            $amounts = $this->bookingService->calculateAmounts($validated);
-            $lockedRental->update(array_merge($validated, $amounts));
-
-            $lockedRental->histories()->create([
-                'user_id' => $request->user()->id,
-                'event_type' => $oldStatus === $nextStatus ? 'updated' : 'status_changed',
-                'old_status' => $oldStatus,
-                'new_status' => $nextStatus,
-                'message' => $oldStatus === $nextStatus ? 'Rental booking updated.' : 'Rental status changed.',
-            ]);
-
-            $this->bookingService->syncVehicleStatus($oldVehicle);
-            if ($vehicle->id !== $oldVehicle->id) {
-                $this->bookingService->syncVehicleStatus($vehicle);
-            }
-        });
+            throw $exception;
+        }
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json(['success' => true, 'message' => 'Rental booking updated successfully.']);
@@ -533,5 +574,42 @@ class RentalController extends Controller
         } while (RentalPayment::withTrashed()->where('payment_number', $number)->exists());
 
         return $number;
+    }
+
+    private function storeTermsDocument(Rental $rental, UploadedFile $document): string
+    {
+        $path = $document->store('rentals/'.$rental->id.'/terms', 'local');
+        if ($path === false) {
+            throw new \RuntimeException('Unable to store booking terms document.');
+        }
+
+        $oldPath = $rental->terms_document_path;
+        $rental->update([
+            'terms_document_path' => $path,
+            'terms_document_name' => $document->getClientOriginalName(),
+            'terms_document_mime' => $document->getMimeType(),
+        ]);
+
+        if ($oldPath && $oldPath !== $path) {
+            DB::afterCommit(fn () => Storage::disk('local')->delete($oldPath));
+        }
+
+        return $path;
+    }
+
+    private function deleteTermsDocument(Rental $rental): void
+    {
+        if (! $rental->terms_document_path) {
+            return;
+        }
+
+        $path = $rental->terms_document_path;
+        $rental->update([
+            'terms_document_path' => null,
+            'terms_document_name' => null,
+            'terms_document_mime' => null,
+        ]);
+
+        DB::afterCommit(fn () => Storage::disk('local')->delete($path));
     }
 }

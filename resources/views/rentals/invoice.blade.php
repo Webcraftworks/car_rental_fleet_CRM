@@ -21,7 +21,7 @@
     </div>
     <div class="row g-4 mb-4">
         <div class="col-md-6"><div class="invoice-label">Bill To</div><h5>{{ $rental->customer?->name ?: 'Customer' }}</h5><div>{{ $rental->customer?->phone }}</div><div>{{ $rental->customer?->email }}</div><div>{{ $rental->customer?->address }}</div></div>
-        <div class="col-md-6"><div class="invoice-label">Vehicle</div><h5>{{ $rental->vehicle?->name }}</h5><div>Registration: {{ $rental->vehicle?->registration_number }}</div><div>Rental: {{ $rental->rental_number }}</div><div>Period: {{ $crmFormatDate($rental->starts_at, true, 'M d, Y H:i') }} to {{ $crmFormatDate($rental->actual_return_at ?: $rental->expected_return_at, true, 'M d, Y H:i') }}</div></div>
+        <div class="col-md-6"><div class="invoice-label">Vehicle</div><h5>{{ $rental->vehicle?->name }}</h5><div>Registration: {{ $rental->vehicle?->registration_number }}</div><div>Rental: {{ $rental->rental_number }}</div><div>Period: {{ $crmFormatDate($rental->starts_at, true, 'M d, Y H:i') }} to {{ $crmFormatDate($rental->actual_return_at ?: $rental->expected_return_at, true, 'M d, Y H:i') }}</div>@if($rental->km_limit_per_day !== null)<div>Included distance: {{ number_format((float) $rental->km_limit_per_day, 2) }} km per day ({{ number_format((float) $rental->total_included_km, 2) }} km total)</div>@endif</div>
     </div>
     <div class="table-responsive mb-4"><table class="table align-middle"><thead><tr><th>Description</th><th class="text-end">Amount ({{ $crmCurrencySymbol }})</th></tr></thead><tbody>
         <tr><td>Rental ({{ $rental->billable_units }} {{ $rental->billable_units === 1 ? 'unit' : 'units' }} × {{ $crmCurrencySymbol }}{{ number_format((float) $rental->rate, 2) }})</td><td class="text-end">{{ $crmCurrencySymbol }}{{ number_format((float) $rental->base_amount, 2) }}</td></tr>
@@ -36,6 +36,7 @@
         <div class="col-md-6"><div class="invoice-total p-3"><div class="invoice-label">Security Deposit</div><div>Required: {{ $crmCurrencySymbol }}{{ number_format((float) $rental->security_deposit, 2) }}</div><div>Held: {{ $crmCurrencySymbol }}{{ number_format((float) $depositPaid, 2) }}</div><div class="mt-2">Deposit is tracked separately from rental revenue.</div></div></div>
     </div>
     <div class="border-top pt-3 small text-muted">{{ $rental->terms ?: $crmSettings['invoice_footer'] }}</div>
+    @if($rental->terms_document_path)<div class="small mt-2">Terms & Conditions document: {{ $rental->terms_document_name }}</div>@endif
     <div class="text-center mt-4 print-hidden"><button type="button" class="btn btn-dark" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print / Save PDF</button><a href="{{ route('rentals.show', $rental) }}" class="btn btn-outline-secondary ms-2">Back to Rental</a></div>
 </div>
 </body>

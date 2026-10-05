@@ -199,6 +199,8 @@ class ReportService
             $this->settings->formatDate($rental->expected_return_at, true, 'Y-m-d H:i'),
             $rental->pickup_location,
             $rental->dropoff_location,
+            $rental->km_limit_per_day !== null ? $rental->km_limit_per_day.' km/day' : null,
+            $rental->total_included_km,
             ucfirst($rental->status),
             $this->settings->formatAmount($rental->total_amount),
             $this->settings->formatAmount($rental->advance_paid),
@@ -207,7 +209,7 @@ class ReportService
 
         return [
             'title' => 'Booking Report',
-            'columns' => ['Booking', 'Customer', 'Customer Phone', 'Vehicle', 'Registration', 'Rental Type', 'Start', 'Expected Return', 'Pickup', 'Dropoff', 'Status', 'Total', 'Paid', 'Balance'],
+            'columns' => ['Booking', 'Customer', 'Customer Phone', 'Vehicle', 'Registration', 'Rental Type', 'Start', 'Expected Return', 'Pickup', 'Dropoff', 'Included KM/Day', 'Total Included KM', 'Status', 'Total', 'Paid', 'Balance'],
             'rows' => $rows,
         ];
     }
@@ -215,7 +217,7 @@ class ReportService
     private function rentals(array $filters): array
     {
         $query = Rental::query()
-            ->select(['id', 'customer_id', 'vehicle_id', 'rental_number', 'starts_at', 'expected_return_at', 'status', 'total_amount', 'advance_paid', 'balance_amount'])
+            ->select(['id', 'customer_id', 'vehicle_id', 'rental_number', 'starts_at', 'expected_return_at', 'status', 'total_amount', 'advance_paid', 'balance_amount', 'km_limit_per_day'])
             ->with(['customer:id,name', 'vehicle:id,name,registration_number'])
             ->latest('starts_at');
         $this->dateFilter($query, 'starts_at', $filters['date_from'], $filters['date_to']);
@@ -227,12 +229,14 @@ class ReportService
             $rental->vehicle?->registration_number,
             $this->settings->formatDate($rental->starts_at, true, 'Y-m-d H:i'),
             $this->settings->formatDate($rental->expected_return_at, true, 'Y-m-d H:i'),
+            $rental->km_limit_per_day !== null ? $rental->km_limit_per_day.' km/day' : null,
+            $rental->total_included_km,
             ucfirst($rental->status),
             $this->settings->formatAmount($rental->total_amount),
             $this->settings->formatAmount($rental->advance_paid),
             $this->settings->formatAmount($rental->balance_amount),
         ])->all();
-        return ['title' => 'Rental Report', 'columns' => ['Rental', 'Customer', 'Vehicle', 'Start', 'Expected Return', 'Status', 'Total', 'Paid', 'Balance'], 'rows' => $rows];
+        return ['title' => 'Rental Report', 'columns' => ['Rental', 'Customer', 'Vehicle', 'Start', 'Expected Return', 'Included KM/Day', 'Total Included KM', 'Status', 'Total', 'Paid', 'Balance'], 'rows' => $rows];
     }
 
     private function payments(array $filters): array

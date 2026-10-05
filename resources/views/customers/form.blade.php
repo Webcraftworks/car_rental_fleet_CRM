@@ -34,23 +34,23 @@
                 <div class="crm-form-section">
                     <div class="crm-form-section-header">
                         <div class="crm-form-section-icon"><i class="bi bi-person-circle"></i></div>
-                        <div><h5>Profile Photo <span class="crm-hindi-translation">(प्रोफ़ाइल फ़ोटो)</span></h5><p>Upload a JPG, PNG, or WebP image, up to 5 MB. <span class="crm-hindi-translation">(JPG, PNG, या WebP तस्वीर अपलोड करें; अधिकतम 5 MB।)</span></p></div>
+                        <div><h5>Profile Photo <span class="crm-hindi-translation">(प्रोफ़ाइल फ़ोटो)</span></h5><p>Upload a JPG, PNG, or WebP image, up to 1 MB. <span class="crm-hindi-translation">(JPG, PNG, या WebP तस्वीर अपलोड करें; अधिकतम 1 MB।)</span></p></div>
                     </div>
                     <div class="agreement-document-picker" data-image-picker tabindex="0" role="button" aria-describedby="customerProfilePhotoHelp">
                         <input type="file" id="profile_photo" name="profile_photo" class="visually-hidden" data-image-input accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
                         <div class="agreement-document-picker-icon"><i class="bi bi-cloud-arrow-up"></i></div>
                         <div class="agreement-document-picker-copy">
                             <strong data-image-name>Drop photo here or browse <span class="crm-hindi-translation">(फ़ोटो यहाँ डालें या चुनें)</span></strong>
-                            <span id="customerProfilePhotoHelp">JPG, PNG or WebP; 5 MB max <span class="crm-hindi-translation">(JPG, PNG या WebP; अधिकतम 5 MB)</span></span>
+                            <small id="customerProfilePhotoHelp">JPG, PNG or WebP; 1 MB max <span class="crm-hindi-translation">(JPG, PNG या WebP; अधिकतम 1 MB)</span></small>
                         </div>
                         <button type="button" class="btn crm-secondary-btn btn-sm" data-image-browse>
                             <i class="bi bi-folder2-open me-1"></i>Browse <span class="crm-hindi-translation">(फ़ोटो चुनें)</span>
                         </button>
                     </div>
                     @if($errors->has('profile_photo'))
-                        <div class="invalid-feedback d-block mt-2" id="error-profile_photo">{{ $errors->first('profile_photo') }}</div>
+                        <small class="invalid-feedback d-block mt-2" id="error-profile_photo">{{ $errors->first('profile_photo') }}</small>
                     @endif
-                    <div class="small text-danger mt-2 d-none" data-image-error role="alert"></div>
+                    <small class="small text-danger mt-2 d-none" data-image-error role="alert"></small>
                     <div class="agreement-document-preview agreement-document-preview-grid mt-3 d-none" data-image-preview aria-live="polite"></div>
                     @if($isEdit && $customer?->profile_photo_path)
                         <div class="row g-3 mt-1">
@@ -175,14 +175,14 @@
                                 <div class="agreement-document-picker-icon"><i class="bi bi-cloud-arrow-up"></i></div>
                                 <div class="agreement-document-picker-copy">
                                     <strong data-agreement-document-name>Drop files here or browse <span class="crm-hindi-translation">(फ़ाइलें यहाँ छोड़ें या चुनें)</span></strong>
-                                    <span id="customerDocumentsHelp">Up to 10 files; PDF, DOC, DOCX, JPG or PNG; 10 MB each <span class="crm-hindi-translation">(अधिकतम 10 फ़ाइलें; हर फ़ाइल 10 MB तक)</span></span>
+                                    <small id="customerDocumentsHelp">Up to 10 files; images up to 1 MB, other files up to 5 MB <span class="crm-hindi-translation">(अधिकतम 10 फ़ाइलें; तस्वीर 1 MB, अन्य फ़ाइल 5 MB तक)</span></small>
                                 </div>
                                 <button type="button" class="btn crm-secondary-btn btn-sm" data-agreement-document-browse><i class="bi bi-folder2-open me-1"></i>Browse <span class="crm-hindi-translation">(फ़ाइल चुनें)</span></button>
                             </div>
-                            @if($errors->has('documents') || $errors->has('documents.0'))
-                                <div class="invalid-feedback d-block mt-2">{{ $errors->first('documents') ?: $errors->first('documents.0') }}</div>
+                            @if($errors->has('documents') || $errors->has('documents.*'))
+                                <small class="invalid-feedback d-block mt-2">{{ $errors->first('documents') ?: $errors->first('documents.*') }}</small>
                             @endif
-                            <div class="small text-danger mt-2 d-none" data-agreement-document-error role="alert"></div>
+                            <small class="small text-danger mt-2 d-none" data-agreement-document-error role="alert"></small>
                             <div class="agreement-document-preview mt-3 d-none" data-agreement-document-preview aria-live="polite"></div>
                         </div>
 

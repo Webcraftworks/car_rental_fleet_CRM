@@ -119,6 +119,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/rentals', [RentalController::class, 'store'])->name('rentals.store');
     Route::get('/rentals/{rental}/edit', [RentalController::class, 'edit'])->name('rentals.edit');
     Route::get('/rentals/{rental}/invoice', [\App\Http\Controllers\InvoiceController::class, 'show'])->name('rentals.invoice');
+    Route::get('/rentals/{rental}/terms-document', [RentalController::class, 'showTermsDocument'])->name('rentals.terms-document');
     Route::put('/rentals/{rental}', [RentalController::class, 'update'])->name('rentals.update');
     Route::post('/rentals/{rental}/inspections/{phase}', [RentalController::class, 'recordInspection'])->whereIn('phase', ['pickup', 'return'])->name('rentals.inspections.store');
     Route::post('/rentals/{rental}/payments', [RentalPaymentController::class, 'store'])->name('rentals.payments.store');

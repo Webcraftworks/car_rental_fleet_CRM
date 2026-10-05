@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Rental;
 
+use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -28,7 +29,9 @@ class StoreRentalRequest extends FormRequest
             'tax_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'security_deposit' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'late_fee_per_day' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
+            'km_limit_per_day' => ['nullable', 'numeric', 'gt:0', 'max:99999999.99'],
             'advance_paid' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
+            'terms_document' => ['nullable', 'file', 'mimes:pdf,txt,doc,docx,rtf', new UploadSizeLimit],
             'status' => ['nullable', Rule::in(['draft', 'confirmed'])],
             'terms' => ['nullable', 'string', 'max:5000'],
             'notes' => ['nullable', 'string', 'max:5000'],

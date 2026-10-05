@@ -202,6 +202,50 @@ class RentalManagementTest extends TestCase
             ->assertSee('Edit Booking');
     }
 
+    public function test_booking_can_optionally_upload_terms_document_and_set_daily_km_limit(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create(['status' => 'active']);
+        $customer = $this->makeCustomer();
+        $vehicle = $this->makeVehicle();
+        Gate::before(fn () => true);
+
+        $start = now()->addDays(5)->startOfDay()->addHours(9);
+        $end = $start->copy()->addDays(5);
+        $payload = $this->bookingData($customer, $vehicle, $start, $end);
+        $payload['km_limit_per_day'] = 200;
+        $payload['terms_document'] = UploadedFile::fake()->createWithContent('booking-terms.txt', 'Booking terms and conditions.');
+
+        $this->actingAs($user)
+            ->post('/rentals', $payload)
+            ->assertRedirect('/rentals');
+
+        $rental = Rental::query()->firstOrFail();
+        $this->assertSame('200.00', $rental->km_limit_per_day);
+        $this->assertSame(1000.0, $rental->total_included_km);
+        $this->assertSame('booking-terms.txt', $rental->terms_document_name);
+        Storage::disk('local')->assertExists($rental->terms_document_path);
+
+        $documentResponse = $this->get(route('rentals.terms-document', $rental));
+        $documentResponse->assertOk();
+        $this->assertStringContainsString('Booking terms and conditions.', $documentResponse->streamedContent());
+        $this->get('/rentals/'.$rental->id)
+            ->assertOk()
+            ->assertSee('200.00 km')
+            ->assertSee('1,000.00 km for 5 days')
+            ->assertSee('booking-terms.txt');
+
+        $update = $this->bookingData($customer, $vehicle, $start, $end);
+        $update['km_limit_per_day'] = '';
+        $update['delete_terms_document'] = 1;
+        $this->put('/rentals/'.$rental->id, $update)
+            ->assertRedirect('/rentals');
+
+        $rental->refresh();
+        $this->assertNull($rental->km_limit_per_day);
+        $this->assertNull($rental->terms_document_path);
+    }
+
     public function test_rental_edit_cannot_reduce_security_deposit_below_amount_held(): void
     {
         $user = User::factory()->create(['status' => 'active']);

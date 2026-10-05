@@ -14,8 +14,8 @@
                 <div class="col-md-6"><label class="form-label crm-form-label">Phone</label><input name="contact_phone" class="form-control crm-form-control" value="{{ old('contact_phone', $settings['contact_phone']) }}"></div>
                 <div class="col-md-6"><label class="form-label crm-form-label">Email</label><input type="email" name="contact_email" class="form-control crm-form-control" value="{{ old('contact_email', $settings['contact_email']) }}"></div>
                 <div class="col-12"><label class="form-label crm-form-label">Address</label><textarea name="contact_address" class="form-control crm-form-control" rows="2">{{ old('contact_address', $settings['contact_address']) }}</textarea></div>
-                <div class="col-md-6"><label class="form-label crm-form-label">Logo</label><input type="file" name="logo" class="form-control crm-form-control" accept=".jpg,.jpeg,.png,.webp">@if($settings['logo_path'])<img src="{{ asset('storage/'.$settings['logo_path']) }}" class="mt-2" style="max-height:48px" alt="Company logo">@endif</div>
-                <div class="col-md-6"><label class="form-label crm-form-label">Favicon</label><input type="file" name="favicon" class="form-control crm-form-control" accept=".ico,.png,.webp"></div>
+                <div class="col-md-6"><label class="form-label crm-form-label">Logo</label><input type="file" name="logo" class="form-control crm-form-control" accept=".jpg,.jpeg,.png,.webp"><small class="form-text d-block">Image size limit: 1 MB.</small><small class="invalid-feedback d-block" data-settings-field-error="logo">@error('logo') {{ $message }} @enderror</small>@if($settings['logo_path'])<img src="{{ asset('storage/'.$settings['logo_path']) }}" class="mt-2" style="max-height:48px" alt="Company logo">@endif</div>
+                <div class="col-md-6"><label class="form-label crm-form-label">Favicon</label><input type="file" name="favicon" class="form-control crm-form-control" accept=".ico,.png,.webp"><small class="form-text d-block">Image size limit: 1 MB.</small><small class="invalid-feedback d-block" data-settings-field-error="favicon">@error('favicon') {{ $message }} @enderror</small></div>
             </div></div></div>
             <div class="col-12 col-xl-6"><div class="crm-card p-4 h-100"><h5 class="fw-bold mb-3">Invoice & Appearance <span class="crm-hindi-translation">(इनवॉइस और रंग)</span></h5><div class="row g-3">
                 <div class="col-md-6"><label class="form-label crm-form-label">Primary Color</label><input type="color" name="primary_color" class="form-control form-control-color" value="{{ old('primary_color', $settings['primary_color']) }}"></div>
@@ -56,11 +56,19 @@ document.addEventListener('DOMContentLoaded', function () {
         try {
             const response = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: new FormData(form) });
             const data = await response.json();
-            if (!response.ok) throw new Error(Object.values(data.errors || {}).flat()[0] || data.message || 'Unable to save settings.');
+            if (!response.ok) {
+                const submissionError = new Error(Object.values(data.errors || {}).flat()[0] || data.message || 'Unable to save settings.');
+                submissionError.validationErrors = data.errors || {};
+                throw submissionError;
+            }
             if (success) { success.textContent = data.message; success.classList.remove('d-none'); }
             window.setTimeout(function () { window.location.reload(); }, 800);
         } catch (submissionError) {
             if (error) { error.textContent = submissionError.message; error.classList.remove('d-none'); }
+            Object.entries(submissionError.validationErrors || {}).forEach(function ([field, messages]) {
+                const fieldError = form.querySelector('[data-settings-field-error="' + field + '"]');
+                if (fieldError) fieldError.textContent = messages[0] || '';
+            });
         } finally { button.disabled = false; }
     });
 });

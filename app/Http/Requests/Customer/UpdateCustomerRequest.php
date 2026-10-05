@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Customer;
 
 use App\Models\Customer;
+use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -38,10 +39,10 @@ class UpdateCustomerRequest extends FormRequest
             'notes' => ['nullable', 'string', 'max:4000'],
             'document_type' => ['nullable', Rule::in(['driving_license', 'identity_kyc', 'other'])],
             'documents' => ['nullable', 'array', 'max:10'],
-            'documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+            'documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', new UploadSizeLimit],
             'delete_documents' => ['nullable', 'array', 'max:100'],
             'delete_documents.*' => ['integer', 'distinct', Rule::exists('customer_documents', 'id')->where('customer_id', $customerId)],
-            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', new UploadSizeLimit],
             'delete_profile_photo' => ['nullable', 'boolean'],
         ];
     }

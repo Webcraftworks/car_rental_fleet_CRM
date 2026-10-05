@@ -4,6 +4,7 @@ namespace App\Http\Requests\Rental;
 
 use App\Models\Customer;
 use App\Models\Rental;
+use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -35,7 +36,10 @@ class UpdateRentalRequest extends FormRequest
             'tax_amount' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'security_deposit' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
             'late_fee_per_day' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
+            'km_limit_per_day' => ['nullable', 'numeric', 'gt:0', 'max:99999999.99'],
             'advance_paid' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99'],
+            'terms_document' => ['nullable', 'file', 'mimes:pdf,txt,doc,docx,rtf', new UploadSizeLimit],
+            'delete_terms_document' => ['nullable', 'boolean'],
             'status' => ['required', Rule::in($isCompleted
                 ? ['completed']
                 : ['draft', 'confirmed', 'ongoing', 'extended', 'cancelled', 'overdue'])],

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Vehicle;
 
+use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -33,11 +34,11 @@ class StoreVehicleRequest extends FormRequest
             'location' => ['nullable', 'string', 'max:255'],
             'status' => ['nullable', Rule::in(['available', 'reserved', 'rented', 'maintenance', 'damaged', 'inactive'])],
             'images' => ['nullable', 'array', 'max:10'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', new UploadSizeLimit],
             'documents' => ['nullable', 'array', 'max:10'],
             'documents.*.document_type' => ['nullable', 'required_with:documents.*.file', 'distinct', Rule::in(['registration_certificate', 'insurance', 'pollution_certificate', 'permit', 'fitness_certificate', 'other'])],
             'documents.*.expiry_date' => ['nullable', 'date'],
-            'documents.*.file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'documents.*.file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', new UploadSizeLimit],
         ];
     }
 }

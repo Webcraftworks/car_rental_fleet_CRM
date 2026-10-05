@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Vehicle;
 
+use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,7 +24,7 @@ class StoreVehicleMaintenanceRequest extends FormRequest
             'cost' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'downtime_days' => ['required', 'integer', 'min:0', 'max:3650'],
             'status' => ['required', Rule::in(['scheduled', 'ongoing', 'completed', 'overdue'])],
-            'document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', 'max:10240'],
+            'document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp', new UploadSizeLimit],
         ];
     }
 }

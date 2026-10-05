@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Owner;
 
+use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreOwnerRequest extends FormRequest
@@ -32,7 +33,7 @@ class StoreOwnerRequest extends FormRequest
             'kyc_status' => ['nullable', 'in:verified,pending,rejected'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'images' => ['nullable', 'array', 'max:10'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', new UploadSizeLimit],
         ];
     }
 }

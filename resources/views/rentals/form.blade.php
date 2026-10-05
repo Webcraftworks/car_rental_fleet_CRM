@@ -49,7 +49,7 @@
             @if($errors->any())
                 <div class="alert alert-danger crm-alert mb-4" role="alert">Please correct the highlighted fields. <span class="crm-hindi-translation">(चिह्नित जानकारी ठीक करें।)</span></div>
             @endif
-            <form method="POST" action="{{ $isEdit ? route('rentals.update', $rental) : route('rentals.store') }}" novalidate>
+            <form method="POST" enctype="multipart/form-data" action="{{ $isEdit ? route('rentals.update', $rental) : route('rentals.store') }}" novalidate>
                 @csrf
                 @if($isEdit) @method('PUT') @endif
 
@@ -184,6 +184,13 @@
                             <div class="invalid-feedback d-block">@error('late_fee_per_day') {{ $message }} @enderror</div>
                         </div>
                         <div class="col-md-4">
+                            <label for="km_limit_per_day" class="form-label crm-form-label">Included KM per Day <span class="crm-hindi-translation">(प्रति दिन शामिल किलोमीटर)</span></label>
+                            <input type="number" id="km_limit_per_day" name="km_limit_per_day" class="form-control crm-form-control @error('km_limit_per_day') is-invalid @enderror" value="{{ old('km_limit_per_day', $rental?->km_limit_per_day) }}" min="0.01" max="99999999.99" step="0.01" inputmode="decimal" placeholder="Optional">
+                            <div class="form-text">Leave blank if there is no daily kilometre limit.</div>
+                            <div class="form-text">Total included for this booking: <strong data-rental-preview="km-total">—</strong></div>
+                            <div class="invalid-feedback d-block">@error('km_limit_per_day') {{ $message }} @enderror</div>
+                        </div>
+                        <div class="col-md-4">
                             <label for="advance_paid" class="form-label crm-form-label">Advance Received ({{ $crmCurrencySymbol }}) <span class="crm-hindi-translation">(प्राप्त अग्रिम)</span></label>
                             <input type="number" id="advance_paid" name="advance_paid" class="form-control crm-form-control @error('advance_paid') is-invalid @enderror" value="{{ old('advance_paid', $rental?->advance_paid ?? 0) }}" min="0" step="0.01" inputmode="decimal" @disabled($isEdit)>
                             <div class="invalid-feedback d-block">@error('advance_paid') {{ $message }} @enderror</div>
@@ -201,6 +208,33 @@
                 <div class="crm-form-section">
                     <div class="crm-form-section-header"><div class="crm-form-section-icon"><i class="bi bi-journal-text"></i></div><div><h5>Terms & Notes <span class="crm-hindi-translation">(शर्तें और टिप्पणियाँ)</span></h5><p>Record rental terms and internal notes <span class="crm-hindi-translation">(किराये की शर्तें और आंतरिक टिप्पणियाँ लिखें)</span>.</p></div></div>
                     <div class="row g-4">
+                        <div class="col-12">
+                            <label class="form-label crm-form-label" for="terms_document">Terms & Conditions Document <span class="crm-hindi-translation">(नियम और शर्तें दस्तावेज़)</span></label>
+                            <div class="agreement-document-picker" data-rental-terms-picker tabindex="0" role="button" aria-describedby="rentalTermsDocumentHelp">
+                                <input type="file" id="terms_document" name="terms_document" class="visually-hidden" data-rental-terms-input accept=".pdf,.txt,.doc,.docx,.rtf,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                                <div class="agreement-document-picker-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                                <div class="agreement-document-picker-copy">
+                                    <strong data-rental-terms-name>Drop a file here or browse <span class="crm-hindi-translation">(फ़ाइल यहाँ डालें या चुनें)</span></strong>
+                                    <small id="rentalTermsDocumentHelp">PDF, TXT, DOC, DOCX, or RTF; 5 MB max <span class="crm-hindi-translation">(अधिकतम 5 MB)</span></small>
+                                </div>
+                                <button type="button" class="btn crm-secondary-btn btn-sm" data-rental-terms-browse><i class="bi bi-folder2-open me-1"></i>Browse</button>
+                            </div>
+                            <small class="invalid-feedback d-block">@error('terms_document') {{ $message }} @enderror</small>
+                            <small class="small text-danger mt-2 d-none" data-rental-terms-error role="alert"></small>
+                            <div class="agreement-document-preview mt-3 d-none" data-rental-terms-preview aria-live="polite"></div>
+                            @if($isEdit && $rental?->terms_document_path)
+                                <div class="d-flex align-items-center justify-content-between gap-2 border rounded p-3 mt-3" data-rental-existing-terms>
+                                    <span><i class="bi bi-file-earmark-text me-2"></i>{{ $rental->terms_document_name }}</span>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <a href="{{ route('rentals.terms-document', $rental) }}" target="_blank" rel="noopener" class="btn crm-secondary-btn btn-sm">Open</a>
+                                        <label class="form-check mb-0">
+                                            <input type="checkbox" name="delete_terms_document" value="1" class="form-check-input" @checked(old('delete_terms_document'))>
+                                            <span class="form-check-label">Remove on save</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            @endif
+                        </div>
                         <div class="col-12"><label for="terms" class="form-label crm-form-label">Terms <span class="crm-hindi-translation">(शर्तें)</span></label><textarea id="terms" name="terms" class="form-control crm-form-control @error('terms') is-invalid @enderror" rows="3" maxlength="5000">{{ old('terms', $rental?->terms) }}</textarea><div class="invalid-feedback d-block">@error('terms') {{ $message }} @enderror</div></div>
                         <div class="col-12"><label for="notes" class="form-label crm-form-label">Internal Notes <span class="crm-hindi-translation">(आंतरिक टिप्पणियाँ)</span></label><textarea id="notes" name="notes" class="form-control crm-form-control @error('notes') is-invalid @enderror" rows="3" maxlength="5000">{{ old('notes', $rental?->notes) }}</textarea><div class="invalid-feedback d-block">@error('notes') {{ $message }} @enderror</div></div>
                     </div>
@@ -225,10 +259,95 @@
 @endphp
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const termsPicker = document.querySelector('[data-rental-terms-picker]');
+    if (termsPicker) {
+        const termsInput = termsPicker.querySelector('[data-rental-terms-input]');
+        const termsBrowse = termsPicker.querySelector('[data-rental-terms-browse]');
+        const termsName = termsPicker.querySelector('[data-rental-terms-name]');
+        const termsError = document.querySelector('[data-rental-terms-error]');
+        const termsPreview = document.querySelector('[data-rental-terms-preview]');
+        const existingTerms = document.querySelector('[data-rental-existing-terms]');
+
+        function setTermsFile(file) {
+            termsError.textContent = '';
+            termsError.classList.add('d-none');
+            termsPreview.replaceChildren();
+            termsPreview.classList.add('d-none');
+            if (!file) return;
+
+            const extension = file.name.split('.').pop().toLowerCase();
+            if (!['pdf', 'txt', 'doc', 'docx', 'rtf'].includes(extension) || file.size > 5 * 1024 * 1024) {
+                termsError.textContent = !['pdf', 'txt', 'doc', 'docx', 'rtf'].includes(extension)
+                    ? 'Choose a PDF, TXT, DOC, DOCX, or RTF file.'
+                    : 'Files must be 5 MB or smaller.';
+                termsError.classList.remove('d-none');
+                termsInput.value = '';
+                return;
+            }
+
+            termsName.textContent = file.name;
+            termsPreview.classList.remove('d-none');
+            const item = document.createElement('div');
+            item.className = 'agreement-document-preview-item';
+            const fileLabel = document.createElement('div');
+            fileLabel.className = 'agreement-document-file-preview';
+            const icon = document.createElement('i');
+            icon.className = extension === 'pdf' ? 'bi bi-file-earmark-pdf' : 'bi bi-file-earmark-text';
+            icon.setAttribute('aria-hidden', 'true');
+            const note = document.createElement('span');
+            note.textContent = 'Selected terms document';
+            fileLabel.append(icon, note);
+            const name = document.createElement('span');
+            name.className = 'agreement-document-preview-name';
+            name.textContent = file.name;
+            item.append(fileLabel, name);
+            termsPreview.append(item);
+            if (existingTerms) existingTerms.classList.add('d-none');
+        }
+
+        termsInput.addEventListener('change', function () {
+            setTermsFile(termsInput.files[0]);
+        });
+        termsBrowse.addEventListener('click', function (event) {
+            event.stopPropagation();
+            termsInput.click();
+        });
+        termsPicker.addEventListener('click', function (event) {
+            if (event.target !== termsInput && !event.target.closest('[data-rental-terms-browse]')) termsInput.click();
+        });
+        termsPicker.addEventListener('keydown', function (event) {
+            if (event.target === termsPicker && ['Enter', ' '].includes(event.key)) {
+                event.preventDefault();
+                termsInput.click();
+            }
+        });
+        ['dragenter', 'dragover'].forEach(function (eventName) {
+            termsPicker.addEventListener(eventName, function (event) {
+                event.preventDefault();
+                termsPicker.classList.add('is-dragging');
+            });
+        });
+        ['dragleave', 'drop'].forEach(function (eventName) {
+            termsPicker.addEventListener(eventName, function (event) {
+                event.preventDefault();
+                termsPicker.classList.remove('is-dragging');
+            });
+        });
+        termsPicker.addEventListener('drop', function (event) {
+            const file = event.dataTransfer.files[0];
+            if (!file) return;
+            const transfer = new DataTransfer();
+            transfer.items.add(file);
+            termsInput.files = transfer.files;
+            setTermsFile(file);
+        });
+    }
+
     const rentalType = document.querySelector('[data-rental-type]');
     const rateLabel = document.querySelector('[data-rental-rate-label]');
     const startsAt = document.getElementById('starts_at');
     const returnAt = document.getElementById('expected_return_at');
+    const kmLimit = document.getElementById('km_limit_per_day');
     const vehicleSelect = document.getElementById('vehicle_id');
     const customerSelect = document.getElementById('customer_id');
     const customerDetails = document.querySelector('[data-customer-details]');
@@ -287,6 +406,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const days = Math.max(1, Math.ceil((end - start) / 86400000));
+        const dailyKm = Math.max(0, Number(kmLimit.value) || 0);
+        document.querySelector('[data-rental-preview="km-total"]').textContent = dailyKm > 0
+            ? new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(dailyKm * days) + ' km (' + days + ' days)'
+            : '—';
         const units = rentalType.value === 'weekly' ? Math.ceil(days / 7) : (['monthly', 'long_term'].includes(rentalType.value) ? Math.ceil(days / 30) : days);
         const base = Math.max(0, Number(rate.value) || 0) * units;
         const discount = Math.max(0, Number(document.getElementById('discount').value) || 0);
@@ -394,7 +517,7 @@ document.addEventListener('DOMContentLoaded', function () {
             updateVehicleAvailability();
         });
     });
-    [startsAt, returnAt, rate].concat(fields).forEach(function (field) {
+    [startsAt, returnAt, rate, kmLimit].concat(fields).forEach(function (field) {
         field.addEventListener('input', updatePreview);
         field.addEventListener('change', updatePreview);
     });

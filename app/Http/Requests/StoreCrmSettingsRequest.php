@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -31,8 +32,8 @@ class StoreCrmSettingsRequest extends FormRequest
             'notification_agreement_days' => ['required', 'integer', 'min:1', 'max:365'],
             'notification_maintenance_days' => ['required', 'integer', 'min:1', 'max:365'],
             'payment_methods' => ['required', 'string', 'max:500'],
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-            'favicon' => ['nullable', 'image', 'mimes:ico,png,webp', 'max:2048'],
+            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', new UploadSizeLimit],
+            'favicon' => ['nullable', 'image', 'mimes:ico,png,webp', new UploadSizeLimit],
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Rental;
 
+use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -57,7 +58,7 @@ class StoreRentalInspectionRequest extends FormRequest
             'vehicle_damaged' => ['nullable', 'boolean'],
             'actual_return_at' => [$isReturn ? 'required' : 'nullable', 'date'],
             'photos' => ['nullable', 'array', 'max:10'],
-            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', new UploadSizeLimit],
             'charges' => [$isReturn ? 'nullable' : 'prohibited', 'array', 'max:10'],
             'charges.*.charge_type' => ['required_with:charges.*.amount', Rule::in(['damage', 'fuel', 'cleaning', 'traffic_fine', 'other'])],
             'charges.*.description' => ['required_with:charges.*.amount', 'string', 'max:255'],
