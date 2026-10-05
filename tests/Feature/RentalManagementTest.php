@@ -144,6 +144,10 @@ class RentalManagementTest extends TestCase
         $this->actingAs($user)->post('/rentals', $booking)->assertRedirect('/rentals');
         $rental = Rental::query()->firstOrFail();
 
+        $this->get('/rentals/'.$rental->id.'/edit')
+            ->assertOk()
+            ->assertSee($vehicle->registration_number);
+
         $this->put('/rentals/'.$rental->id, array_merge($booking, [
             'advance_paid' => 1500,
         ]))->assertRedirect('/rentals');
@@ -151,6 +155,51 @@ class RentalManagementTest extends TestCase
         $this->assertSame('500.00', $rental->fresh()->advance_paid);
         $this->assertEquals(500.0, (float) $rental->fresh()->payments()->where('category', 'rental')->sum('amount'));
         $this->assertSame('1500.00', $rental->fresh()->balance_amount);
+    }
+
+    public function test_completed_rental_can_be_edited_without_changing_its_status(): void
+    {
+        $user = User::factory()->create(['status' => 'active']);
+        $customer = $this->makeCustomer();
+        $vehicle = $this->makeVehicle();
+        Gate::before(fn () => true);
+
+        $start = now()->subDays(10)->startOfDay()->addHours(9);
+        $end = $start->copy()->addDays(2);
+        $rental = Rental::create([
+            'rental_number' => 'RNT-COMPLETED-EDIT-001',
+            'customer_id' => $customer->id,
+            'vehicle_id' => $vehicle->id,
+            'rental_type' => 'daily',
+            'starts_at' => $start,
+            'expected_return_at' => $end,
+            'completed_at' => $end,
+            'rate' => 1000,
+            'billable_units' => 2,
+            'base_amount' => 2000,
+            'total_amount' => 2000,
+            'balance_amount' => 2000,
+            'status' => 'completed',
+        ]);
+
+        $this->actingAs($user)
+            ->get('/rentals/'.$rental->id.'/edit')
+            ->assertOk()
+            ->assertSee('Completed (पूरा)')
+            ->assertSee($vehicle->registration_number);
+
+        $payload = $this->bookingData($customer, $vehicle, $start, $end);
+        $payload['status'] = 'completed';
+        $payload['notes'] = 'Corrected note for completed rental.';
+
+        $this->put('/rentals/'.$rental->id, $payload)
+            ->assertRedirect('/rentals');
+
+        $this->assertSame('completed', $rental->fresh()->status);
+        $this->assertSame('Corrected note for completed rental.', $rental->fresh()->notes);
+        $this->get('/rentals/'.$rental->id)
+            ->assertOk()
+            ->assertSee('Edit Booking');
     }
 
     public function test_rental_edit_cannot_reduce_security_deposit_below_amount_held(): void

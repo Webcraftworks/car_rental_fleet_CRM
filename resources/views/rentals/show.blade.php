@@ -43,7 +43,7 @@
         <div><h4 class="crm-page-title">Rental Details <span class="crm-hindi-translation">(किराये की जानकारी)</span></h4><p class="crm-page-subtitle">{{ $rental->rental_number }}</p></div>
         <div class="d-flex gap-2">
             @can('permission', 'rentals.edit')
-                @if($rental->status !== 'completed')<a href="{{ route('rentals.edit', $rental) }}" class="btn crm-secondary-btn"><i class="bi bi-pencil me-1"></i>Edit Booking <span class="crm-hindi-translation">(बुकिंग संपादित करें)</span></a>@endif
+                <a href="{{ route('rentals.edit', $rental) }}" class="btn crm-secondary-btn"><i class="bi bi-pencil me-1"></i>Edit Booking <span class="crm-hindi-translation">(बुकिंग संपादित करें)</span></a>
             @endcan
             @can('permission', 'rentals.view')
                 <a href="{{ route('rentals.invoice', $rental) }}" class="btn crm-secondary-btn" target="_blank" rel="noopener"><i class="bi bi-receipt me-1"></i>Invoice</a>
