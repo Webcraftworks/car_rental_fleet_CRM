@@ -27,9 +27,12 @@
         'cancelled' => 'Cancelled',
         'overdue' => 'Overdue',
     ];
+    if ($isEdit && $rental?->status === 'completed') {
+        $rentalStatuses['completed'] = 'Completed';
+    }
     $rentalStatusHindi = [
         'draft' => 'मसौदा', 'confirmed' => 'पुष्ट', 'ongoing' => 'जारी',
-        'extended' => 'बढ़ाया गया', 'cancelled' => 'रद्द', 'overdue' => 'अतिदेय',
+        'extended' => 'बढ़ाया गया', 'completed' => 'पूरा', 'cancelled' => 'रद्द', 'overdue' => 'अतिदेय',
     ];
 @endphp
 <div class="crm-form-page">
@@ -238,6 +241,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const availabilityMessage = document.querySelector('[data-vehicle-availability]');
     const availabilityUrl = @json(route('rentals.available-vehicles'));
     const ignoreRentalId = @json($isEdit ? $rental->id : null);
+    const isCompletedBooking = @json($isEdit && $rental?->status === 'completed');
     const rate = document.getElementById('rate');
     const fields = ['discount', 'additional_charges', 'tax_amount', 'advance_paid'].map(function (id) { return document.getElementById(id); });
     const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: @json($crmSettings['currency'] ?: 'INR'), maximumFractionDigits: 2 });
@@ -298,6 +302,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function updateVehicleAvailability() {
+        if (isCompletedBooking) {
+            availabilityMessage.textContent = 'Completed booking: vehicle availability is not recalculated for past dates.';
+            availabilityMessage.className = 'form-text';
+            return;
+        }
+
         const starts = startsAt.value.trim();
         const ends = returnAt.value.trim();
         if (!starts || !ends) {
@@ -353,6 +363,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const today = new Date();
         today.setHours(0, 0, 0, 0);
+        if (isCompletedBooking) {
+            startsAt._flatpickr.set('minDate', null);
+            const pickupDate = startsAt._flatpickr.selectedDates[0] || null;
+            returnAt._flatpickr.set('minDate', pickupDate);
+            return;
+        }
+
         startsAt._flatpickr.set('minDate', today);
 
         const pickupDate = startsAt._flatpickr.selectedDates[0] || null;

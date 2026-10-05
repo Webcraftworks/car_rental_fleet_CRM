@@ -112,7 +112,20 @@
             @endcan
 
             @can('permission', 'reports.view')
-                <a href="{{ route('reports.index') }}" class="crm-nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"><i class="bi bi-bar-chart-line"></i><span>Reports <span class="crm-hindi-translation">(रिपोर्ट)</span></span></a>
+                <div class="dropdown crm-nav-dropdown">
+                    <button type="button" class="crm-nav-link dropdown-toggle {{ request()->routeIs('reports.*') ? 'active' : '' }}" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-bar-chart-line"></i><span>Reports <span class="crm-hindi-translation">(रिपोर्ट)</span></span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        @foreach(['customers' => 'Customer Details', 'owners' => 'Owner Details', 'vehicles' => 'Vehicle Details', 'bookings' => 'Booking Details'] as $reportType => $reportLabel)
+                            <li><a class="dropdown-item {{ request()->routeIs('reports.*') && request('type') === $reportType ? 'active' : '' }}" href="{{ route('reports.index', ['type' => $reportType]) }}"><i class="bi bi-bar-chart-line"></i>{{ $reportLabel }} Report</a></li>
+                        @endforeach
+                        <li><hr class="dropdown-divider"></li>
+                        @foreach(['rentals' => 'Rentals', 'payments' => 'Customer Payments', 'maintenance' => 'Maintenance Expenses', 'owner_payouts' => 'Owner Payouts'] as $reportType => $reportLabel)
+                            <li><a class="dropdown-item {{ request()->routeIs('reports.*') && request('type') === $reportType ? 'active' : '' }}" href="{{ route('reports.index', ['type' => $reportType]) }}"><i class="bi bi-file-earmark-bar-graph"></i>{{ $reportLabel }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
             @endcan
 
             @can('permission', 'settings.manage')
@@ -375,7 +388,20 @@
             @endcan
 
             @can('permission', 'reports.view')
-                <a href="{{ route('reports.index') }}" class="crm-mobile-nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"><span class="crm-mobile-nav-icon"><i class="bi bi-bar-chart-line"></i></span><span>Reports <span class="crm-hindi-translation">(रिपोर्ट)</span></span></a>
+                <div class="dropdown crm-mobile-nav-group">
+                    <button type="button" class="crm-mobile-nav-link dropdown-toggle {{ request()->routeIs('reports.*') ? 'active' : '' }}" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="crm-mobile-nav-icon"><i class="bi bi-bar-chart-line"></i></span><span>Reports <span class="crm-hindi-translation">(रिपोर्ट)</span></span>
+                    </button>
+                    <div class="dropdown-menu crm-mobile-subnav">
+                        @foreach(['customers' => 'Customer Details', 'owners' => 'Owner Details', 'vehicles' => 'Vehicle Details', 'bookings' => 'Booking Details'] as $reportType => $reportLabel)
+                            <a class="dropdown-item {{ request()->routeIs('reports.*') && request('type') === $reportType ? 'active' : '' }}" href="{{ route('reports.index', ['type' => $reportType]) }}"><i class="bi bi-bar-chart-line"></i>{{ $reportLabel }} Report</a>
+                        @endforeach
+                        <div class="dropdown-divider"></div>
+                        @foreach(['rentals' => 'Rentals', 'payments' => 'Customer Payments', 'maintenance' => 'Maintenance Expenses', 'owner_payouts' => 'Owner Payouts'] as $reportType => $reportLabel)
+                            <a class="dropdown-item {{ request()->routeIs('reports.*') && request('type') === $reportType ? 'active' : '' }}" href="{{ route('reports.index', ['type' => $reportType]) }}"><i class="bi bi-file-earmark-bar-graph"></i>{{ $reportLabel }}</a>
+                        @endforeach
+                    </div>
+                </div>
             @endcan
 
             @can('permission', 'settings.manage')

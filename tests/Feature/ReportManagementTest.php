@@ -90,4 +90,112 @@ class ReportManagementTest extends TestCase
             ->assertSee('Amount ($)')
             ->assertSee('$2,000.00');
     }
+
+    public function test_entity_reports_filter_records_and_export_csv_and_excel_with_photos(): void
+    {
+        $user = User::factory()->create(['status' => 'active']);
+        $owner = Owner::factory()->create([
+            'name' => 'Filtered Owner',
+            'city' => 'Delhi',
+            'status' => 'active',
+        ]);
+        $owner->images()->create([
+            'path' => 'owners/owner-report.jpg',
+            'original_name' => 'owner-report.jpg',
+        ]);
+        $customer = Customer::create([
+            'name' => 'Filtered Customer',
+            'profile_photo_path' => 'customers/customer-report.jpg',
+            'phone' => '9999999997',
+            'city' => 'Delhi',
+            'license_number' => 'DL-REPORT-1',
+            'emergency_contact_name' => 'Customer Emergency Contact',
+            'status' => 'active',
+        ]);
+        Customer::create([
+            'name' => 'Other Customer',
+            'phone' => '9999999996',
+            'city' => 'Mumbai',
+            'status' => 'inactive',
+        ]);
+        $vehicle = Vehicle::create([
+            'owner_id' => $owner->id,
+            'name' => 'Filtered Sedan',
+            'registration_number' => 'FILTERED-001',
+            'make' => 'Honda',
+            'model' => 'City',
+            'status' => 'available',
+        ]);
+        $rental = Rental::create([
+            'rental_number' => 'RNT-FILTERED-001',
+            'customer_id' => $customer->id,
+            'vehicle_id' => $vehicle->id,
+            'rental_type' => 'daily',
+            'starts_at' => '2026-09-27 09:00:00',
+            'expected_return_at' => '2026-09-29 09:00:00',
+            'rate' => 1000,
+            'billable_units' => 2,
+            'base_amount' => 2000,
+            'total_amount' => 2000,
+            'balance_amount' => 1000,
+            'advance_paid' => 1000,
+            'status' => 'confirmed',
+        ]);
+        RentalPayment::create([
+            'rental_id' => $rental->id,
+            'user_id' => $user->id,
+            'payment_number' => 'PAY-CUSTOMER-REPORT-ONLY',
+            'transaction_type' => 'payment',
+            'category' => 'rental',
+            'payment_date' => '2026-09-27',
+            'amount' => 1000,
+            'payment_method' => 'cash',
+            'status' => 'posted',
+        ]);
+        Gate::before(fn () => true);
+
+        $this->actingAs($user)->get('/reports?type=customers&city=Delhi')
+            ->assertOk()
+            ->assertSee('Filtered Customer')
+            ->assertSee('Customer Emergency Contact')
+            ->assertSee('Customer Details Report')
+            ->assertDontSee('Other Customer')
+            ->assertDontSee('PAY-CUSTOMER-REPORT-ONLY')
+            ->assertSee('storage/customers/customer-report.jpg');
+        $this->get('/reports?type=owners&city=Delhi')
+            ->assertOk()
+            ->assertSee('Filtered Owner')
+            ->assertSee('storage/owners/owner-report.jpg');
+        $this->get('/reports?type=vehicles&make=Honda')
+            ->assertOk()
+            ->assertSee('FILTERED-001')
+            ->assertDontSee('<th>Image</th>', false);
+        $this->get('/reports?type=bookings&rental_number=RNT-FILTERED')
+            ->assertOk()
+            ->assertSee('RNT-FILTERED-001');
+
+        $csv = $this->get('/reports/export?type=customers&city=Delhi&format=csv');
+        $csv->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $this->assertStringContainsString('Filtered Customer', $csv->streamedContent());
+        $this->assertStringContainsString('Customer Emergency Contact', $csv->streamedContent());
+        $this->assertStringNotContainsString('Other Customer', $csv->streamedContent());
+        $this->assertStringNotContainsString('PAY-CUSTOMER-REPORT-ONLY', $csv->streamedContent());
+        $this->assertStringNotContainsString('Payment,', $csv->streamedContent());
+
+        $excel = $this->get('/reports/export?type=customers&city=Delhi&format=excel');
+        $excel->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+            ->assertHeader('content-disposition');
+        $this->assertStringContainsString('.xlsx', $excel->headers->get('content-disposition'));
+
+        $archive = new \ZipArchive();
+        $this->assertSame(true, $archive->open($excel->baseResponse->getFile()->getPathname()));
+        $worksheet = $archive->getFromName('xl/worksheets/sheet1.xml');
+        $this->assertIsString($worksheet);
+        $this->assertStringContainsString('Customer Details Report', $worksheet);
+        $this->assertStringContainsString('Customer Emergency Contact', $worksheet);
+        $this->assertStringNotContainsString('PAY-CUSTOMER-REPORT-ONLY', $worksheet);
+        $this->assertStringNotContainsString('Payment', $worksheet);
+        $archive->close();
+    }
 }

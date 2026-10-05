@@ -204,7 +204,6 @@ class RentalController extends Controller
     public function edit(Request $request, Rental $rental): View
     {
         abort_unless($request->user()->can('permission', 'rentals.edit'), 403);
-        abort_unless($rental->status !== 'completed', 404);
 
         $customers = Customer::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'phone', 'email', 'license_number', 'profile_photo_path']);
         if (! $customers->contains('id', $rental->customer_id)) {
@@ -213,7 +212,7 @@ class RentalController extends Controller
 
         $vehicles = Vehicle::query()
             ->whereNotIn('status', ['maintenance', 'damaged', 'inactive'])
-            ->orWhereKey($rental->vehicle_id)
+            ->orWhere('id', $rental->vehicle_id)
             ->orderBy('name')
             ->get(['id', 'name', 'registration_number', 'status']);
 
