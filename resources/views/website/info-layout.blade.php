@@ -11,7 +11,7 @@
   @endif
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="{{ asset('website/assets/css/style.css') }}" rel="stylesheet">
+  <link href="{{ asset('website/assets/css/style.css') }}?v={{ filemtime(public_path('website/assets/css/style.css')) }}" rel="stylesheet">
 </head>
 <body data-whatsapp-number="{{ preg_replace('/\D+/', '', (string) $crmSettings['contact_whatsapp_number']) }}">
 <header class="info-header">
@@ -58,8 +58,8 @@
 @if(request()->routeIs('website.cars'))
 @include('website.partials.website-lead-modal')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="{{ asset('website/assets/js/website-leads.js') }}"></script>
+<script src="{{ asset('website/assets/js/website-leads.js') }}?v={{ filemtime(public_path('website/assets/js/website-leads.js')) }}"></script>
 @endif
-<script src="{{ asset('website/assets/js/cookie-consent.js') }}"></script>
+<script src="{{ asset('website/assets/js/cookie-consent.js') }}?v={{ filemtime(public_path('website/assets/js/cookie-consent.js')) }}"></script>
 </body>
 </html>

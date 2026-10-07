@@ -11,6 +11,17 @@
 			],
 			"isBackground": false,
 			"problemMatcher": []
+		},
+		{
+			"label": "Validate versioned website assets",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/c",
+				"php artisan view:cache && php artisan view:clear"
+			],
+			"isBackground": false,
+			"problemMatcher": []
 		}
 	]
 }
