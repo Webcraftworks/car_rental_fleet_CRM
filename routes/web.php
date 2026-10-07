@@ -13,12 +13,20 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\WebsiteCookieConsentController;
+use App\Http\Controllers\WebsiteLeadController;
 
 Route::get('/', [WebsiteController::class, 'index'])->name('website.home');
 Route::get('/cars', [WebsiteController::class, 'cars'])->name('website.cars');
 Route::get('/about-us', [WebsiteController::class, 'about'])->name('website.about');
 Route::get('/terms-and-conditions', [WebsiteController::class, 'terms'])->name('website.terms');
 Route::get('/privacy-policy', [WebsiteController::class, 'privacy'])->name('website.privacy');
+Route::post('/website/cookie-consents', [WebsiteCookieConsentController::class, 'store'])
+    ->middleware('throttle:30,1')
+    ->name('website.cookie-consents.store');
+Route::post('/website/leads', [WebsiteLeadController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('website.leads.store');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])
@@ -52,6 +60,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::get('/settings/website-cookie-consents', [WebsiteCookieConsentController::class, 'index'])
+        ->name('settings.cookie-consents');
+    Route::get('/website-leads', [WebsiteLeadController::class, 'index'])
+        ->name('website-leads.index');
 
     Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])
         ->name('dashboard');

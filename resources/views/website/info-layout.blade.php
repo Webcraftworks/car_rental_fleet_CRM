@@ -3,18 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="description" content="@yield('page_description', 'Information about Smart Car Rental self-drive bookings and policies.')">
-  <title>@yield('page_title') | Smart Car Rental</title>
+  <title>@yield('page_title') | {{ $crmSettings['company_name'] }}</title>
+  @if(!empty($crmSettings['favicon_path']))
+    <link rel="icon" href="{{ asset('storage/'.$crmSettings['favicon_path']) }}">
+  @endif
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="{{ asset('website/assets/css/style.css') }}" rel="stylesheet">
 </head>
-<body>
+<body data-whatsapp-number="{{ preg_replace('/\D+/', '', (string) $crmSettings['contact_whatsapp_number']) }}">
 <header class="info-header">
   <div class="container info-header-inner">
     <a class="brand" href="{{ route('website.home') }}">
-      <span class="brand-icon"><i class="bi bi-car-front-fill"></i></span>
-      <span><b>SMART</b><small>CAR RENTAL</small></span>
+      @if(!empty($crmSettings['logo_path']))
+        <img class="website-brand-logo" src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}">
+      @else
+        <span class="website-brand-name">{{ $crmSettings['company_name'] }}</span>
+      @endif
     </a>
     <nav class="info-header-links" aria-label="Website navigation">
       <a href="{{ route('website.cars') }}">Our Cars</a>
@@ -32,7 +39,7 @@
   <div class="info-hero-overlay"></div>
   <div class="container info-hero-inner">
     <div class="info-hero-copy">
-      <div class="mini-label">SMART CAR RENTAL</div>
+      <div class="mini-label">{{ $crmSettings['company_name'] }}</div>
       <h1 id="infoHeroTitle">@yield('heading')</h1>
       <p class="info-intro">@yield('intro')</p>
     </div>
@@ -46,20 +53,13 @@
   </div>
 </main>
 
-<footer class="info-footer">
-  <div class="container info-footer-inner">
-    <span>© {{ date('Y') }} Smart Car Rental</span>
-    <nav class="info-footer-links" aria-label="Legal and contact links">
-      <a href="{{ route('website.about') }}">About Us</a>
-      <a href="{{ route('website.cars') }}">Our Cars</a>
-      <a href="{{ route('website.terms') }}">Terms &amp; Conditions</a>
-      <a href="{{ route('website.privacy') }}">Privacy Policy</a>
-      <a href="{{ route('website.home') }}#contact">Contact</a>
-    </nav>
-  </div>
-</footer>
+@include('website.partials.site-footer')
+@include('website.partials.cookie-consent')
 @if(request()->routeIs('website.cars'))
+@include('website.partials.website-lead-modal')
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ asset('website/assets/js/website-leads.js') }}"></script>
 @endif
+<script src="{{ asset('website/assets/js/cookie-consent.js') }}"></script>
 </body>
 </html>

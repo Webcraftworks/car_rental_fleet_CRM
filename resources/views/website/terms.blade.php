@@ -1,49 +1,49 @@
 @extends('website.info-layout')
 
 @section('page_title', 'Terms & Conditions')
-@section('page_description', 'Terms for self-drive vehicle enquiries and bookings with Smart Car Rental.')
+@section('page_description', 'Information about self-drive vehicle enquiries and bookings with Smart Car Rental.')
 @section('heading', 'Terms & Conditions')
-@section('intro', 'These terms explain the basic expectations for using this website and enquiring about a self-drive rental. The price, vehicle, dates, deposit, included distance, cancellation terms, and other booking-specific details will be confirmed before each booking is final.')
+@section('intro', 'Please review this information when enquiring about a self-drive rental. Vehicle, dates, price, and the applicable booking details are shared with you for review before your reservation is confirmed.')
 
 @section('content')
   <section class="info-section">
-    <h2>1. Enquiries and confirmed bookings</h2>
-    <p>A message, call, or website visit is an enquiry, not a confirmed reservation. A booking is confirmed only after Smart Car Rental communicates acceptance and the customer receives the applicable vehicle, dates, charges, pickup and return details, and rental conditions. If a signed rental agreement or written booking confirmation sets a specific condition, that condition applies to that booking.</p>
+    <h2>1. Enquiries and reservations</h2>
+    <p>A website message, call, or availability request starts an enquiry. Our team will confirm the selected vehicle, rental dates, charges, pickup and return arrangements, and applicable conditions with you. Your reservation is confirmed when we provide booking confirmation. The written rental agreement and booking confirmation contain the details that apply to your rental.</p>
   </section>
 
   <section class="info-section">
-    <h2>2. Driver eligibility and documents</h2>
-    <p>Only the customer and any additional drivers expressly approved for the booking may drive the vehicle. Each driver must hold a valid licence for the vehicle and meet the age, identity, and document requirements communicated before confirmation. Do not hand the vehicle to an unapproved driver.</p>
+    <h2>2. Driver and documents</h2>
+    <p>Before pickup, please provide the valid driving licence and identification documents requested for the booking. Any person who will drive the vehicle should be listed and approved in the rental agreement. Our team will share the applicable eligibility and document requirements during booking.</p>
   </section>
 
   <section class="info-section">
-    <h2>3. Price, payment, and security amount</h2>
-    <p>Rental price, taxes if applicable, payment timing, any refundable security amount, included distance, and charges for additional use will be shared for the selected vehicle and dates before confirmation. Ask for these details in writing before paying or collecting the vehicle. No amount or refund timeline is implied by this general page.</p>
+    <h2>3. Rental charges and payment</h2>
+    <p>Before confirming, our team will share the rental price, payment schedule, security deposit if applicable, included usage, and any additional charges relevant to your selected vehicle and dates. These details will be recorded in your booking confirmation or rental agreement.</p>
   </section>
 
   <section class="info-section">
-    <h2>4. Pickup, use, and return</h2>
-    <p>Collect and return the vehicle at the agreed place and time. At handover, review the vehicle condition, fuel level, documents, and included accessories with the representative, and report any existing issue before departure. Use the vehicle lawfully and with reasonable care. Racing, unlawful use, sub-renting, carrying prohibited items, or use by an unapproved driver is not permitted.</p>
-    <p>Contact us before the agreed return time if you need an extension. An extension is subject to availability and written approval; continuing to use the vehicle without approval may result in additional charges under the confirmed booking terms.</p>
+    <h2>4. Pickup, vehicle use, and return</h2>
+    <p>Please collect and return the vehicle at the agreed location and time. At handover, you and our representative can review and record the vehicle condition, fuel level, and included items. Use the vehicle in accordance with applicable law and the rental agreement, and take reasonable care of it during the rental.</p>
+    <p>If you need to change your return time, contact us as early as possible. Any extension depends on availability and confirmation by our team; applicable charges will be shared before the extension is agreed.</p>
   </section>
 
   <section class="info-section">
-    <h2>5. Traffic, fuel, damage, and incidents</h2>
-    <p>The confirmed booking terms explain responsibility for fuel, tolls, parking, traffic penalties, and other trip costs. Tell us promptly about an accident, breakdown, damage, theft, or warning light, and follow instructions from the relevant authorities and our team. Any customer responsibility for loss or damage is determined by the confirmed rental agreement and applicable law.</p>
+    <h2>5. Trip expenses and assistance</h2>
+    <p>Your rental agreement or booking confirmation will explain how fuel, tolls, parking, traffic charges, and other trip expenses are handled. If the vehicle needs assistance during your rental, contact our team using the details provided with your booking. For an urgent incident, contact the relevant local emergency service as appropriate.</p>
   </section>
 
   <section class="info-section">
-    <h2>6. Changes and cancellation</h2>
-    <p>Availability, changes, cancellation charges, and refunds depend on the terms communicated for the specific booking. Contact us as early as possible if your dates or plans change, and obtain confirmation of any amendment in writing.</p>
+    <h2>6. Changes to a booking</h2>
+    <p>Please contact our team to request a change to your dates, vehicle, or other booking details. We will confirm availability and any applicable change, cancellation, or refund terms for your reservation before processing a change.</p>
   </section>
 
   <section class="info-section">
     <h2>7. Website information</h2>
-    <p>Vehicle images and descriptions on this website are illustrative unless a specific vehicle is confirmed for your booking. Availability, specifications, and prices may change. This website does not itself confirm availability or replace the rental agreement.</p>
+    <p>Vehicle listings help you explore available options. Availability and displayed details can change, so our team will confirm the vehicle and rate for your dates before your reservation is finalized. This website is for information and enquiries; the booking confirmation and rental agreement set out your reservation details.</p>
   </section>
 
   <section class="info-section">
     <h2>8. Contact</h2>
-    <p>For questions about these terms or a booking, contact <a href="tel:+9178276212249">+91 78276 212249</a> or <a href="mailto:info@smartcarrental.in">info@smartcarrental.in</a>.</p>
+    <p>For questions about a booking, contact us at <a href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}">{{ $crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'] }}</a>@if($crmSettings['contact_email']) or <a href="mailto:{{ $crmSettings['contact_email'] }}">{{ $crmSettings['contact_email'] }}</a>@endif.</p>
   </section>
 @endsection

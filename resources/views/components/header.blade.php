@@ -111,6 +111,13 @@
                 </a>
             @endcan
 
+            @can('permission', 'customers.view')
+                <a href="{{ route('website-leads.index') }}" class="crm-nav-link {{ request()->routeIs('website-leads.*') ? 'active' : '' }}">
+                    <i class="bi bi-globe2"></i>
+                    <span>Website Leads <span class="crm-hindi-translation">(वेबसाइट पूछताछ)</span></span>
+                </a>
+            @endcan
+
             @can('permission', 'reports.view')
                 <div class="dropdown crm-nav-dropdown">
                     <button type="button" class="crm-nav-link dropdown-toggle {{ request()->routeIs('reports.*') ? 'active' : '' }}" data-bs-toggle="dropdown" aria-expanded="false">
@@ -384,6 +391,13 @@
                 >
                     <span class="crm-mobile-nav-icon"><i class="bi bi-person-lines-fill"></i></span>
                     <span>Customers <span class="crm-hindi-translation">(ग्राहक)</span></span>
+                </a>
+            @endcan
+
+            @can('permission', 'customers.view')
+                <a href="{{ route('website-leads.index') }}" class="crm-mobile-nav-link {{ request()->routeIs('website-leads.*') ? 'active' : '' }}">
+                    <span class="crm-mobile-nav-icon"><i class="bi bi-globe2"></i></span>
+                    <span>Website Leads <span class="crm-hindi-translation">(वेबसाइट पूछताछ)</span></span>
                 </a>
             @endcan
 

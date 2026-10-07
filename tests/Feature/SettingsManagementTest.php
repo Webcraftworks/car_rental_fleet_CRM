@@ -24,6 +24,7 @@ class SettingsManagementTest extends TestCase
         $this->post('/settings', [
             'company_name' => 'North Star Rentals',
             'contact_phone' => '+91 9999999999',
+            'contact_whatsapp_number' => '+91 8888888888',
             'contact_email' => 'hello@northstar.test',
             'contact_address' => 'Main Road',
             'invoice_header' => 'North Star Rental Receipt',
@@ -42,8 +43,13 @@ class SettingsManagementTest extends TestCase
         ])->assertRedirect('/settings');
 
         $this->assertSame('North Star Rentals', CrmSetting::where('key', 'company_name')->value('value'));
+        $this->assertSame('+91 8888888888', CrmSetting::where('key', 'contact_whatsapp_number')->value('value'));
         $logoPath = CrmSetting::where('key', 'logo_path')->value('value');
         Storage::disk('public')->assertExists($logoPath);
         $this->get('/dashboard')->assertOk()->assertSee('North Star Rentals');
+        $this->get('/')->assertOk()
+            ->assertSee('North Star Rentals')
+            ->assertSee('Main Road')
+            ->assertSee('data-whatsapp-number="918888888888"', false);
     }
 }

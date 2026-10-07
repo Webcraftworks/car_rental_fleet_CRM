@@ -16,7 +16,8 @@ class CrmSettingsService
         'company_name' => 'Car Rental & Fleet CRM',
         'contact_phone' => '',
         'contact_email' => '',
-        'contact_address' => '',
+        'contact_address' => 'Shop no-4, 1/1, Sector 2, Rajendra Nagar, Sahibabad, Ghaziabad, Uttar Pradesh 201005',
+        'contact_whatsapp_number' => '+91 7827621249',
         'invoice_header' => 'Rental invoice / receipt',
         'invoice_footer' => 'Thank you for choosing our rental service.',
         'primary_color' => '#800020',
@@ -43,8 +44,15 @@ class CrmSettingsService
 
         $storedSettings = CrmSetting::query()->pluck('value', 'key')->all();
         $this->configuredKeys = array_keys($storedSettings);
+        $settings = array_merge(self::DEFAULTS, $storedSettings);
 
-        return $this->loadedSettings = array_merge(self::DEFAULTS, $storedSettings);
+        foreach (['contact_address', 'contact_whatsapp_number'] as $key) {
+            if (trim((string) $settings[$key]) === '') {
+                $settings[$key] = self::DEFAULTS[$key];
+            }
+        }
+
+        return $this->loadedSettings = $settings;
     }
 
     public function get(string $key, mixed $default = null): mixed

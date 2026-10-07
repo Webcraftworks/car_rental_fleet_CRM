@@ -1,7 +1,6 @@
 @php
     $images = $vehicle->images;
     $vehicleName = $vehicle->name ?: trim(($vehicle->make ?? '').' '.($vehicle->model ?? ''));
-    $message = rawurlencode('Hello Smart Car Rental, please share the current availability and daily rate for '.$vehicleName.'.');
 @endphp
 
 <article class="public-car-card">
@@ -53,8 +52,13 @@
             @if($vehicle->category)<span><i class="bi bi-tag"></i>{{ $vehicle->category }}</span>@endif
         </div>
 
-        <a class="public-car-cta" href="https://wa.me/9178276212249?text={{ $message }}" target="_blank" rel="noopener noreferrer">
-            <i class="bi bi-whatsapp"></i> Check availability
-        </a>
+        <button
+            class="public-car-cta js-book-vehicle"
+            type="button"
+            data-vehicle-id="{{ $vehicle->id }}"
+            data-vehicle-name="{{ $vehicleName ?: 'Self-drive car' }}"
+        >
+            <i class="bi bi-whatsapp"></i> Book this car
+        </button>
     </div>
 </article>

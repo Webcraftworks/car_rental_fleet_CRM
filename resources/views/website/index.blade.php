@@ -3,15 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="description" content="Smart Car Rental - Premium self-drive car rentals with flexible plans, transparent pricing and 24/7 support.">
-  <title>Smart Car Rental | Self Drive. More Freedom.</title>
+  <title>{{ $crmSettings['company_name'] }} | Self Drive. More Freedom.</title>
 
+  @if(!empty($crmSettings['favicon_path']))
+    <link rel="icon" href="{{ asset('storage/'.$crmSettings['favicon_path']) }}">
+  @endif
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
   <link href="{{ asset('website/assets/css/style.css') }}" rel="stylesheet">
 </head>
-<body>
+<body data-whatsapp-number="{{ preg_replace('/\D+/', '', (string) $crmSettings['contact_whatsapp_number']) }}">
 
 <!-- Announcement -->
 <div class="announcement-bar">
@@ -31,12 +35,15 @@
   <nav class="navbar navbar-expand-lg">
     <div class="container-fluid px-lg-4">
       <a class="navbar-brand brand" href="#home">
-        <span class="brand-icon"><i class="bi bi-car-front-fill"></i></span>
-        <span><b>SMART</b><small>CAR RENTAL</small></span>
+        @if(!empty($crmSettings['logo_path']))
+          <img class="website-brand-logo" src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}">
+        @else
+          <span class="website-brand-name">{{ $crmSettings['company_name'] }}</span>
+        @endif
       </a>
 
       <div class="d-flex align-items-center gap-2 d-lg-none">
-        <a class="mobile-call" href="tel:++91 78276 212249"><i class="bi bi-telephone-fill"></i></a>
+        <a class="mobile-call" href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}" aria-label="Call {{ $crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'] }}"><i class="bi bi-telephone-fill"></i></a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
           <i class="bi bi-list"></i>
         </button>
@@ -54,9 +61,9 @@
         </ul>
 
         <div class="header-actions d-none d-lg-flex align-items-center">
-          <a class="call-link" href="tel:++91 78276 212249">
+          <a class="call-link" href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}">
             <i class="bi bi-telephone-fill"></i>
-            <span><strong>+91 78276 212249</strong><small>Call or WhatsApp</small></span>
+            <span><strong>{{ $crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'] }}</strong><small>Call or WhatsApp</small></span>
           </a>
           <a class="btn btn-maroon btn-book magnetic js-book-whatsapp" href="#"><i class="bi bi-whatsapp me-2"></i>Book Now</a>
         </div>
@@ -89,7 +96,7 @@
 
         <div class="hero-buttons">
           <a href="#" class="btn btn-whatsapp magnetic js-whatsapp-general"><i class="bi bi-whatsapp me-2"></i>WhatsApp Now</a>
-          <a href="tel:++91 78276 212249" class="btn btn-outline-maroon magnetic"><i class="bi bi-telephone-fill me-2"></i>Call Now</a>
+          <a href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}" class="btn btn-outline-maroon magnetic"><i class="bi bi-telephone-fill me-2"></i>Call Now</a>
         </div>
       </div>
     </div>
@@ -258,40 +265,23 @@
         <div><div class="mini-label light-label">READY TO HIT THE ROAD?</div><h2>Book your car.<br><span>Start your journey.</span></h2></div>
         <div class="cta-actions">
           <a href="#" class="btn btn-whatsapp magnetic js-whatsapp-general"><i class="bi bi-whatsapp me-2"></i>WhatsApp Now</a>
-          <a href="tel:++91 78276 212249" class="btn btn-light-red magnetic"><i class="bi bi-telephone-fill me-2"></i>+91 78276 212249</a>
+          <a href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}" class="btn btn-light-red magnetic"><i class="bi bi-telephone-fill me-2"></i>{{ $crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'] }}</a>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<!-- Footer -->
-<footer class="site-footer">
-  <div class="container-fluid px-lg-5">
-    <div class="row g-4">
-      <div class="col-lg-4">
-        <a class="brand footer-brand" href="#home"><span class="brand-icon"><i class="bi bi-car-front-fill"></i></span><span><b>SMART</b><small>CAR RENTAL</small></span></a>
-        <p class="footer-copy">Self Drive. More Freedom.<br>Premium cars, flexible plans and dependable support.</p>
-      </div>
-      <div class="col-6 col-lg-2"><h5>Explore</h5><a href="{{ route('website.home') }}">Home</a><a href="{{ route('website.cars') }}">Our Cars</a><a href="#how-it-works">How It Works</a><a href="#faqs">FAQs</a></div>
-      <div class="col-6 col-lg-2"><h5>Information</h5><a href="{{ route('website.about') }}">About Us</a><a href="{{ route('website.terms') }}">Terms &amp; Conditions</a><a href="{{ route('website.privacy') }}">Privacy Policy</a><a href="#contact">Contact Us</a></div>
-      <div class="col-12 col-lg-4"><h5>Contact Us</h5><a href="tel:+9178276212249"><i class="bi bi-telephone"></i> +91 78276 212249</a><a href="mailto:info@smartcarrental.in"><i class="bi bi-envelope"></i> info@smartcarrental.in</a><span><i class="bi bi-geo-alt"></i> Delhi, India</span></div>
-    </div>
-    <div class="footer-bottom"><span>© {{ date('Y') }} Smart Car Rental. All Rights Reserved.</span><span>Self Drive. More Freedom.</span></div>
-  </div>
-</footer>
-
-<!-- Mobile sticky actions -->
-<div class="mobile-bottom-bar">
-  <a href="#" class="js-whatsapp-general"><i class="bi bi-whatsapp"></i> WhatsApp</a>
-  <a href="#" class="js-book-whatsapp"><i class="bi bi-calendar-event"></i> Book Now</a>
-  <a href="tel:++91 78276 212249"><i class="bi bi-telephone-fill"></i> Call Now</a>
-</div>
+@include('website.partials.site-footer')
+@include('website.partials.cookie-consent')
+@include('website.partials.website-lead-modal')
 
 <button id="backToTop" aria-label="Back to top"><i class="bi bi-arrow-up"></i></button>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="{{ asset('website/assets/js/website-leads.js') }}"></script>
+<script src="{{ asset('website/assets/js/cookie-consent.js') }}"></script>
 <script src="{{ asset('website/assets/js/main.js') }}"></script>
 </body>
 </html>

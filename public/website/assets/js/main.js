@@ -1,23 +1,27 @@
 
 // Smart Car Rental WhatsApp lead routing.
 // All WhatsApp enquiries include a clear website source tag.
-const SMART_WHATSAPP_NUMBER = "9178276212249";
-
 function smartWhatsApp(message) {
-  const url = "https://wa.me/" + SMART_WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+  const number = document.body.dataset.whatsappNumber;
+  if (!number) {
+    console.error("Website WhatsApp number is not configured.");
+    return;
+  }
+
+  const url = "https://wa.me/" + number + "?text=" + encodeURIComponent(message);
   window.open(url, "_blank", "noopener,noreferrer");
 }
 
 function websiteSourceMessage(type, car = "") {
   if (type === "price") {
-    return `Hello Smart Car Rental, I came from your website. I want to check the daily rental price and availability for ${car}. Please share the details.`;
+    return `Hi, I found your website and would like to enquire about ${car}. Please share its availability, rental rate, and booking details. Thank you.`;
   }
 
   if (type === "book") {
-    return `Hello Smart Car Rental, I came from your website and want to book a self-drive car. Please share today's available cars, daily rates and booking details.`;
+    return `Hi, I found your website and would like to book a self-drive car. Please share available cars, rental rates, and booking details. My travel dates are: ___. Thank you.`;
   }
 
-  return `Hello Smart Car Rental, I came from your website. I am interested in your self-drive car rental service. Please share today's available cars and daily rates.`;
+  return `Hi, I found your website and would like to enquire about a self-drive car rental. Please share available cars, rental rates, and booking details. My travel dates are: ___. Thank you.`;
 }
 
 document.addEventListener("click", (event) => {

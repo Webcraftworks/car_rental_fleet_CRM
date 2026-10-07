@@ -28,6 +28,7 @@
 
   <section class="info-section">
     <h2>Talk to us</h2>
-    <p>For availability and booking questions, contact us at <a href="tel:+9178276212249">+91 78276 212249</a> or <a href="mailto:info@smartcarrental.in">info@smartcarrental.in</a>.</p>
+    <p>For availability and booking questions, contact us at <a href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}">{{ $crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'] }}</a>@if($crmSettings['contact_email']) or <a href="mailto:{{ $crmSettings['contact_email'] }}">{{ $crmSettings['contact_email'] }}</a>@endif. Visit us at {{ $crmSettings['contact_address'] }}.</p>
+    <p>Explore <a href="{{ route('website.cars') }}">Our Cars</a>, read our <a href="{{ route('website.terms') }}">Terms &amp; Conditions</a> and <a href="{{ route('website.privacy') }}">Privacy Policy</a>, or <a href="{{ route('website.home') }}#contact">send us an enquiry</a>.</p>
   </section>
 @endsection
