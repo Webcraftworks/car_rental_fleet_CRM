@@ -11,7 +11,7 @@
       <div class="col-lg-4">
         <a class="brand footer-brand" href="{{ route('website.home') }}#home">
           @if(!empty($crmSettings['logo_path']))
-            <img class="website-brand-logo" src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}">
+            <img class="website-brand-logo" src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}" style="display:block;width:auto;height:auto;max-width:190px;max-height:64px;object-fit:contain">
           @else
             <span class="website-brand-name">{{ $crmSettings['company_name'] }}</span>
           @endif

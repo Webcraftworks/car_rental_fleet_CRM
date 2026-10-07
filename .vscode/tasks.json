@@ -1,0 +1,16 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Validate website logo sizing",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/c",
+				"php artisan view:cache && php artisan view:clear"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

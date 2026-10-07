@@ -28,7 +28,7 @@ a{text-decoration:none;color:inherit}
 .brand-icon:before,.brand-icon:after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--maroon);bottom:-4px}
 .brand-icon:before{left:5px}.brand-icon:after{right:5px}
 .brand b{font-size:19px;display:block;letter-spacing:.5px}.brand small{font-size:10px;font-weight:800;letter-spacing:1.7px;display:block;margin-top:3px}
-.website-brand-logo{display:block;width:auto;max-width:190px;height:auto;max-height:52px;object-fit:contain}
+.website-brand-logo{display:block;width:auto;max-width:190px;height:auto;max-height:64px;object-fit:contain}
 .website-brand-name{font-size:18px;font-weight:800;line-height:1.15}
 .nav-link{font-size:13px;font-weight:600;color:#222!important;margin:0 8px;padding:24px 5px!important;position:relative}
 .nav-link:after{content:"";position:absolute;left:5px;right:5px;bottom:10px;height:2px;background:var(--maroon);transform:scaleX(0);transition:.3s}
@@ -131,7 +131,7 @@ a{text-decoration:none;color:inherit}
   .cta-inner{padding:35px}.cta-actions{flex-direction:column}
 }
 @media(max-width:767px){
-  .website-brand-logo{max-width:145px;max-height:44px}
+  .website-brand-logo{max-width:145px;max-height:48px}
   body{padding-bottom:58px}.announcement-bar{height:30px;font-size:10px}.announcement-track{gap:28px}
   .site-header{top:0}.navbar{min-height:61px}.brand-icon{width:38px;height:29px;font-size:17px}.brand b{font-size:17px}.brand small{font-size:8px}
   .hero-section{height:590px;min-height:590px}.hero-banner{object-position:center}.hero-overlay{background:linear-gradient(180deg,rgba(255,255,255,.93) 0%,rgba(255,255,255,.72) 39%,rgba(255,255,255,.05) 66%,rgba(80,0,12,.1) 100%)}
