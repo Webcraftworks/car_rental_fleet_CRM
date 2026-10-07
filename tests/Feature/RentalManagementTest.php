@@ -522,8 +522,8 @@ class RentalManagementTest extends TestCase
         $this->assertSame('0.00', $rental->fresh()->balance_amount);
         $this->get('/rentals/'.$rental->id)
             ->assertOk()
-            ->assertSee('Paid · Locked', false)
-            ->assertDontSee('Edit Inspection');
+            ->assertDontSee('Paid · Locked', false)
+            ->assertSee('Edit Inspection');
         $this->from('/rentals/'.$rental->id)
             ->post('/rentals/'.$rental->id.'/inspections/return', [
                 'happened_at' => $actualReturnAt->format('Y-m-d H:i:s'),
@@ -531,9 +531,20 @@ class RentalManagementTest extends TestCase
                 'fuel_level' => 55,
                 'exterior_condition' => 'poor',
                 'interior_condition' => 'good',
+                'damage_notes' => 'Updated after settlement.',
+                'accessories' => ['keys', 'jack'],
+                'customer_acknowledged' => 1,
+                'customer_signature_name' => 'Rental Customer',
+                'vehicle_damaged' => 1,
+                'charges' => [
+                    ['charge_type' => 'damage', 'description' => 'Rear bumper repair', 'amount' => 1200],
+                    ['charge_type' => 'fuel', 'description' => 'Fuel refill', 'amount' => 300],
+                ],
             ])
             ->assertRedirect('/rentals/'.$rental->id)
-            ->assertSessionHasErrors('phase');
+            ->assertSessionDoesntHaveErrors();
+        $this->assertSame('Updated after settlement.', $rental->fresh()->inspections()->where('phase', 'return')->value('damage_notes'));
+        $this->assertSame('0.00', $rental->fresh()->balance_amount);
 
         $photos = RentalInspectionPhoto::query()->get();
         $this->assertCount(2, $photos);

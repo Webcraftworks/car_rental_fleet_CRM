@@ -326,12 +326,6 @@ class RentalController extends Controller
         $oldStatus = $rental->status;
         $existingInspection = $rental->inspections()->where('phase', $phase)->first();
 
-        if ($existingInspection && (float) $rental->total_amount > 0 && (float) $rental->balance_amount <= 0) {
-            throw ValidationException::withMessages([
-                'phase' => 'Inspection cannot be edited after the rental has been fully paid.',
-            ]);
-        }
-
         if ($phase === 'pickup') {
             if (! $existingInspection) {
                 $this->bookingService->assertStatusTransition($rental->status, 'ongoing');
@@ -527,7 +521,6 @@ class RentalController extends Controller
     {
         abort_unless($request->user()->can('permission', 'rentals.edit'), 403);
         abort_unless($inspectionPhoto->inspection()->where('rental_id', $rental->id)->exists(), 404);
-        abort_unless((float) $rental->total_amount <= 0 || (float) $rental->balance_amount > 0, 422, 'Cannot delete inspection photos after the rental has been fully paid.');
 
         DB::transaction(function () use ($inspectionPhoto) {
             $path = $inspectionPhoto->path;
