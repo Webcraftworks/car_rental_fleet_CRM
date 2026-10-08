@@ -24,6 +24,7 @@
   $websiteSocialWhatsAppNumber = preg_replace('/\D+/', '', (string) $crmSettings['contact_whatsapp_number']);
 @endphp
 <nav class="website-social-bar" aria-label="Social media links">
+  {{--
   @if(filled($crmSettings['facebook_url']))
     <a class="website-social-link website-social-facebook" href="{{ $crmSettings['facebook_url'] }}" target="_blank" rel="noopener noreferrer" aria-label="Visit us on Facebook">
       <i class="bi bi-facebook" aria-hidden="true"></i>
@@ -33,6 +34,7 @@
       <i class="bi bi-facebook" aria-hidden="true"></i>
     </span>
   @endif
+  --}}
   @if(filled($crmSettings['instagram_url']))
     <a class="website-social-link website-social-instagram" href="{{ $crmSettings['instagram_url'] }}" target="_blank" rel="noopener noreferrer" aria-label="Visit us on Instagram">
       <i class="bi bi-instagram" aria-hidden="true"></i>
