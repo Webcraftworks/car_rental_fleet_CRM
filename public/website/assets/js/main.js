@@ -127,7 +127,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const spy = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
-      navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
+      navLinks.forEach(a => {
+        const link = new URL(a.href, window.location.href);
+        a.classList.toggle("active", link.pathname === window.location.pathname && link.hash === "#" + entry.target.id);
+      });
     });
   }, {rootMargin:"-35% 0px -55% 0px"});
   sections.forEach(s => spy.observe(s));

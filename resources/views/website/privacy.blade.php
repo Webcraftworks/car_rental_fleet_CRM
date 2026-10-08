@@ -1,11 +1,27 @@
-@extends('website.info-layout')
+@extends('website.layouts.app')
 
-@section('page_title', 'Privacy Policy')
-@section('page_description', 'How information shared through self-drive rental enquiries is used.')
-@section('heading', 'Privacy Policy')
-@section('intro', 'This notice explains how information you choose to share with us may be used when you enquire about a self-drive booking.')
+@section('document_title', 'Privacy Policy | '.$crmSettings['company_name'])
+@section('meta_description', 'How information shared through self-drive rental enquiries is used.')
 
 @section('content')
+  <section class="info-hero" aria-labelledby="infoHeroTitle">
+    <picture class="info-hero-media">
+      <source media="(max-width: 767px)" srcset="{{ asset('website/assets/banner-mobile.png') }}">
+      <img src="{{ asset('website/assets/banner-desktop.png') }}" alt="Self-drive car rental in the city">
+    </picture>
+    <div class="info-hero-overlay"></div>
+    <div class="container info-hero-inner">
+      <div class="info-hero-copy">
+        <div class="mini-label">{{ $crmSettings['company_name'] }}</div>
+        <h1 id="infoHeroTitle">Privacy Policy</h1>
+        <p class="info-intro">This notice explains how information you choose to share with us may be used when you enquire about a self-drive booking.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="info-main container">
+    <div class="info-content">
+      <a class="info-back" href="{{ route('website.home') }}"><i class="bi bi-arrow-left"></i> Back to home</a>
   <section class="info-section">
     <h2>Information you choose to share</h2>
     <p>When you contact us by phone, email, or WhatsApp, you may choose to share your name, contact details, travel dates, vehicle preferences, and booking questions. We use the information you provide to respond to your enquiry and coordinate a reservation.</p>
@@ -35,4 +51,6 @@
     <h2>Contact</h2>
     <p>Questions about this notice can be sent to <a href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}">{{ $crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'] }}</a>@if($crmSettings['contact_email']) or <a href="mailto:{{ $crmSettings['contact_email'] }}">{{ $crmSettings['contact_email'] }}</a>@endif.</p>
   </section>
+    </div>
+  </main>
 @endsection

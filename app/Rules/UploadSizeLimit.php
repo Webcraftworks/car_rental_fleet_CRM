@@ -16,11 +16,11 @@ class UploadSizeLimit implements ValidationRule
 
         $mimeType = $value->getMimeType();
         $isImage = is_string($mimeType) && str_starts_with($mimeType, 'image/');
-        $maximumBytes = ($isImage ? 1 : 5) * 1024 * 1024;
+        $maximumBytes = ($isImage ? 1 : 5) * 2048 * 2048;
 
         if ($value->getSize() > $maximumBytes) {
             $fail($isImage
-                ? 'Images must not exceed 1 MB.'
+                ? 'Images must not exceed 2 MB.'
                 : 'Files must not exceed 5 MB.');
         }
     }

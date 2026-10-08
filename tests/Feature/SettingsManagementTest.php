@@ -27,6 +27,8 @@ class SettingsManagementTest extends TestCase
             'contact_whatsapp_number' => '+91 8888888888',
             'contact_email' => 'hello@northstar.test',
             'contact_address' => 'Main Road',
+            'facebook_url' => 'https://www.facebook.com/northstar',
+            'instagram_url' => 'https://www.instagram.com/northstar',
             'invoice_header' => 'North Star Rental Receipt',
             'invoice_footer' => 'Thank you from North Star.',
             'primary_color' => '#123456',
@@ -44,12 +46,17 @@ class SettingsManagementTest extends TestCase
 
         $this->assertSame('North Star Rentals', CrmSetting::where('key', 'company_name')->value('value'));
         $this->assertSame('+91 8888888888', CrmSetting::where('key', 'contact_whatsapp_number')->value('value'));
+        $this->assertSame('https://www.facebook.com/northstar', CrmSetting::where('key', 'facebook_url')->value('value'));
+        $this->assertSame('https://www.instagram.com/northstar', CrmSetting::where('key', 'instagram_url')->value('value'));
         $logoPath = CrmSetting::where('key', 'logo_path')->value('value');
         Storage::disk('public')->assertExists($logoPath);
         $this->get('/dashboard')->assertOk()->assertSee('North Star Rentals');
         $this->get('/')->assertOk()
             ->assertSee('North Star Rentals')
             ->assertSee('Main Road')
+            ->assertSee('https://www.facebook.com/northstar')
+            ->assertSee('https://www.instagram.com/northstar')
+            ->assertSee('https://wa.me/918888888888')
             ->assertSee('data-whatsapp-number="918888888888"', false);
     }
 }

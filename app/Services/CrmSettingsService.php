@@ -18,6 +18,8 @@ class CrmSettingsService
         'contact_email' => '',
         'contact_address' => 'Shop no-4, 1/1, Sector 2, Rajendra Nagar, Sahibabad, Ghaziabad, Uttar Pradesh 201005',
         'contact_whatsapp_number' => '+91 7827621249',
+        'facebook_url' => '',
+        'instagram_url' => '',
         'invoice_header' => 'Rental invoice / receipt',
         'invoice_footer' => 'Thank you for choosing our rental service.',
         'primary_color' => '#800020',
