@@ -117,7 +117,22 @@ class RentalBookingService
                     ->when($ignoreRentalId, fn ($query) => $query->where('rentals.id', '!=', $ignoreRentalId));
             })
             ->orderBy('name')
-            ->get(['id', 'name', 'registration_number', 'status']);
+            ->get(['id', 'name', 'registration_number', 'status', 'daily_rate']);
+    }
+
+    public function bookedDatesForVehicle(int $vehicleId, ?int $ignoreRentalId = null): array
+    {
+        return Rental::query()
+            ->where('vehicle_id', $vehicleId)
+            ->whereIn('status', self::RESERVED_STATUSES)
+            ->when($ignoreRentalId, fn ($query) => $query->where('id', '!=', $ignoreRentalId))
+            ->orderBy('starts_at')
+            ->get(['starts_at', 'expected_return_at'])
+            ->map(fn (Rental $rental) => [
+                'from' => $rental->starts_at->toDateString(),
+                'to' => $rental->expected_return_at->toDateString(),
+            ])
+            ->all();
     }
 
     public function assertVehicleOperational(Vehicle $vehicle): void

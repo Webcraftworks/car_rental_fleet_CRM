@@ -128,6 +128,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/rentals/list', [RentalController::class, 'list'])->name('rentals.list');
     Route::get('/rentals/create', [RentalController::class, 'create'])->name('rentals.create');
     Route::get('/rentals/available-vehicles', [RentalController::class, 'availableVehicles'])->name('rentals.available-vehicles');
+    Route::get('/rentals/vehicle-booked-dates', [RentalController::class, 'vehicleBookedDates'])->name('rentals.vehicle-booked-dates');
     Route::post('/rentals', [RentalController::class, 'store'])->name('rentals.store');
     Route::get('/rentals/{rental}/edit', [RentalController::class, 'edit'])->name('rentals.edit');
     Route::get('/rentals/{rental}/invoice', [\App\Http\Controllers\InvoiceController::class, 'show'])->name('rentals.invoice');

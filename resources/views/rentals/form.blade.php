@@ -359,12 +359,16 @@ document.addEventListener('DOMContentLoaded', function () {
     const customerLicense = customerDetails ? customerDetails.querySelector('[data-customer-license]') : null;
     const availabilityMessage = document.querySelector('[data-vehicle-availability]');
     const availabilityUrl = @json(route('rentals.available-vehicles'));
+    const bookedDatesUrl = @json(route('rentals.vehicle-booked-dates'));
+    const isEdit = @json($isEdit);
     const ignoreRentalId = @json($isEdit ? $rental->id : null);
     const isCompletedBooking = @json($isEdit && $rental?->status === 'completed');
     const rate = document.getElementById('rate');
     const fields = ['discount', 'additional_charges', 'tax_amount', 'advance_paid'].map(function (id) { return document.getElementById(id); });
     const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: @json($crmSettings['currency'] ?: 'INR'), maximumFractionDigits: 2 });
     let availabilityRequest = 0;
+    let bookedDatesRequest = 0;
+    let bookedDateRanges = [];
 
     const customerData = @json($customerData);
 
@@ -395,6 +399,72 @@ document.addEventListener('DOMContentLoaded', function () {
     function updateRateLabel() {
         const labels = { daily: 'Rate per day', weekly: 'Rate per week', monthly: 'Rate per month', custom: 'Rate per day', long_term: 'Rate per month' };
         rateLabel.textContent = labels[rentalType.value] || 'Rate per day';
+    }
+
+    function updateSelectedVehicleRate() {
+        const selectedVehicle = vehicleSelect.options[vehicleSelect.selectedIndex];
+        if (!selectedVehicle || !selectedVehicle.value) return;
+
+        rate.value = selectedVehicle.getAttribute('data-daily-rate') || '0';
+        updatePreview();
+    }
+
+    function applyBookedDateRestrictions() {
+        if (!startsAt._flatpickr || !returnAt._flatpickr) return;
+
+        const pickupCalendar = startsAt._flatpickr;
+        const returnCalendar = returnAt._flatpickr;
+        const pickupDate = pickupCalendar.selectedDates[0] || null;
+        const toLocalDate = function (dateString) {
+            const parts = dateString.split('-').map(Number);
+            return new Date(parts[0], parts[1] - 1, parts[2]);
+        };
+
+        pickupCalendar.set('disable', [
+            function (date) {
+                return bookedDateRanges.some(function (range) {
+                    return date >= toLocalDate(range.from) && date <= toLocalDate(range.to);
+                });
+            },
+        ]);
+        returnCalendar.set('disable', [
+            function (date) {
+                return bookedDateRanges.some(function (range) {
+                    const bookedFrom = toLocalDate(range.from);
+                    const bookedTo = toLocalDate(range.to);
+                    return pickupDate
+                        ? date >= bookedFrom && pickupDate <= bookedTo
+                        : date >= bookedFrom && date <= bookedTo;
+                });
+            },
+        ]);
+    }
+
+    function updateVehicleBookedDates() {
+        const selectedVehicleId = vehicleSelect.value;
+        const requestId = ++bookedDatesRequest;
+        bookedDateRanges = [];
+        applyBookedDateRestrictions();
+        if (!selectedVehicleId || isCompletedBooking) return;
+
+        const params = new URLSearchParams({ vehicle_id: selectedVehicleId });
+        if (ignoreRentalId) params.set('ignore_rental_id', ignoreRentalId);
+
+        fetch(bookedDatesUrl + '?' + params.toString(), { headers: { Accept: 'application/json' } })
+            .then(function (response) {
+                if (!response.ok) throw new Error('Booked date request failed');
+                return response.json();
+            })
+            .then(function (data) {
+                if (requestId !== bookedDatesRequest || selectedVehicleId !== vehicleSelect.value) return;
+                bookedDateRanges = data.booked_dates;
+                applyBookedDateRestrictions();
+            })
+            .catch(function () {
+                if (requestId !== bookedDatesRequest || selectedVehicleId !== vehicleSelect.value) return;
+                availabilityMessage.textContent = 'Could not load this vehicle’s booked dates. Please try again.';
+                availabilityMessage.className = 'form-text text-danger';
+            });
     }
 
     function updatePreview() {
@@ -431,6 +501,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
+        const requestId = ++availabilityRequest;
         const starts = startsAt.value.trim();
         const ends = returnAt.value.trim();
         if (!starts || !ends) {
@@ -447,7 +518,6 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        const requestId = ++availabilityRequest;
         const params = new URLSearchParams({ starts_at: starts, expected_return_at: ends });
         if (ignoreRentalId) params.set('ignore_rental_id', ignoreRentalId);
         availabilityMessage.textContent = 'Checking vehicle availability...';
@@ -461,18 +531,32 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(function (data) {
                 if (requestId !== availabilityRequest) return;
                 const selectedId = vehicleSelect.value;
+                const selectedOption = vehicleSelect.options[vehicleSelect.selectedIndex];
+                let selectedVehicleAvailable = !selectedId;
                 vehicleSelect.innerHTML = '<option value="">Select available vehicle</option>';
                 data.vehicles.forEach(function (vehicle) {
                     const option = document.createElement('option');
                     option.value = vehicle.id;
                     option.textContent = vehicle.name + ' · ' + vehicle.registration_number + ' · ' + vehicle.status.charAt(0).toUpperCase() + vehicle.status.slice(1);
+                    option.setAttribute('data-daily-rate', vehicle.daily_rate ?? '0');
                     option.selected = String(vehicle.id) === String(selectedId);
+                    if (option.selected) selectedVehicleAvailable = true;
                     vehicleSelect.appendChild(option);
                 });
-                availabilityMessage.textContent = data.vehicles.length
-                    ? data.vehicles.length + ' vehicle(s) available for the selected dates.'
-                    : 'No vehicle is available for the selected dates.';
-                availabilityMessage.className = data.vehicles.length ? 'form-text text-success' : 'form-text text-danger';
+                if (selectedId && !selectedVehicleAvailable && selectedOption) {
+                    const preservedOption = selectedOption.cloneNode(true);
+                    preservedOption.selected = true;
+                    preservedOption.textContent = selectedOption.textContent.replace(' · Not available for selected dates', '')
+                        + ' · Not available for selected dates';
+                    vehicleSelect.appendChild(preservedOption);
+                    availabilityMessage.textContent = 'Selected vehicle is not available for these dates. Choose another vehicle or change the dates.';
+                    availabilityMessage.className = 'form-text text-danger';
+                } else {
+                    availabilityMessage.textContent = data.vehicles.length
+                        ? data.vehicles.length + ' vehicle(s) available for the selected dates.'
+                        : 'No vehicle is available for the selected dates.';
+                    availabilityMessage.className = data.vehicles.length ? 'form-text text-success' : 'form-text text-danger';
+                }
             })
             .catch(function () {
                 if (requestId !== availabilityRequest) return;
@@ -481,7 +565,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
     }
 
-    function updateDateLimits() {
+    function updateDateLimits(clearInvalidReturn) {
         if (!startsAt._flatpickr || !returnAt._flatpickr) return;
 
         const today = new Date();
@@ -496,24 +580,33 @@ document.addEventListener('DOMContentLoaded', function () {
         startsAt._flatpickr.set('minDate', today);
 
         const pickupDate = startsAt._flatpickr.selectedDates[0] || null;
-        const returnMinimum = pickupDate && pickupDate > today ? pickupDate : today;
+        const returnMinimum = pickupDate
+            ? new Date(pickupDate.getFullYear(), pickupDate.getMonth(), pickupDate.getDate() + 1)
+            : today;
         returnAt._flatpickr.set('minDate', returnMinimum);
 
         const returnDate = returnAt._flatpickr.selectedDates[0] || null;
-        if (returnDate && returnDate < returnMinimum) {
+        if (clearInvalidReturn && returnDate && returnDate < returnMinimum) {
             returnAt._flatpickr.clear();
         }
     }
 
     rentalType.addEventListener('change', function () { updateRateLabel(); updatePreview(); });
+    vehicleSelect.addEventListener('change', updateSelectedVehicleRate);
+    vehicleSelect.addEventListener('change', function () {
+        updateVehicleBookedDates();
+        updateVehicleAvailability();
+    });
     customerSelect.addEventListener('change', updateCustomerDetails);
     [startsAt, returnAt].forEach(function (field) {
         field.addEventListener('change', function () {
-            updateDateLimits();
+            updateDateLimits(true);
+            applyBookedDateRestrictions();
             updateVehicleAvailability();
         });
         field.addEventListener('blur', function () {
-            updateDateLimits();
+            updateDateLimits(true);
+            applyBookedDateRestrictions();
             updateVehicleAvailability();
         });
     });
@@ -521,9 +614,12 @@ document.addEventListener('DOMContentLoaded', function () {
         field.addEventListener('input', updatePreview);
         field.addEventListener('change', updatePreview);
     });
-    updateDateLimits();
+    updateDateLimits(false);
+    applyBookedDateRestrictions();
     updateRateLabel();
     updateCustomerDetails();
+    if (!isEdit && vehicleSelect.value) updateSelectedVehicleRate();
+    if (vehicleSelect.value) updateVehicleBookedDates();
     updatePreview();
     updateVehicleAvailability();
 });

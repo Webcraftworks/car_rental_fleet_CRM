@@ -45,6 +45,61 @@ class RentalManagementTest extends TestCase
             ->assertSee('INR');
     }
 
+    public function test_rental_form_prefills_vehicle_rate_and_preserves_saved_schedule_on_edit(): void
+    {
+        $user = User::factory()->create(['status' => 'active']);
+        $customer = $this->makeCustomer();
+        $vehicle = $this->makeVehicle();
+        $vehicle->update(['daily_rate' => 2345.67]);
+        Gate::before(fn () => true);
+
+        $start = now()->addDays(30)->setTime(10, 30, 0);
+        $end = $start->copy()->addDays(2);
+        $booking = $this->bookingData($customer, $vehicle, $start, $end);
+        $booking['pickup_location'] = 'North Airport Terminal';
+        $booking['dropoff_location'] = 'Central Station';
+
+        $this->actingAs($user)
+            ->get('/rentals/create')
+            ->assertOk()
+            ->assertSee('data-daily-rate="2345.67"', false);
+
+        $this->post('/rentals', $booking)->assertRedirect('/rentals');
+        $rental = Rental::query()->firstOrFail();
+
+        $this->getJson(route('rentals.available-vehicles', [
+            'starts_at' => $end->copy()->addDays(5)->format('Y-m-d H:i:s'),
+            'expected_return_at' => $end->copy()->addDays(6)->format('Y-m-d H:i:s'),
+        ]))
+            ->assertOk()
+            ->assertJsonPath('vehicles.0.daily_rate', '2345.67');
+
+        $this->get(route('rentals.edit', $rental))
+            ->assertOk()
+            ->assertSee('value="'.$start->format('Y-m-d H:i').'"', false)
+            ->assertSee('value="'.$end->format('Y-m-d H:i').'"', false)
+            ->assertSee('value="North Airport Terminal"', false)
+            ->assertSee('value="Central Station"', false)
+            ->assertSee('data-daily-rate="2345.67"', false);
+    }
+
+    public function test_booking_return_date_must_be_after_pickup_calendar_day(): void
+    {
+        $user = User::factory()->create(['status' => 'active']);
+        $customer = $this->makeCustomer();
+        $vehicle = $this->makeVehicle();
+        Gate::before(fn () => true);
+
+        $start = now()->addDays(5)->startOfDay()->addHours(9);
+        $booking = $this->bookingData($customer, $vehicle, $start, $start->copy()->addHours(6));
+
+        $this->actingAs($user)
+            ->from('/rentals/create')
+            ->post('/rentals', $booking)
+            ->assertRedirect('/rentals/create')
+            ->assertSessionHasErrors('expected_return_at');
+    }
+
     public function test_rental_invoice_contains_customer_vehicle_charges_and_payment_summary(): void
     {
         $user = User::factory()->create(['status' => 'active']);
@@ -337,6 +392,18 @@ class RentalManagementTest extends TestCase
             'balance_amount' => 2000,
             'status' => 'confirmed',
         ]);
+
+        $this->actingAs($user)
+            ->getJson(route('rentals.vehicle-booked-dates', ['vehicle_id' => $baleno->id]))
+            ->assertOk()
+            ->assertJsonPath('booked_dates.0.from', $start->toDateString())
+            ->assertJsonPath('booked_dates.0.to', $end->toDateString());
+        $this->getJson(route('rentals.vehicle-booked-dates', [
+            'vehicle_id' => $baleno->id,
+            'ignore_rental_id' => Rental::query()->where('vehicle_id', $baleno->id)->value('id'),
+        ]))
+            ->assertOk()
+            ->assertJsonCount(0, 'booked_dates');
 
             $availableVehicles = app(RentalBookingService::class)->availableVehicles(
                 $start->format('Y-m-d H:i:s'),

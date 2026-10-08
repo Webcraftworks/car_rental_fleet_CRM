@@ -105,7 +105,7 @@ class RentalController extends Controller
         return view('rentals.form', [
             'rental' => null,
             'customers' => Customer::query()->where('status', 'active')->orderBy('name')->get(['id', 'name', 'phone', 'email', 'license_number', 'profile_photo_path']),
-            'vehicles' => Vehicle::query()->whereNotIn('status', ['maintenance', 'damaged', 'inactive'])->orderBy('name')->get(['id', 'name', 'registration_number', 'status']),
+            'vehicles' => Vehicle::query()->whereNotIn('status', ['maintenance', 'damaged', 'inactive'])->orderBy('name')->get(['id', 'name', 'registration_number', 'status', 'daily_rate']),
             'isEdit' => false,
         ]);
     }
@@ -133,6 +133,28 @@ class RentalController extends Controller
         return response()->json([
             'success' => true,
             'vehicles' => $vehicles,
+        ]);
+    }
+
+    public function vehicleBookedDates(Request $request): JsonResponse
+    {
+        abort_unless(
+            $request->user()->can('permission', 'rentals.create')
+                || $request->user()->can('permission', 'rentals.edit'),
+            403
+        );
+
+        $validated = $request->validate([
+            'vehicle_id' => ['required', 'integer', 'exists:vehicles,id'],
+            'ignore_rental_id' => ['nullable', 'integer'],
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'booked_dates' => $this->bookingService->bookedDatesForVehicle(
+                $validated['vehicle_id'],
+                $validated['ignore_rental_id'] ?? null
+            ),
         ]);
     }
 
@@ -227,7 +249,7 @@ class RentalController extends Controller
             ->whereNotIn('status', ['maintenance', 'damaged', 'inactive'])
             ->orWhere('id', $rental->vehicle_id)
             ->orderBy('name')
-            ->get(['id', 'name', 'registration_number', 'status']);
+            ->get(['id', 'name', 'registration_number', 'status', 'daily_rate']);
 
         return view('rentals.form', compact('rental', 'customers', 'vehicles') + ['isEdit' => true]);
     }

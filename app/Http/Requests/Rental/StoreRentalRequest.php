@@ -5,6 +5,7 @@ namespace App\Http\Requests\Rental;
 use App\Rules\UploadSizeLimit;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Closure;
 
 class StoreRentalRequest extends FormRequest
 {
@@ -20,7 +21,19 @@ class StoreRentalRequest extends FormRequest
             'vehicle_id' => ['required', 'integer', Rule::exists('vehicles', 'id')->whereNull('deleted_at')],
             'rental_type' => ['required', Rule::in(['daily', 'weekly', 'monthly', 'custom', 'long_term'])],
             'starts_at' => ['required', 'date', 'after_or_equal:today'],
-            'expected_return_at' => ['required', 'date', 'after:starts_at'],
+            'expected_return_at' => [
+                'required',
+                'date',
+                'after:starts_at',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $pickupDate = strtotime((string) $this->input('starts_at'));
+                    $returnDate = strtotime((string) $value);
+
+                    if ($pickupDate !== false && $returnDate !== false && date('Y-m-d', $returnDate) <= date('Y-m-d', $pickupDate)) {
+                        $fail('The return date must be at least one calendar day after the pickup date.');
+                    }
+                },
+            ],
             'pickup_location' => ['nullable', 'string', 'max:255'],
             'dropoff_location' => ['nullable', 'string', 'max:255'],
             'rate' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
