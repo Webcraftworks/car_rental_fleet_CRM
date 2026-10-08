@@ -20,6 +20,33 @@
 
 @yield('content')
 
+@php
+  $websiteSocialWhatsAppNumber = preg_replace('/\D+/', '', (string) $crmSettings['contact_whatsapp_number']);
+@endphp
+<nav class="website-social-bar" aria-label="Social media links">
+  @if(filled($crmSettings['facebook_url']))
+    <a class="website-social-link website-social-facebook" href="{{ $crmSettings['facebook_url'] }}" target="_blank" rel="noopener noreferrer" aria-label="Visit us on Facebook">
+      <i class="bi bi-facebook" aria-hidden="true"></i>
+    </a>
+  @else
+    <span class="website-social-link website-social-facebook is-unconfigured" aria-label="Facebook profile not configured" title="Facebook profile not configured">
+      <i class="bi bi-facebook" aria-hidden="true"></i>
+    </span>
+  @endif
+  @if(filled($crmSettings['instagram_url']))
+    <a class="website-social-link website-social-instagram" href="{{ $crmSettings['instagram_url'] }}" target="_blank" rel="noopener noreferrer" aria-label="Visit us on Instagram">
+      <i class="bi bi-instagram" aria-hidden="true"></i>
+    </a>
+  @else
+    <span class="website-social-link website-social-instagram is-unconfigured" aria-label="Instagram profile not configured" title="Instagram profile not configured">
+      <i class="bi bi-instagram" aria-hidden="true"></i>
+    </span>
+  @endif
+  <a class="website-social-link website-social-whatsapp" href="https://wa.me/{{ $websiteSocialWhatsAppNumber }}" target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
+    <i class="bi bi-whatsapp" aria-hidden="true"></i>
+  </a>
+</nav>
+
 @include('website.layouts.footer')
 @include('website.partials.cookie-consent')
 @include('website.partials.website-lead-modal')

@@ -21,6 +21,8 @@ class StoreCrmSettingsRequest extends FormRequest
             'contact_email' => ['nullable', 'email', 'max:160'],
             'contact_address' => ['nullable', 'string', 'max:500'],
             'contact_whatsapp_number' => ['required', 'string', 'max:24', 'regex:/^\+?[0-9\s().-]{7,24}$/'],
+            'facebook_url' => ['nullable', 'url', 'max:255'],
+            'instagram_url' => ['nullable', 'url', 'max:255'],
             'invoice_header' => ['nullable', 'string', 'max:200'],
             'invoice_footer' => ['nullable', 'string', 'max:500'],
             'primary_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
