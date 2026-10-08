@@ -1,11 +1,27 @@
-@extends('website.info-layout')
+@extends('website.layouts.app')
 
-@section('page_title', 'About Us')
-@section('page_description', 'Learn about Smart Car Rental and how our self-drive rental service works.')
-@section('heading', 'About Us')
-@section('intro', 'A self-drive car should make it easier to travel on your own schedule. Smart Car Rental helps drivers find a suitable car, understand the booking details, and plan their trip with clear communication.')
+@section('document_title', 'About Us | '.$crmSettings['company_name'])
+@section('meta_description', 'Learn about Smart Car Rental and how our self-drive rental service works.')
 
 @section('content')
+  <section class="info-hero" aria-labelledby="infoHeroTitle">
+    <picture class="info-hero-media">
+      <source media="(max-width: 767px)" srcset="{{ asset('website/assets/banner-mobile.png') }}">
+      <img src="{{ asset('website/assets/banner-desktop.png') }}" alt="Self-drive car rental in the city">
+    </picture>
+    <div class="info-hero-overlay"></div>
+    <div class="container info-hero-inner">
+      <div class="info-hero-copy">
+        <div class="mini-label">{{ $crmSettings['company_name'] }}</div>
+        <h1 id="infoHeroTitle">About Us</h1>
+        <p class="info-intro">A self-drive car should make it easier to travel on your own schedule. Smart Car Rental helps drivers find a suitable car, understand the booking details, and plan their trip with clear communication.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="info-main container">
+    <div class="info-content">
+      <a class="info-back" href="{{ route('website.home') }}"><i class="bi bi-arrow-left"></i> Back to home</a>
   <section class="info-section">
     <h2>What self-drive means</h2>
     <p>With a self-drive rental, the approved customer drives the rented vehicle. A chauffeur is not included. The person making the booking is responsible for ensuring that every driver is authorised, properly licensed, and follows the rental terms confirmed for that booking.</p>
@@ -31,4 +47,6 @@
     <p>For availability and booking questions, contact us at <a href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}">{{ $crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'] }}</a>@if($crmSettings['contact_email']) or <a href="mailto:{{ $crmSettings['contact_email'] }}">{{ $crmSettings['contact_email'] }}</a>@endif. Visit us at {{ $crmSettings['contact_address'] }}.</p>
     <p>Explore <a href="{{ route('website.cars') }}">Our Cars</a>, read our <a href="{{ route('website.terms') }}">Terms &amp; Conditions</a> and <a href="{{ route('website.privacy') }}">Privacy Policy</a>, or <a href="{{ route('website.home') }}#contact">send us an enquiry</a>.</p>
   </section>
+    </div>
+  </main>
 @endsection

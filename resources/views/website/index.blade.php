@@ -1,77 +1,12 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="csrf-token" content="{{ csrf_token() }}">
-  <meta name="description" content="Smart Car Rental - Premium self-drive car rentals with flexible plans, transparent pricing and 24/7 support.">
-  <title>{{ $crmSettings['company_name'] }} | Self Drive. More Freedom.</title>
+@extends('website.layouts.app')
 
-  @if(!empty($crmSettings['favicon_path']))
-    <link rel="icon" href="{{ asset('storage/'.$crmSettings['favicon_path']) }}">
-  @endif
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+@section('document_title', 'Self Drive Car Rental Delhi & Ghaziabad | '.$crmSettings['company_name'])
+@section('meta_description', 'Looking for self drive car rental in Delhi or Ghaziabad? Browse available cars, compare daily rates and contact '.$crmSettings['company_name'].' to confirm dates, pickup options and booking details.')
+@push('styles')
   <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
-  <link href="{{ asset('website/assets/css/style.css') }}?v={{ filemtime(public_path('website/assets/css/style.css')) }}" rel="stylesheet">
-</head>
-<body data-whatsapp-number="{{ preg_replace('/\D+/', '', (string) $crmSettings['contact_whatsapp_number']) }}">
+@endpush
 
-<!-- Announcement -->
-<div class="announcement-bar">
-  <div class="announcement-track">
-    <span><i class="bi bi-stars"></i> Self Drive &nbsp; | &nbsp; Flexible &nbsp; | &nbsp; Affordable</span>
-    <span><i class="bi bi-car-front-fill"></i> Latest Model Cars Available</span>
-    <span><i class="bi bi-shield-check"></i> Well-Maintained &amp; Clean Cars</span>
-    <span><i class="bi bi-headset"></i> 24/7 Customer Support</span>
-    <span><i class="bi bi-tag-fill"></i> No Hidden Charges</span>
-    <span><i class="bi bi-stars"></i> Self Drive &nbsp; | &nbsp; Flexible &nbsp; | &nbsp; Affordable</span>
-    <span><i class="bi bi-car-front-fill"></i> Latest Model Cars Available</span>
-  </div>
-</div>
-
-<!-- Header -->
-<header class="site-header" id="siteHeader">
-  <nav class="navbar navbar-expand-lg">
-    <div class="container-fluid px-lg-4">
-      <a class="navbar-brand brand" href="#home">
-        @if(!empty($crmSettings['logo_path']))
-          <img class="website-brand-logo" src="{{ asset('storage/'.$crmSettings['logo_path']) }}" alt="{{ $crmSettings['company_name'] }}" style="display:block;width:auto;height:auto;max-width:190px;max-height:64px;object-fit:contain">
-        @else
-          <span class="website-brand-name">{{ $crmSettings['company_name'] }}</span>
-        @endif
-      </a>
-
-      <div class="d-flex align-items-center gap-2 d-lg-none">
-        <a class="mobile-call" href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}" aria-label="Call {{ $crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'] }}"><i class="bi bi-telephone-fill"></i></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
-          <i class="bi bi-list"></i>
-        </button>
-      </div>
-
-      <div class="collapse navbar-collapse" id="mainNav">
-        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
-          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ route('website.cars') }}">Our Cars</a></li>
-          <li class="nav-item"><a class="nav-link" href="#why-us">Why Us</a></li>
-          <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
-          <li class="nav-item"><a class="nav-link" href="#reviews">Reviews</a></li>
-          <li class="nav-item"><a class="nav-link" href="#faqs">FAQs</a></li>
-          <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
-        </ul>
-
-        <div class="header-actions d-none d-lg-flex align-items-center">
-          <a class="call-link" href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}">
-            <i class="bi bi-telephone-fill"></i>
-            <span><strong>{{ $crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'] }}</strong><small>Call or WhatsApp</small></span>
-          </a>
-          <a class="btn btn-maroon btn-book magnetic js-book-whatsapp" href="#"><i class="bi bi-whatsapp me-2"></i>Book Now</a>
-        </div>
-      </div>
-    </div>
-  </nav>
-</header>
-
+@section('content')
 <main id="home">
 
   <!-- Hero -->
@@ -83,9 +18,9 @@
     <div class="hero-overlay"></div>
     <div class="hero-content container-fluid">
       <div class="hero-copy" data-aos="fade-right" data-aos-duration="900">
-        <div class="eyebrow">SELF DRIVE &nbsp; | &nbsp; FLEXIBLE &nbsp; | &nbsp; AFFORDABLE</div>
-        <h1>Drive Your Way<br><span>Explore Without Limits</span></h1>
-        <p>Premium self-drive cars for your every journey.<br class="d-none d-md-block"> Comfort, freedom and convenience at your fingertips.</p>
+        <div class="eyebrow">SELF DRIVE1111 &nbsp; | &nbsp; FLEXIBLE &nbsp; | &nbsp; AFFORDABLE</div>
+        <h1>Self Drive Car Rental<br><span>Delhi &amp; Ghaziabad</span></h1>
+        <p>Find self-drive cars for Delhi and Ghaziabad, browse current daily rates and ask our team about availability and pickup options in both areas.<br class="d-none d-md-block"> Confirm your dates and booking details with us.</p>
 
         <div class="hero-points">
           <div><i class="bi bi-car-front-fill"></i><b>Wide Range</b><small>of Cars</small></div>
@@ -272,16 +207,8 @@
   </section>
 </main>
 
-@include('website.partials.site-footer')
-@include('website.partials.cookie-consent')
-@include('website.partials.website-lead-modal')
+@endsection
 
-<button id="backToTop" aria-label="Back to top"><i class="bi bi-arrow-up"></i></button>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
-<script src="{{ asset('website/assets/js/website-leads.js') }}?v={{ filemtime(public_path('website/assets/js/website-leads.js')) }}"></script>
-<script src="{{ asset('website/assets/js/cookie-consent.js') }}?v={{ filemtime(public_path('website/assets/js/cookie-consent.js')) }}"></script>
-<script src="{{ asset('website/assets/js/main.js') }}?v={{ filemtime(public_path('website/assets/js/main.js')) }}"></script>
-</body>
-</html>
+@push('scripts')
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+@endpush

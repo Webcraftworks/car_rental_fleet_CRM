@@ -1,11 +1,27 @@
-@extends('website.info-layout')
+@extends('website.layouts.app')
 
-@section('page_title', 'Terms & Conditions')
-@section('page_description', 'Information about self-drive vehicle enquiries and bookings with Smart Car Rental.')
-@section('heading', 'Terms & Conditions')
-@section('intro', 'Please review this information when enquiring about a self-drive rental. Vehicle, dates, price, and the applicable booking details are shared with you for review before your reservation is confirmed.')
+@section('document_title', 'Terms & Conditions | '.$crmSettings['company_name'])
+@section('meta_description', 'Information about self-drive vehicle enquiries and bookings with Smart Car Rental.')
 
 @section('content')
+  <section class="info-hero" aria-labelledby="infoHeroTitle">
+    <picture class="info-hero-media">
+      <source media="(max-width: 767px)" srcset="{{ asset('website/assets/banner-mobile.png') }}">
+      <img src="{{ asset('website/assets/banner-desktop.png') }}" alt="Self-drive car rental in the city">
+    </picture>
+    <div class="info-hero-overlay"></div>
+    <div class="container info-hero-inner">
+      <div class="info-hero-copy">
+        <div class="mini-label">{{ $crmSettings['company_name'] }}</div>
+        <h1 id="infoHeroTitle">Terms &amp; Conditions</h1>
+        <p class="info-intro">Please review this information when enquiring about a self-drive rental. Vehicle, dates, price, and the applicable booking details are shared with you for review before your reservation is confirmed.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="info-main container">
+    <div class="info-content">
+      <a class="info-back" href="{{ route('website.home') }}"><i class="bi bi-arrow-left"></i> Back to home</a>
   <section class="info-section">
     <h2>1. Enquiries and reservations</h2>
     <p>A website message, call, or availability request starts an enquiry. Our team will confirm the selected vehicle, rental dates, charges, pickup and return arrangements, and applicable conditions with you. Your reservation is confirmed when we provide booking confirmation. The written rental agreement and booking confirmation contain the details that apply to your rental.</p>
@@ -46,4 +62,6 @@
     <h2>8. Contact</h2>
     <p>For questions about a booking, contact us at <a href="tel:{{ preg_replace('/\D+/', '', (string) ($crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'])) }}">{{ $crmSettings['contact_phone'] ?: $crmSettings['contact_whatsapp_number'] }}</a>@if($crmSettings['contact_email']) or <a href="mailto:{{ $crmSettings['contact_email'] }}">{{ $crmSettings['contact_email'] }}</a>@endif.</p>
   </section>
+    </div>
+  </main>
 @endsection
