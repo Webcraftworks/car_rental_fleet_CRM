@@ -18,7 +18,7 @@
     <div class="hero-overlay"></div>
     <div class="hero-content container-fluid">
       <div class="hero-copy" data-aos="fade-right" data-aos-duration="900">
-        <div class="eyebrow">SELF DRIVE1111 &nbsp; | &nbsp; FLEXIBLE &nbsp; | &nbsp; AFFORDABLE</div>
+        <div class="eyebrow">SELF DRIVE &nbsp; | &nbsp; FLEXIBLE &nbsp; | &nbsp; AFFORDABLE</div>
         <h1>Self Drive Car Rental<br><span>Delhi &amp; Ghaziabad</span></h1>
         <p>Find self-drive cars for Delhi and Ghaziabad, browse current daily rates and ask our team about availability and pickup options in both areas.<br class="d-none d-md-block"> Confirm your dates and booking details with us.</p>
 
